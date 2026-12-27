@@ -452,6 +452,11 @@ def infer_once(req, feedback=None, policy=None):
     if coding: context=32768
     if extraction: context=max(8192,context)
     limit=2048 if extraction or (kind=='design' and not as_text and context>=8192) else 1024
+    if extraction and len(req['sources'])==1:
+        # Retain the existing source ID/offset and permit one larger response on
+        # retry; multi-segment truncation still uses deterministic batch splitting.
+        limit=4096 if req.get('variant',0)==0 else 8192
+        context=max(context,8192 if limit==4096 else 16384)
     if coding: limit=8192
     payload=dict(model=model,system=system,prompt=prompt,stream=False,think=False,keep_alive=0,
         options=dict(num_ctx=context,num_predict=limit,temperature=0.15,seed=req.get('variant',0)))
