@@ -583,8 +583,8 @@ function sourcePart(f,i){
 }
 
 // prototype/ui/roles.js
-const assistantLabels={requirements:'requirement',design:'PlantUML',code:'C++17',tests:'test'};
-const assistantRoles={requirements:'Requirements author',design:'Architect',code:'C++17 coding agent',tests:'Test designer'};
+const assistantLabels={requirements:'requirement',design:'PlantUML',code:'C++',tests:'test'};
+const assistantRoles={requirements:'Requirements author',design:'Architect',code:'C++ coding agent',tests:'Test designer'};
 
 // prototype/ui/web_review.js
 const webReviews=new Map();
@@ -743,7 +743,7 @@ function validBatch(f,i,batch,complete){
 function codeReview(r){
  if(!r?.patch)return '';
  const ds=r.patch.deviation_proposals;
- return '<div class="pad">'+tag('C++17 · '+esc(r.requirement_id))+'<p>Clang syntax checked · Review behavior and MISRA rules manually.</p>'+
+ return '<div class="pad">'+tag('C++ · '+esc(r.requirement_id))+'<p>Clang syntax checked · Review behavior and MISRA rules manually.</p>'+
  (ds.length?note('Proposed deviations · Review before deciding','warn')+'<pre class="projectText">'+esc(JSON.stringify(ds,null,2))+'</pre>':'<small>No deviations proposed</small>')+
  '<details><summary>Unified diff</summary><pre class="projectText">'+esc(r.patch.unified_diff)+'</pre></details></div>'
 }
@@ -1027,7 +1027,7 @@ function stageSetGate(f,i,reason,action){
  const b=f.batch,entries=f.approved[0].register,total=entries.length,count=b?.rows.length||0;
  let html='<div class="between"><h3>'+stageName(i)+'</h3>'+tag(count+' / '+total+' drafted')+'</div>'+
  '<progress id="batchBar" style="width:100%" value="'+count+'" max="'+total+'"></progress>';
- if(i===6)html+=note('C++17 patch agent · Each unit follows its approved software requirement and detailed design. Human review required.');
+ if(i===6)html+=note('C++ patch agent · Each unit follows its approved software requirement and detailed design. Human review required.');
  if(f.busy)return html+'<span id="batchCount" role="status">Generating locally</span>'+btn('pauseSet','Pause after this requirement');
  if(f.error)html+=note(esc(f.error),'warn');
  if(designs.includes(i)&&!f.pending)html+='<small>Automatic repair is on · Up to four retries per diagram, then a text design for review.</small>';
@@ -1470,7 +1470,7 @@ function artifactBrowser(){
  return '<div class="kbLayout">'+rail(f)+'<div class="kbDetail">'+
  '<div class="between"><strong>'+esc(s.project.name)+' / '+screens[s.view]+'</strong><div class="row">'+controls+'</div></div>'+
  impactPanel(f)+contentBoard(f,k)+mapView(f,k)+'<div id="liveUnit" data-content="'+esc(row?.id||'')+'">'+unit+preview+
- (i===6?section('C++17 coding agent','<div class="pad">Generated after detailed design approval · Local Clang checks · Patch and deviation review</div>'):'')+
+ (i===6?section('C++ coding agent','<div class="pad">Generated after detailed design approval · Local Clang checks · Patch and deviation review</div>'):'')+
  (i===0&&f.doc?'<details><summary>Stakeholder register and source passages</summary>'+docTable(f)+'</details>':'')+'</div>'+
  '<details><summary>All links in this branch · Export trace</summary>'+btn('exportGraph','Download Mermaid graph','download')+(branch?traceSet(f,false):'')+'</details>'+
  (s.view==='trace'&&f.doc&&i!==0?'<details><summary>Source register</summary>'+docTable(f)+'</details>':'')+'</div></div>'
