@@ -1,0 +1,40 @@
+# Offline wheel cache
+.offline/
+
+# Internal artifact store
+.tn-git/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Distribution archives
+dist/*.zip
+dist/*.sha256
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.idea/
+.vscode/
+*.swp
+*.swo
+*.bak
+
+# Secrets / local overrides
+.env
+*.local

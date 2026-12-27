@@ -1,0 +1,246 @@
+{
+  "label": "Proposal",
+  "scope": "Synthetic guard examples. Each row checks one decision with all other prerequisites assumed satisfied. No item evidence, capability rating or release authority.",
+  "metrics": [
+    {
+      "id": "K01",
+      "expected": [
+        "A",
+        "B"
+      ],
+      "covered": [
+        "B",
+        "A"
+      ],
+      "want": "PASS"
+    },
+    {
+      "id": "K02",
+      "expected": [
+        "A",
+        "B"
+      ],
+      "covered": [
+        "A",
+        "A"
+      ],
+      "want": "FAIL"
+    },
+    {
+      "id": "K03",
+      "expected": [
+        "UT",
+        "IT",
+        "ST"
+      ],
+      "covered": [
+        "ST"
+      ],
+      "complete": false,
+      "want": "UNKNOWN"
+    },
+    {
+      "id": "K03",
+      "expected": [
+        "UT"
+      ],
+      "covered": [
+        "UT"
+      ],
+      "conflicting": true,
+      "want": "UNKNOWN"
+    },
+    {
+      "id": "K04",
+      "expected": [],
+      "covered": [],
+      "want": "UNKNOWN"
+    },
+    {
+      "id": "K04",
+      "expected": [
+        "S1",
+        "S2"
+      ],
+      "covered": [
+        "S1",
+        "S2"
+      ],
+      "validated": false,
+      "want": "UNKNOWN"
+    },
+    {
+      "id": "K05",
+      "expected": [
+        "true",
+        "false"
+      ],
+      "covered": [
+        "true"
+      ],
+      "want": "FAIL"
+    },
+    {
+      "id": "K06",
+      "expected": [
+        "manifest"
+      ],
+      "covered": [
+        "manifest"
+      ],
+      "stale": true,
+      "want": "UNKNOWN"
+    },
+    {
+      "id": "K07",
+      "expected": [
+        "boundary"
+      ],
+      "covered": [
+        "boundary"
+      ],
+      "want": "PASS"
+    },
+    {
+      "id": "K07",
+      "expected": [
+        "boundary"
+      ],
+      "covered": [],
+      "want": "FAIL"
+    },
+    {
+      "id": "K08",
+      "count": 0,
+      "want": "PASS"
+    },
+    {
+      "id": "K09",
+      "count": 1,
+      "want": "FAIL"
+    },
+    {
+      "id": "K10",
+      "count": 0,
+      "complete": false,
+      "want": "UNKNOWN"
+    },
+    {
+      "id": "K11",
+      "count": 1,
+      "want": "FAIL"
+    },
+    {
+      "id": "K12",
+      "count": 0,
+      "want": "PASS"
+    },
+    {
+      "id": "K13",
+      "count": 1,
+      "want": "FAIL"
+    }
+  ],
+  "transitions": [
+    {
+      "state": "PLAN",
+      "mandatorySource": "unresolved",
+      "want": "HOLD"
+    },
+    {
+      "state": "EVALUATE",
+      "results": [
+        "FAIL",
+        "UNKNOWN"
+      ],
+      "want": "HOLD"
+    },
+    {
+      "state": "EVALUATE",
+      "results": [
+        "FAIL",
+        "PASS"
+      ],
+      "want": "TRIAGE"
+    },
+    {
+      "state": "EVALUATE",
+      "results": [
+        "PASS",
+        "PASS"
+      ],
+      "want": "FREEZE"
+    },
+    {
+      "state": "TRIAGE",
+      "failedRepairs": 3,
+      "authorized": true,
+      "want": "REPAIR"
+    },
+    {
+      "state": "TRIAGE",
+      "failedRepairs": 4,
+      "authorized": true,
+      "want": "HOLD"
+    },
+    {
+      "state": "TRIAGE",
+      "failedRepairs": 1,
+      "authorized": false,
+      "want": "HOLD"
+    },
+    {
+      "state": "SIGN",
+      "decision": "approved with conditions",
+      "want": "HOLD",
+      "pilotException": true,
+      "reviewerQualified": true,
+      "independentRequired": false
+    },
+    {
+      "state": "SIGN",
+      "decision": "rejected",
+      "want": "HOLD",
+      "pilotException": true,
+      "reviewerQualified": true,
+      "independentRequired": false
+    },
+    {
+      "state": "SIGN",
+      "decision": "approved",
+      "independentRequired": true,
+      "sameActor": true,
+      "want": "HOLD",
+      "pilotException": true,
+      "reviewerQualified": true
+    },
+    {
+      "state": "SIGN",
+      "decision": "approved",
+      "pilotException": true,
+      "reviewerQualified": false,
+      "want": "HOLD",
+      "independentRequired": false
+    },
+    {
+      "state": "SIGN",
+      "decision": "approved",
+      "pilotException": true,
+      "reviewerQualified": true,
+      "independentRequired": false,
+      "want": "TAG"
+    },
+    {
+      "state": "TAG",
+      "digestMatches": false,
+      "verified": true,
+      "want": "HOLD"
+    },
+    {
+      "state": "TAG",
+      "digestMatches": true,
+      "verified": true,
+      "want": "RELEASED"
+    }
+  ]
+}

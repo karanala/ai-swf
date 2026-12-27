@@ -1,0 +1,16 @@
+{
+  "id": "F-0001",
+  "title": "Keep feature records and replay packages synchronized",
+  "architecture": "A local watcher validates one numbered feature record against source changes. A temporary build renders five document sections and a supplemental queue, discovers executable regressions and verifies the ZIP before publishing locally. Browser data and hosted services remain outside the build.",
+  "story": "As the engineer, I want a feature change to update its design, work queue, plan, checks and cloud handoff together so I can reconstruct a tested version.",
+  "acceptance": "Reject missing tests and unregistered changes. A failing test must leave the previous ZIP intact. A passing change must reproduce the same ZIP from a clean copy.",
+  "steps": [
+    "Compare the current source inventory with the verified manifest and validate the next feature record.",
+    "Generate architecture, backlog, implementation, evaluation and cloud updates in a clean copy.",
+    "Run the original offline suite and every registered regression. Check the archive contents against the tested source.",
+    "Publish a new version locally, verify its checksum and retain prior versions."
+  ],
+  "cloud": "Use the same trusted verifier on the staging copy. Require independent checksum verification and preserve prior archives for rollback. No deployment, credentials or remote publication are enabled.",
+  "files": ["AGENTS.md","README.md","docs/10-cloud-replay.md","docs/11-feature-workflow.md","replay/features.py","replay/verify.py"],
+  "tests": ["tests/feature_sync.py"]
+}

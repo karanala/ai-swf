@@ -1,0 +1,16 @@
+{
+  "agent": "architecture",
+  "version": 1,
+  "local": true,
+  "kind": "design",
+  "stages": [
+    11,
+    3
+  ],
+  "tools": [
+    "infer",
+    "render",
+    "checkpoint"
+  ],
+  "repair_limit": 4
+}

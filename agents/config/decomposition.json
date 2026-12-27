@@ -1,0 +1,40 @@
+{
+  "agent": "decomposition",
+  "version": 1,
+  "local": true,
+  "kind": "requirements",
+  "stages": [
+    1,
+    2
+  ],
+  "tools": [
+    "infer"
+  ],
+  "source_budget": 11500,
+  "note_budget": 2100,
+  "oem": {
+    "levels": [
+      "SYS.1",
+      "SYS.2",
+      "SYS.3",
+      "SWE.1",
+      "SWE.2",
+      "SWE.3"
+    ],
+    "asil": [
+      "QM",
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "verification": {
+      "SYS.1": "vehicle validation",
+      "SYS.2": "system qualification",
+      "SYS.3": "system integration",
+      "SWE.1": "domain qualification",
+      "SWE.2": "software integration",
+      "SWE.3": "unit verification"
+    }
+  }
+}

@@ -1,0 +1,132 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>kbuildbot · Web review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#18314a;background:#f5f7fa;font:15px/1.55 system-ui}header{background:#102b40;color:white;padding:25px 4%}small{font-weight:650;letter-spacing:1.7px}h1{margin:6px 0;font-size:26px}nav{display:flex;flex-wrap:wrap;gap:12px;padding:18px 4%;background:white;border-bottom:1px solid #d5dee7;position:sticky;top:0}input,button,select{border-radius:7px;border:1px solid #bfced8;background:white;padding:10px;font:inherit;color:inherit}input{flex:1;min-width:160px}button{cursor:pointer;font-size:13px;color:#075873;font-weight:650}button:hover,button:focus{background:#dbf2fa}main{padding:14px 4%}section{display:grid;grid-template-columns:1fr 2fr;margin:12px 0;border-radius:10px;border:1px solid #cedbe5;background:white;overflow:hidden}article{padding:16px;overflow-wrap:anywhere}aside{background:#e9f1f6;overflow-wrap:anywhere;padding:16px}.pair{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #dee7ed}.pair article+article{border-left:1px solid #dee7ed}em{display:block;color:#9b4707;font-style:normal;background:#fff2db;padding:6px;margin-top:8px}p{margin:8px 0}.note{color:#badbe8}#total{align-self:center}strong{display:block;font-size:11px;letter-spacing:1px;color:#496373;margin-bottom:8px} @media(max-width:800px){section,.pair{display:block}nav{position:static}}
+details{padding:12px 4%;background:white;border-bottom:1px solid #d5dee7}summary{cursor:pointer;color:#075873;font-weight:600}details input{margin:4px;max-width:90%}#gate{background:#096554;color:white;border:0}#decision{padding:12px 4%;background:#dff6ee}del{color:#873e27}#query{min-width:180px}
+#approval label{display:inline-block;margin-right:10px}#approval input:not([type=checkbox]){display:block;width:260px;margin:4px 0}#approval input[type=checkbox]{min-width:0;width:18px;height:18px;vertical-align:middle}#gate:disabled{opacity:.65;cursor:wait}#notice{font-weight:600;color:#943910}
+#components{display:flex;flex-wrap:wrap;gap:6px;padding:12px 4%}#components button[aria-pressed=true]{background:#075873;color:white}#components:empty{display:none}#decision a{margin-left:14px;color:#075873}aside details{padding:4px;background:transparent}aside summary{font-size:13px}aside button{margin:2px}h2{font-size:17px;margin:0 0 10px}
+#views img{display:block;max-width:100%;height:auto;margin:12px auto}#views pre{white-space:pre-wrap;overflow-wrap:anywhere}#views summary{font-weight:650}#views details{border-left:4px solid #148373}
+main section aside{border-left:5px solid #1379a1}
+main section.architecture aside{border-left-color:#2456ad}
+main section .pair article:first-child{border-left:5px solid var(--child,#2456ad)}
+main section .pair article:last-child{border-left:5px solid #994607}
+.architecture{--child:#7437aa}
+</style></head><body><header><small>KBUILDBOT / WEB APPLICATION</small><h1 id="title"></h1><div id="summary"></div><div class="note">Web profile · Local Ollama · Tests planned, not executed</div></header>
+<div hidden id="decision"></div><nav><input id="query" placeholder="Search text or follow an ID" aria-label="Search"><select aria-label="Filter" id="filter"><option value="">All links</option><option value="issues">Flagged families</option></select><button id="reset">Show all</button><span id="total"></span></nav><details open hidden id="approval"><summary>Record human approval for this SYS.2 revision</summary>
+<p>Approval applies only to this web revision. Architecture generation is a separate action.</p>
+<label>Reviewer name<input id="engineer" required autocomplete="off"></label>
+<label>Review rationale<input id="reason" required autocomplete="off"></label>
+<label><input id="confirm" type="checkbox" autocomplete="off">I approve this SYS.2 revision</label>
+<button type="button" id="gate">Save SYS.2 approval</button><p id="notice" role="status"></p></details><div id="views"></div><div id="components"></div><main id="results"></main>
+<script type="application/json" id="records">__WEB_DATA__</script>
+<script>
+const $=id=>document.getElementById(id), data=JSON.parse($('records').textContent), g=data.graph;
+$('title').textContent=data.name+' · '+g.level+' review';
+$('summary').textContent=data.parents.length+' parents · '+g.nodes.length+' children · '+g.tests.length+' planned checks · '+g.issues.length+' flags';
+function add(el,tag,text){let x=document.createElement(tag);if(text)x.textContent=text;el.append(x);return x}
+function item(el,row,label){
+ add(el,'strong',label);let b=add(el,'button',row.id);b.onclick=()=>{$('query').value=row.id;$('filter').value='';if(architecture)selectComponent('');else show();scrollTo(0,0)};
+ const previous=data.before?.[row.id]||data.before?.[row.id.replace(/^TEST-/,'')];
+ if(previous){
+   let old=row.statement?previous.statement:previous.acceptance_criteria;
+   if(old!==(row.statement||row.expected)){add(el,'del',old);add(el,'strong','REVISED')}
+ }
+ add(el,'p',row.statement||row.expected);
+ for(const key of ['component','interface','request','response','authorization','error_behavior','unit','algorithm','test_skeleton'])if(row[key])add(el,'p',key+' — '+row[key]);
+ if(row.constraint_notes)add(el,'p',row.constraint_notes);
+ for(const f of g.issues)if(f.id===row.id)add(el,'em',f.reason)
+}
+const index=new Map([...data.parents,...g.nodes,...g.tests].map(x=>[x.id,x]));
+const architecture=g.level==='SYS.3';
+let component='';
+function selectComponent(name){
+ component=name;
+ for(const button of $('components').children)button.setAttribute('aria-pressed',String(button.dataset.name===name));
+ show()
+}
+if(architecture){
+ $('summary').textContent=data.parents.length+' approved requirements · '+new Set(g.nodes.map(n=>n.component)).size+' components · '+g.nodes.length+' contracts · '+g.tests.length+' planned checks · '+g.issues.length+' flags';
+ for(const view of data.views||[]){
+  const panel=add($('views'),'details');
+  add(panel,'summary',view.title+' · '+view.contract);
+  const img=add(panel,'img');img.alt=view.title;img.src='data:image/svg+xml;base64,'+view.svg;
+  const source=add(panel,'details');add(source,'summary','PlantUML source');add(source,'pre',view.puml);
+ }
+ for(const el of document.querySelectorAll('#approval summary,#approval label:last-of-type,#gate')){
+  for(const t of el.childNodes)if(t.nodeType===3)t.textContent=t.textContent.replace('SYS.2','SYS.3')
+ }
+ $('approval').querySelector('p').textContent='Approval applies only to this architecture. Software requirements need a separate generation step.';
+ for(const name of ['',...new Set(g.nodes.map(r=>r.component))]){
+  const b=add($('components'),'button',name||'All components');b.dataset.name=name;
+  b.setAttribute('aria-pressed',String(!name));b.onclick=()=>selectComponent(name)
+ }
+}
+function show(){
+ let q=$('query').value.toLowerCase().trim(),out=$('results');out.replaceChildren();
+ if(architecture){
+  for(const node of g.nodes){
+   if(component&&node.component!==component)continue;
+   const refs=g.upstream[node.id],test=index.get(g.downstream[node.id][0]);
+   if($('filter').value==='issues'&&!g.issues.some(f=>refs.includes(f.id)||node.id===f.id))continue;
+   if(![node,test,...refs.map(id=>index.get(id))].some(r=>JSON.stringify(r).toLowerCase().includes(q)))continue;
+   const section=add(out,'section'),side=add(section,'aside');
+   add(side,'h2',node.component+' · '+(node.responsibility||node.id));
+   const details=add(side,'details');add(details,'summary',refs.length+' approved SYS.2 inputs');
+   details.open=!!q;
+   for(const id of refs){
+    const input=index.get(id);item(details,input,'SYS.2');
+    add(details,'p','Acceptance · '+input.acceptance_criteria);
+   }
+   const stack=add(section,'div');
+   item(add(stack,'article'),node,'SYS.3 PROPOSAL');
+   item(add(stack,'article'),test,'PLANNED INTEGRATION CHECK');
+  }
+  $('total').textContent=out.childElementCount+' contracts';return
+ }
+ for(const p of data.parents){
+  const ids=g.downstream[p.id],family=[p.id,...ids,...ids.flatMap(k=>g.downstream[k])];
+  if($('filter').value==='changes'&&!ids.some(k=>data.before?.[k]))continue;
+  if($('filter').value==='issues' && !g.issues.some(f=>family.includes(f.id)))continue;
+  if(!family.some(k=>JSON.stringify(index.get(k)).toLowerCase().includes(q)))continue;
+  let section=add(out,'section');if(architecture)section.className='architecture';item(add(section,'aside'),p,'APPROVED INPUT');
+  let stack=add(section,'div');
+  for(const id of ids){
+   let row=add(stack,'div');row.className='pair';
+   item(add(row,'article'),index.get(id),'PROPOSED CHILD');item(add(row,'article'),index.get(g.downstream[id][0]),'PLANNED CHECK')
+  }
+ }
+ $('total').textContent=out.childElementCount+' families'
+}
+if(data.session){
+ const count=Object.keys(data.before||{}).length;
+ $('decision').hidden=false;
+ $('decision').textContent=(data.approved?'Approved':'Awaiting human review')+(architecture?' · Derived from approved SYS.2':' · '+count+' revised requirements · Separate from the original register');
+ if(data.hasArchitecture||architecture){
+  const link=add($('decision'),'a',architecture?'View approved SYS.2':'Review SYS.3 architecture');
+  link.href='/web-review/'+encodeURIComponent(data.id)+(architecture?'':'/SYS.3')
+ }
+ if(count){const o=add($('filter'),'option','Revised families');o.value='changes'}
+ $('approval').hidden=data.approved||g.issues.length>0;
+ $('gate').onclick=async()=>{
+  const error=(id,message)=>{$('notice').textContent=message;$(id).focus()};
+  for(const [id,label] of [['engineer','reviewer name'],['reason','review rationale']]){
+   if(['','unknown','tbd','to be confirmed','n/a','none'].includes($(id).value.trim().toLowerCase()))return error(id,'Enter a '+label+'.')
+  }
+  if(!$('confirm').checked)return error('confirm','Select the checkbox to confirm your decision.');
+  $('gate').disabled=true;
+  $('notice').textContent='Saving approval locally…';
+  try{
+   const res=await fetch('/artifacts',{method:'POST',redirect:'error',headers:{'Content-Type':'application/json','X-TN-Session':data.session},
+    body:JSON.stringify({action:'approveWeb',id:data.id,basis:data.basis,human:true,engineer:$('engineer').value,reason:$('reason').value,level:g.level||'SYS.2',confirm:'APPROVE '+(g.level||'SYS.2')})});
+   if(res.status===403)throw Error('Local session expired. Reload this page and review again.');
+   const result=await res.json();
+   if(!res.ok||result.approved!==true)throw Error(result.error||'Approval unconfirmed. Reload to check the saved state.');
+   $('approval').hidden=true;
+   $('decision').textContent='Approved · '+(g.level||'SYS.2')+' saved locally. No new generation started.';
+   scrollTo(0,0)
+  }catch(e){$('notice').textContent=e.message;$('gate').disabled=false}
+ }
+}
+$('query').oninput=show;$('filter').onchange=show;$('reset').onclick=()=>{$('query').value='';$('filter').value='';if(architecture)selectComponent('');else show()};show()
+</script></body></html>

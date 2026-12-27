@@ -1,0 +1,72 @@
+{
+  "label": "Fact",
+  "scope": "Local machine and model inventory only. No task data or qualification.",
+  "observedDateUTC": "2026-12-21",
+  "sources": [
+    "Ollama /api/version, /api/tags, /api/generate, /api/ps and local licence layers",
+    "sysctl, sw_vers, df, xcode-select, sqlite3 and PATH inventory"
+  ],
+  "host": {
+    "cpu": "Apple M5 Pro",
+    "cores": 15,
+    "unifiedGiB": 24,
+    "os": "macOS 27.2.1",
+    "availableDiskGiBApprox": 797,
+    "activeDeveloperDirectory": false,
+    "sqliteCLI": "3.54.0",
+    "fts5ResultCount": 1,
+    "recursiveQuery": "Need > Sys > Sw > HLD",
+    "absentFromPath": [
+      "cmake",
+      "ninja",
+      "llvm-cov",
+      "llvm-profdata",
+      "podman",
+      "npm"
+    ]
+  },
+  "ollama": "0.40.25",
+  "inventory": [
+    {
+      "model": "qwen3.5:4b",
+      "digest": "7f3251fa6878a78a606bcb3c074283306e5ad2ea411a7774a9dd98a4bc7f2d13",
+      "fileBytes": 3973305013,
+      "licenseLayer": "Apache-2.0"
+    },
+    {
+      "model": "gemma4:12b",
+      "digest": "c7597fc90b86aff6965317f37dd5465402284e26382d9b4bf2dfe3ef1491f4b6",
+      "fileBytes": 7714091504,
+      "licenseLayer": "Apache-2.0"
+    },
+    {
+      "model": "qwen3.8:27b",
+      "digest": "1aa3ff0f831ccc8233f172da9adfc23a6189bdb436fbc2d6292b34caeec67b73",
+      "fileBytes": 19442267551,
+      "licenseLayer": "Apache-2.0",
+      "tested": false
+    },
+    {
+      "model": "qwen2.5-coder:14b",
+      "digest": "9ec8897f747e246e970bc5cfdda85d22f1123dc2e3d34978a010a75968716849"
+    }
+  ],
+  "settings": {
+    "OLLAMA_NO_CLOUD": 1,
+    "OLLAMA_NUM_PARALLEL": 1,
+    "OLLAMA_MAX_LOADED_MODELS": 1,
+    "num_ctx": 4096,
+    "temperature": 0,
+    "think": false,
+    "stream": false,
+    "keep_alive": "30s",
+    "draft": {
+      "num_predict": 96
+    },
+    "review": {
+      "num_predict": 160,
+      "format": "json"
+    }
+  },
+  "units": "size and size_vram are bytes from /api/ps after generation, not additional allocations or peak process memory. in and out are token counts. tok_s is output tokens per second. Times rounded to ms."
+}

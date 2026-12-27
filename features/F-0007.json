@@ -1,0 +1,11 @@
+{
+  "id":"F-0007",
+  "title":"Repair a paused stakeholder batch with local Ollama and reviewer comments",
+  "architecture":"The extraction validator identifies the failing segment, draft and rule. The browser returns that feedback to local Ollama once automatically on an initial format failure. A paused batch shows source segments, accepts editorial comments and resumes from its saved checkpoint. The repair history travels with the stakeholder trace.",
+  "story":"As a reviewer I can see why a batch failed and guide a local retry without discarding earlier chunks or approving incomplete requirements.",
+  "acceptance":"Identify missing shall, blank, oversized and non-text drafts. Preserve completed work across reopening, isolate comments to the current batch, hold after four attempts and require comments to reopen. Block sensitive input and leave stakeholder approval manual.",
+  "steps":["Open the saved project in the original browser and review the failed chunk in Guided generation.","Enter guidance in Comments for local Ollama and select Retry with Ollama and continue.","Inspect repair history and source links before making a separate stakeholder approval decision."],
+  "cloud":"Keep comments and validation diagnostics private to the authorized project. Preserve the source revision, retry counter and checkpoint atomically and restrict repair guidance to the affected batch. Never migrate pilot documents or reviewer feedback in a source package.",
+  "files":["prototype/index.html","prototype/local.py"],
+  "tests":["tests/batch_repair.cjs","tests/extraction.py"]
+}

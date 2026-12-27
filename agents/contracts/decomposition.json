@@ -1,0 +1,37 @@
+{
+  "agent": "decomposition",
+  "version": 1,
+  "input": {
+    "stage": "integer",
+    "payload": "object"
+  },
+  "request": {
+    "target": "object",
+    "sources": "list",
+    "instruction": "string",
+    "variant": "integer"
+  },
+  "output": {
+    "model": "string",
+    "text": "string"
+  },
+  "oem": {
+    "fields": [
+      "id",
+      "level",
+      "statement",
+      "asil",
+      "cal",
+      "acceptance_criteria"
+    ],
+    "interface": [
+      "signal",
+      "direction",
+      "units",
+      "range",
+      "update_rate",
+      "default_sna",
+      "timeout_reaction"
+    ]
+  }
+}

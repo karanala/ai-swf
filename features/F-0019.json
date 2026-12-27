@@ -1,0 +1,18 @@
+{
+  "id": "F-0019",
+  "title": "Separate model source from the public patch schema",
+  "architecture": "The local adapter asks for raw source. If Gemma nests a single new-file patch inside source, the adapter checks both paths, extracts only added lines, validates the unit and regenerates hunk counts.",
+  "story": "As a reviewer I want a valid code proposal when the model wraps a new unit in an extra diff.",
+  "acceptance": "Recover a same-unit creation with a wrong hunk count, block foreign paths and preserve the two-field patch output.",
+  "steps": [
+    "Keep the final output schema outside the internal source prompt.",
+    "Validate the new-file envelope before Clang checks and regenerate the final diff."
+  ],
+  "cloud": "Keep this validation inside the trusted adapter when replacing inference providers. No new external dependency.",
+  "files": [
+    "prototype/cpp17.py"
+  ],
+  "tests": [
+    "tests/cpp17.py"
+  ]
+}

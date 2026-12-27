@@ -1,0 +1,89 @@
+// Drive the actual project UI functions against a disposable bare Git repository.
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),cp=require('node:child_process'),assert=require('node:assert/strict');
+const base=path.resolve(__dirname,'..');
+const js=fs.readFileSync(path.join(base,'prototype/index.html'),'utf8').match(/<script>([\s\S]*?)<\/script>/)[1].split('window.matchMedia(')[0];
+const item='The pump shall remain active when enabled.\n'.repeat(4);
+const fields={pop:{close(){}},flowReason:{value:'Synthetic test case'},flowVal:{checked:false},allNeeds:{checked:true},projectError:{},projectName:{value:'Disposable'},projectType:{value:'Item definition'},projectText:{value:item},flowItem:{value:item}};
+const document={documentElement:{dataset:{ollama:'local',git:'local'}},getElementById:id=>fields[id],addEventListener(){}};
+const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'tn-workspace-'));
+const driver=`import json,runpy,sys,pathlib
+m=runpy.run_path('prototype/local.py')
+v=m['Vault'](m['secret'],pathlib.Path(sys.argv[1])/'artifacts.git')
+def mock(b):
+    if b['mode']=='extract':
+        return dict(model='fixture',digest='test',rows={x['id']:['The pump shall stay active.'] for x in b['sources']})
+    if b.get('designFormat')=='text':
+        return dict(model='fixture',designFormat='text',text='Control receives the input.')
+    if b['kind']=='design':
+        raise m['FLOW']['DiagramError']('Missing diagram boundary')
+    return dict(model='fixture',text='The pump shall activate.')
+q=json.load(sys.stdin)
+if q['action']=='workflow':
+    runner=m['Recovery'](v,'',mock,lambda t:None)
+    result=runner.command(q)
+    if runner.worker:
+        runner.worker.join()
+        assert 'held' not in runner.status['state'].lower(), runner.status
+else:
+    result=v.service(q)
+print(json.dumps(result))`;
+async function request(route,opts){
+ const b=JSON.parse(opts.body);
+ let result;
+ if(route==='/artifacts'){
+  result=JSON.parse(cp.execFileSync('/usr/bin/python3',['-I','-B','-c',driver,tmp],{cwd:base,input:opts.body,encoding:'utf8'}))
+ }else throw Error('Unexpected browser inference request');
+ return {ok:true,json:async()=>result}
+}
+new Function('fields','document','fetch','assert','crypto',js+`
+return (async()=>{
+ render=()=>projectView();notify=m=>{throw Error(m)};navigate=view=>{s.view=view;render()};
+ await createProject();
+ assert(s.gitHead);const id=s.project.id;
+ await flowAction('start');
+ await loadProject(id);assert.equal(nextStage(),0);
+ await flowAction('approve');
+ await loadProject(id);assert.equal(nextStage(),1);
+ assert.equal(pipeline().approved[0].register.length,1);
+ assert.equal(pipeline().pending.i,1);
+ assert(stageBasis(pipeline(),1));
+ assert(gitCard().includes('Revision history'));
+ const r=await gitCall('history',{id});
+ assert(r.history.length>=4);assert.equal(r.head,s.gitHead);
+ await flowAction('approve');assert.equal(nextStage(),11);
+ assert(flowPanel().includes('Text fallback'));assert.equal(pipeline().batch.rows[0].diagramAudit.errors.length,5);
+ await loadProject(id);assert.equal(pipeline().batch.rows[0].designFormat,'text');
+ assert(!pipeline().approved[11]);assert(pipeline().pending);
+ await flowAction('approve');await loadProject(id);
+ assert.equal(pipeline().approved[11].register[0].designFormat,'text');
+ assert.equal(pipeline().approved[11].register[0].diagramAudit.outcome,'text fallback');
+ const f=pipeline(),edited='The pump shall activate within one second.';
+ fields.unitText={value:edited};fields.unitReason={value:'Document timing'};fields.editError={};fields.saveUnit={};fields.pop.open=true;
+ editingUnit={owner:s,i:1,k:0,before:f.approved[1].register[0].text,amend:false};
+ await handle('saveUnit');assert.equal(fields.editError.textContent,undefined);
+ await loadProject(id);
+ const c=pipeline().impact;
+ assert(c.rows.some(t=>t.direction==='Downstream'&&t.proposal));
+ assert.equal(c.rows.find(t=>t.i===1).proposal.text,edited);
+ fields.decisionNote={value:'Synthetic consistency review'};
+ for(const t of c.rows)await handle((t.i===1?'acceptChange:':'keepChange:')+t.i);
+ notify=m=>assert.match(m,/Reviewed revisions saved/);await handle('applyChanges');await loadProject(id);
+ assert.equal(pipeline().approved[1].register[0].text,edited);
+ assert(validBatch(pipeline(),2,pipeline().batch,true));assert.equal(nextStage(),2);
+ assert(!pipeline().impact);
+ for(const kind of ['requirements','design','code','tests']){
+  assert(contentBoard(pipeline(),0).includes('tone-'+kind));
+  assert(railItems(pipeline()).includes('tone-'+kind));
+ }
+ fields.projectProfile={value:'web'};fields.projectText.value='';
+ notify=m=>{throw Error(m)};
+ await createProject();
+ const webId=s.project.id;
+ assert.notEqual(webId,id);assert.equal(pipeline().item,'');
+ assert.equal(Object.keys(s.project.factoryProfile.agents).length,12);
+ await flowAction('start');await loadProject(webId);
+ await flowAction('approve');await loadProject(webId);
+ assert(pipeline().approved[0]);assert(!pipeline().pending);
+ assert(flowPanel().includes('Generate SYS.2'));
+ console.log('Fact — Named project restored with exact source, register, links and pending stage from local Git.')
+})()`)(fields,document,request,assert,require('node:crypto')).catch(e=>{console.error(e.stack.slice(0,600));process.exitCode=1}).finally(()=>fs.rmSync(tmp,{recursive:true,force:true}));

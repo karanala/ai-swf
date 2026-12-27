@@ -1,0 +1,24 @@
+{
+  "id": "F-0014",
+  "title": "Reuse local Gemma without blocking startup",
+  "architecture": "Launch the workspace independently of inference. Under a single lease, reuse the matching local model on loopback 11434 after verifying its pin. Start a private runner only on connection refusal. Explicit reviews remain assigned to the reviewer.",
+  "story": "As an engineer I can open my workspace while Ollama is busy and continue drafting with an already loaded Gemma without unloading it first.",
+  "acceptance": "Startup makes no model calls. Generation and chat reuse matching local Gemma without forced unload. Reject wrong digests, competing models and remote aliases. A timeout must never start another runner.",
+  "steps": [
+    "Move model selection and checks from startup to inference.",
+    "Verify resident identity and preserve suitable context and retention.",
+    "Test warm reuse, offline startup, refusal and timeout behavior."
+  ],
+  "cloud": "Keep loopback discovery local. Any future hosted provider needs separate authorization and equivalent identity, isolation and lifecycle checks.",
+  "files": [
+    "docs/09-project-workflow.md",
+    "docs/10-cloud-replay.md",
+    "prototype/check-projects.cjs",
+    "prototype/local.py"
+  ],
+  "tests": [
+    "tests/diagram.py",
+    "tests/extraction.py",
+    "tests/ollama_runtime.py"
+  ]
+}

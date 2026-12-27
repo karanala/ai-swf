@@ -1,0 +1,26 @@
+{
+  "id": "F-0030",
+  "title": "Reviewable web application decomposition",
+  "architecture": "The decomposition worker supports a web profile. A local command reads approved stakeholder rows from Git, caches structured Ollama proposals in separate revisions and builds offline HTML, planned checks and both link indexes. Content-bound interactive decisions gate subsequent levels.",
+  "story": "As a web engineer I can split approved requirements into multiple observable behaviors and review web components without automotive classifications.",
+  "acceptance": "Branching and inverse links cover every parent. Unsourced numeric claims are flagged. Synthetic stale approvals, missing interfaces, orphan links and skipped levels cannot advance. No legacy project changes are required.",
+  "steps": [
+    "Read an approved register and bind a local revision to the source, profile and writer pin.",
+    "Process groups of ten with structured output and retain completed batches.",
+    "Check links and display parent, children and test oracles together. Require explicit approval before the next layer."
+  ],
+  "cloud": "Local records and Ollama requests remain on the Mac. A future service needs authenticated review identities, storage and a separately authorized inference adapter.",
+  "files": [
+    "agents/Web.md",
+    "agents/contracts/web.json",
+    "agents/core/web.py",
+    "agents/core/web_review.html",
+    "agents/skills/web.json",
+    "agents/skills/web_stages.json",
+    "agents/workers/decomposition_agent.py",
+    "tools/web_decompose.py"
+  ],
+  "tests": [
+    "tests/web_profile.py"
+  ]
+}

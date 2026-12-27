@@ -1,0 +1,7 @@
+{
+  "agent": "feature_sync",
+  "version": 1,
+  "local": true,
+  "tools": [],
+  "include_removed": true
+}

@@ -1,0 +1,7 @@
+{
+  "SYS.2": ["statement","acceptance_criteria"],
+  "SYS.3": ["statement","acceptance_criteria","component","interface","request","response","authorization","error_behavior"],
+  "SWE.1": ["statement","acceptance_criteria"],
+  "SWE.2": ["statement","acceptance_criteria","component","interface","request","response","authorization","error_behavior"],
+  "SWE.3": ["statement","acceptance_criteria","component","unit","algorithm","test_skeleton","error_behavior"]
+}

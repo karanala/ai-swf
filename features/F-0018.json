@@ -1,0 +1,30 @@
+{
+  "id": "F-0018",
+  "title": "Generate project C++17 unit patches at the Code stage",
+  "architecture": "The project Code stage binds its approved SWR and linked design to a generic local Ollama contract. Clang checks individual units. The host builds a scoped diff and retains proposals and deviations in Git. Only approved source is eligible for the existing project publisher.",
+  "story": "As the engineer I want a reviewable C++17 patch per project branch after detailed design approval without specifying filenames.",
+  "acceptance": "Bind current requirement tags, hold invalid output, display diffs and deviation proposals, preserve legacy C snapshots and require stage approval before test generation. Rule references remain unverified.",
+  "steps": [
+    "Bind single-item and batch generation to approved software requirements.",
+    "Validate structured proposals and inspect syntax trees using local Clang.",
+    "Compute a unified diff, present review details and store source and patch separately.",
+    "Exercise both intake paths and review the two changed Code request hashes."
+  ],
+  "cloud": "Retain server-owned paths and human gates in migration. Isolate and pin a compatible compiler worker and review analyzer licensing separately. Existing C records remain readable.",
+  "files": [
+    "docs/17-cpp17-agent.md",
+    "prototype/check-projects.cjs",
+    "prototype/cpp17.py",
+    "prototype/index.html",
+    "prototype/local.py",
+    "prototype/skills/cpp17.json",
+    "prototype/vault.py",
+    "replay/expected.json",
+    "replay/workflow.cjs",
+    "tools/artifact_agent.py"
+  ],
+  "tests": [
+    "tests/cpp17.py",
+    "tests/stage_sets.cjs"
+  ]
+}

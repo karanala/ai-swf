@@ -1,0 +1,10 @@
+{
+  "agent": "traceability",
+  "version": 1,
+  "input": {
+    "sources": "list"
+  },
+  "output": {
+    "links": "list"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "agent": "coding",
+  "version": 1,
+  "local": true,
+  "kind": "code",
+  "stages": [
+    6
+  ],
+  "tools": [
+    "infer"
+  ],
+  "language": "cpp17",
+  "requirement_stage": 2
+}

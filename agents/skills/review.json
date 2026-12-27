@@ -1,0 +1,5 @@
+{
+  "agent": "review",
+  "version": 1,
+  "instruction": "Review the target against sources. Give concise findings, consequences and a suggested correction. Cite exact supplied IDs. Do not rewrite the target. Distinguish uncertainty from defects."
+}

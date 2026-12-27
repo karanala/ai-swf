@@ -1,0 +1,22 @@
+{
+  "agent": "coding",
+  "version": 1,
+  "input": {
+    "stage": "integer",
+    "payload": "object"
+  },
+  "request": {
+    "target": "object",
+    "sources": "list",
+    "instruction": "string",
+    "variant": "integer",
+    "coding": "object"
+  },
+  "output": {
+    "model": "string",
+    "text": "string",
+    "language": "string",
+    "patch": "object",
+    "requirement_id": "string"
+  }
+}

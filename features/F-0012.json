@@ -1,0 +1,11 @@
+{
+ "id":"F-0012",
+ "title":"Optional diagrams and offline PlantUML 1.2026.10",
+ "architecture":"Guided generation can request text designs for one branch or the remainder of the current stage. Ollama uses approved sources and human review remains mandatory. Git records the format and stores text designs as Markdown. The browser renders diagrams with isolated PlantUML 1.2026.10, Viz.js and fflate. External content stays blocked.",
+ "story":"As an engineer I can skip an invalid diagram, continue with a traceable text design and hide a failed preview without losing completed work.",
+ "acceptance":"Normalize one wrapped diagram, reject external and ambiguous content, preserve approval and retry limits, restore mixed text and diagram branches from local storage and retain text designs through Git review.",
+ "steps":["Verify and embed the local renderer with its layout and decompression dependencies.","Validate diagram boundaries and separate optional graphics from mandatory design content.","Exercise single and batch recovery, reload, human gates and Git file formats."],
+ "cloud":"Include the pinned browser renderer and notices in the application image. Keep rendering isolated without network access. Preserve design format metadata and per-stage preferences during migration.",
+ "files":["docs/05-workspace.md","prototype/README.md","prototype/check-projects.cjs","prototype/fflate-LICENSE.txt","prototype/index.html","prototype/local.py","prototype/vault.py"],
+ "tests":["tests/diagram.py","tests/git_workspace.cjs","tests/stage_sets.cjs"]
+}

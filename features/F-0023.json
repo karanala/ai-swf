@@ -1,0 +1,22 @@
+{
+  "id": "F-0023",
+  "title": "Navigate the kbuildbot graphical artifact browser",
+  "architecture": "A searchable left panel and four-column graph read approved records and drafts from the existing project state. Stored links drive bidirectional navigation. A project matrix opens individual branches. The kbuildbot and ask kbot labels retain existing service identities.",
+  "story": "As the engineer I want to navigate requirements, design, code and tests side by side without dropdowns and follow the selected artifact through the V-cycle.",
+  "acceptance": "Filter by ID or text, select a matrix cell, highlight stored links and navigate in both directions. Distinguish waiting cells from drafts and approvals. Export branch Mermaid without modifying Git.",
+  "steps": [
+    "Replace selectors with search and direct navigation.",
+    "Build the branch graph and full matrix from project records.",
+    "Refresh the panel alongside live progress and preserve selection.",
+    "Check all stages, branch scope, branding and navigation using synthetic projects."
+  ],
+  "cloud": "The browser computes its graph locally from project records. Future hosted storage must retain tenant isolation and revisioned links. No additional external services.",
+  "files": [
+    "README.md",
+    "docs/09-project-workflow.md",
+    "prototype/index.html"
+  ],
+  "tests": [
+    "tests/stage_sets.cjs"
+  ]
+}

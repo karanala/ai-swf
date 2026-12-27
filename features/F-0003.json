@@ -1,0 +1,11 @@
+{
+  "id": "F-0003",
+  "title": "Accept long item definitions and stakeholder input",
+  "architecture": "The project and approval forms retain source text without a fixed character limit. Long inputs can be scoped to a verbatim passage while preserving the original in the project and decision. Local inference selects the context window from the serialized prompt size.",
+  "story": "As a requirements author, I want to paste long documents and choose the scope of a single run without losing the rest of my input.",
+  "acceptance": "Pass a source longer than 1,500 words into a generation request intact. Reopen a much larger project, reject an invented passage and verify only an exact selection reaches inference while retaining the complete original.",
+  "steps": ["Remove input length attributes and intake rejection.", "Review full source or an explicit excerpt and preserve both on approval.", "Check combined request size, choose local context and exercise reload and scope tests."],
+  "cloud": "Preserve approved scope and original text separately under project access controls. Evaluate memory and context limits on the target worker. Keep exports containing full source private. Preserve original documents across rollback.",
+  "files": ["docs/09-project-workflow.md","prototype/README.md","prototype/index.html","prototype/local.py"],
+  "tests": ["tests/long_source.cjs"]
+}

@@ -1,0 +1,5 @@
+{
+  "agent": "chat",
+  "version": 1,
+  "instruction": "Answer the current question using the visible context. Cite supplied IDs or page name. Say what is unknown."
+}

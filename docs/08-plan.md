@@ -1,0 +1,331 @@
+# Implementation plan · Project workspace
+
+**Fact —** The owner closed EP-01 and TN-001 through TN-006. [Closure record](14-phase8-approval.md). The following sequence checks the current project workflow.
+
+| Proposal · Day | Runnable result | Verification |
+|---|---|---|
+| 1 | Start the local workspace | An empty store lists no projects. |
+| 2 | Create a named project | Reject blank input and restore the saved source from Git. |
+| 3 | Process the full source | Inspect each batch and its reverse links. |
+| 4 | Review generated artifacts | Reject one draft and verify downstream work waits. |
+| 5 | Inspect the project history | Reopen the last revision and verify approvals and missing evidence. |
+
+**Proposal —** Bind execution to the selected project before enabling verification runs. See [EP-02](15-ep02.md).
+
+<!-- generated:features -->
+
+## Feature updates
+
+**Fact —** Generated from the local feature records. These additions leave the original pilot scope and approval status unchanged.
+
+### [F-0001](../features/F-0001.json) · Keep feature records and replay packages synchronized
+
+**Proposal —** Implementation sequence
+
+1. Compare the current source inventory with the verified manifest and validate the next feature record.
+2. Generate architecture, backlog, implementation, evaluation and cloud updates in a clean copy.
+3. Run the original offline suite and every registered regression. Check the archive contents against the tested source.
+4. Publish a new version locally, verify its checksum and retain prior versions.
+
+**Proposal — Acceptance.** Reject missing tests and unregistered changes. A failing test must leave the previous ZIP intact. A passing change must reproduce the same ZIP from a clean copy.
+
+### [F-0002](../features/F-0002.json) · Automatic watcher startup and dashboard status
+
+**Proposal —** Implementation sequence
+
+1. Register the macOS login helper and authorize access to the checkout.
+2. Start the launcher and confirm a single watcher heartbeat.
+3. Verify status on Overview and Guided generation and test corruption fallback in scratch storage.
+
+**Proposal — Acceptance.** Prevent a second watcher. Distinguish a stopped or stale watcher from a current hold. Reject a damaged archive and show the most recent verified fallback.
+
+### [F-0003](../features/F-0003.json) · Accept long item definitions and stakeholder input
+
+**Proposal —** Implementation sequence
+
+1. Remove input length attributes and intake rejection.
+2. Review full source or an explicit excerpt and preserve both on approval.
+3. Check combined request size, choose local context and exercise reload and scope tests.
+
+**Proposal — Acceptance.** Pass a source longer than 1,500 words into a generation request intact. Reopen a much larger project, reject an invented passage and verify only an exact selection reaches inference while retaining the complete original.
+
+### [F-0004](../features/F-0004.json) · Extract a traceable stakeholder register from whole documents
+
+**Proposal —** Implementation sequence
+
+1. Partition the full reviewed source and submit one local structured extraction batch at a time.
+2. Validate returned source IDs, save progress, split truncated batches and expose gaps.
+3. Review drafts in both trace directions and export the complete source mapping.
+4. Require a human decision before drafting each linked system requirement.
+
+**Proposal — Acceptance.** Reconstruct the complete Unicode input from source ranges. Preserve multiple drafts per segment and all references for repeated drafts. Detect absent IDs, hold incomplete runs and resume at the interrupted chunk. Only an approved register may generate linked system drafts.
+
+### [F-0005](../features/F-0005.json) · Process approved requirement sets through every selected V-cycle stage
+
+**Proposal —** Implementation sequence
+
+1. Load the approved register and resolve exact parent rows by stakeholder ID.
+2. Run bounded jobs with pause, retry, interruption recovery and a four-attempt hold.
+3. Review all outputs together and approve or reject the stage with rationale.
+4. Reopen the project, navigate individual artifacts in both directions and export the revision graph.
+
+**Proposal — Acceptance.** Process 12 synthetic stakeholders across 15 selected stages. Verify every direct and reverse link, including build dependencies. Hold on stale or incomplete inputs. Resume without repeating completed branches, preserve older decisions, require a rationale and distinguish specification approval from execution evidence.
+
+### [F-0007](../features/F-0007.json) · Repair a paused stakeholder batch with local Ollama and reviewer comments
+
+**Proposal —** Implementation sequence
+
+1. Open the saved project in the original browser and review the failed chunk in Guided generation.
+2. Enter guidance in Comments for local Ollama and select Retry with Ollama and continue.
+3. Inspect repair history and source links before making a separate stakeholder approval decision.
+
+**Proposal — Acceptance.** Identify missing shall, blank, oversized and non-text drafts. Preserve completed work across reopening, isolate comments to the current batch, hold after four attempts and require comments to reopen. Block sensitive input and leave stakeholder approval manual.
+
+### [F-0011](../features/F-0011.json) · Start with the engineer’s own project
+
+**Proposal —** Implementation sequence
+
+1. Separate prior project materials and preserve their records in private history.
+2. Use a project list and blank intake on startup. Scope prompts, artifact views and decisions to the selected project.
+3. Verify blank and populated stores, both intake paths, stage gates and Git restore. Build and inspect a clean replay archive.
+
+**Proposal — Acceptance.** An empty store shows no projects. Blank input is rejected. A valid project starts before source approval with empty artifacts. All engineering views use project state. Local Git restore, extraction and stage checks pass.
+
+### [F-0012](../features/F-0012.json) · Optional diagrams and offline PlantUML 1.2026.10
+
+**Proposal —** Implementation sequence
+
+1. Verify and embed the local renderer with its layout and decompression dependencies.
+2. Validate diagram boundaries and separate optional graphics from mandatory design content.
+3. Exercise single and batch recovery, reload, human gates and Git file formats.
+
+**Proposal — Acceptance.** Normalize one wrapped diagram, reject external and ambiguous content, preserve approval and retry limits, restore mixed text and diagram branches from local storage and retain text designs through Git review.
+
+### [F-0013](../features/F-0013.json) · Repair diagrams locally and continue with reviewable text
+
+**Proposal —** Implementation sequence
+
+1. Pin and review the local skill instructions and distinguish diagram errors from service failures.
+2. Share the isolated renderer between generation and preview. Checkpoint feedback, bound attempts and preserve the approved source set.
+3. Test single, mixed batch and Git recovery paths and verify rendering separately in a local browser.
+
+**Proposal — Acceptance.** Prove one successful correction and exhaustion after four repairs, text fallback, continuation on the next requirement, restored Git diagnostics, retained links and no automatic approval. Unrelated holds must remain effective.
+
+### [F-0014](../features/F-0014.json) · Reuse local Gemma without blocking startup
+
+**Proposal —** Implementation sequence
+
+1. Move model selection and checks from startup to inference.
+2. Verify resident identity and preserve suitable context and retention.
+3. Test warm reuse, offline startup, refusal and timeout behavior.
+
+**Proposal — Acceptance.** Startup makes no model calls. Generation and chat reuse matching local Gemma without forced unload. Reject wrong digests, competing models and remote aliases. A timeout must never start another runner.
+
+### [F-0015](../features/F-0015.json) · Resume local drafting at Mac login
+
+**Proposal —** Implementation sequence
+
+1. Register the workspace with the existing Mac login helper.
+2. Persist restart intent and claim eligible projects one at a time.
+3. Display progress and test interrupted generation through the next review gate.
+
+**Proposal — Acceptance.** Restore interrupted work from Git, keep paused and exhausted batches stopped, and end at pending human review without approving. Opening the running app reuses its local server.
+
+### [F-0016](../features/F-0016.json) · Observe approved project artifacts and publish a review branch
+
+**Proposal —** Implementation sequence
+
+1. Select a project and observe verified heads locally.
+2. Test filtered snapshots and branch updates against a synthetic local repository.
+3. Configure scoped Git authentication and enable the separate publisher only for authorized public text.
+
+**Proposal — Acceptance.** Exclude drafts and raw inputs, block detected credentials, skip unchanged exports, preserve unrelated files and main, refuse divergent branch content and stop after four consecutive failures.
+
+### [F-0017](../features/F-0017.json) · Diagnose GitHub sign-in and verify unattended credential reuse
+
+**Proposal —** Implementation sequence
+
+1. Map Git authentication failures to safe messages.
+2. Run the review branch dry run with interactive Git followed by a noninteractive check.
+3. Exercise both probes and error redaction with synthetic responses.
+
+**Proposal — Acceptance.** Return actionable static errors without raw Git responses. Verify the same branch with prompts disabled before reporting sign-in success.
+
+### [F-0018](../features/F-0018.json) · Generate project C++17 unit patches at the Code stage
+
+**Proposal —** Implementation sequence
+
+1. Bind single-item and batch generation to approved software requirements.
+2. Validate structured proposals and inspect syntax trees using local Clang.
+3. Compute a unified diff, present review details and store source and patch separately.
+4. Exercise both intake paths and review the two changed Code request hashes.
+
+**Proposal — Acceptance.** Bind current requirement tags, hold invalid output, display diffs and deviation proposals, preserve legacy C snapshots and require stage approval before test generation. Rule references remain unverified.
+
+### [F-0019](../features/F-0019.json) · Separate model source from the public patch schema
+
+**Proposal —** Implementation sequence
+
+1. Keep the final output schema outside the internal source prompt.
+2. Validate the new-file envelope before Clang checks and regenerate the final diff.
+
+**Proposal — Acceptance.** Recover a same-unit creation with a wrong hunk count, block foreign paths and preserve the two-field patch output.
+
+### [F-0020](../features/F-0020.json) · Recover the local Git session after workspace restarts
+
+**Proposal —** Implementation sequence
+
+1. Detect rejected artifact requests and read a fresh local workspace marker.
+2. Retry once only with a changed session.
+3. Test concurrent renewal, malformed responses, conflicts and network failures.
+
+**Proposal — Acceptance.** Recover after a pre-write session rejection. Preserve revision conflicts. Never retry ambiguous writes, unrecognized sessions or redirected requests.
+
+### [F-0021](../features/F-0021.json) · Browse saved project artifacts during background generation
+
+**Proposal —** Implementation sequence
+
+1. Separate progress from artifact browsing.
+2. Expose direct links for compact screens and prevent foreground mutations.
+3. Exercise navigation and approval guards with a synthetic project.
+
+**Proposal — Acceptance.** Show the stakeholder register, software requirements, approved designs and partial interface designs during recovery. Block foreground saves and approval. Return to live progress on demand.
+
+### [F-0022](../features/F-0022.json) · Follow live AI generation without leaving the selected artifact
+
+**Proposal —** Implementation sequence
+
+1. Mount the stage progress strip across project views.
+2. Poll for newer Git heads and retain the active selection when hydrating.
+3. Update the selected draft and offer optional navigation to the newest result.
+4. Exercise stale and completed snapshots with synthetic registers.
+
+**Proposal — Acceptance.** Show the active stage, count and latest draft. Keep the selected requirement through checkpoint and review transitions. Ignore stale responses and preserve review gates.
+
+### [F-0023](../features/F-0023.json) · Navigate the kbuildbot graphical artifact browser
+
+**Proposal —** Implementation sequence
+
+1. Replace selectors with search and direct navigation.
+2. Build the branch graph and full matrix from project records.
+3. Refresh the panel alongside live progress and preserve selection.
+4. Check all stages, branch scope, branding and navigation using synthetic projects.
+
+**Proposal — Acceptance.** Filter by ID or text, select a matrix cell, highlight stored links and navigate in both directions. Distinguish waiting cells from drafts and approvals. Export branch Mermaid without modifying Git.
+
+### [F-0024](../features/F-0024.json) · Compare and revise linked artifact content
+
+**Proposal —** Implementation sequence
+
+1. Show branch content, diagram previews and transitive highlights.
+2. Pause ordinary generation at a saved checkpoint and stage the edit with its rationale.
+3. Request local proposals, validate manual code and collect explicit review decisions.
+4. Apply reviewed revisions with refreshed links and verify recovery in a disposable repository.
+
+**Proposal — Acceptance.** Display real content and highlight all reachable inputs and outputs. Persist proposals separately from approvals. Require review for every affected stage. Restore the revised branch from Git with updated trace links, other branches intact and pending approvals preserved.
+
+### [F-0025](../features/F-0025.json) · Monitor and control local agent execution
+
+**Proposal —** Implementation sequence
+
+1. Instrument the local inference lease with bounded session history.
+2. Display active roles and model use alongside saved project progress and history.
+3. Route eligible commands to the current project and retain manual approvals.
+4. Exercise simulated model metrics, progress, control transitions and hold limits.
+
+**Proposal — Acceptance.** Distinguish idle and active models, display request duration and reported tokens, omit prompts from telemetry, start eligible work, pause after a draft, resume without duplicating earlier drafts and prevent retries after four failures until review.
+
+### [F-0026](../features/F-0026.json) · Group kbuildbot agents under one project directory
+
+**Proposal —** Implementation sequence
+
+1. Move the agent implementations and skill profiles under agents.
+2. Keep compatible entry points and the registered login paths.
+3. Bundle browser workers locally and document the source layout.
+4. Verify delegation, bundle freshness and existing offline workflows.
+
+**Proposal — Acceptance.** Resolve each compatibility launcher to its canonical implementation. Load both skills. Verify the embedded browser code and detect a stale synthetic edit. Preserve V-cycle and replay behavior.
+
+### [F-0027](../features/F-0027.json) · Execute kbuildbot agents and V-cycle transitions in Python
+
+**Proposal —** Implementation sequence
+
+1. Load the stage registry and existing single and compact Git records in Python.
+2. Move generation, review checks, decisions and impact handling to the local Python workflow.
+3. Replace browser recovery with serial Python execution and retain the existing loopback command and polling interface.
+4. Separate UI modules from agents and exercise unchanged replay expectations, synthetic Git projects and restart gates.
+
+**Proposal — Acceptance.** Match existing request hashes and trace fixtures for both intake types. Exercise all fifteen stages, compact checkpoints, stale link rejection, paused and interrupted jobs, proposal decisions, retries and Git restoration. A resumed task must not approve a stage or repeat saved drafts.
+
+### [F-0028](../features/F-0028.json) · Independent local Python workers and versioned profiles
+
+**Proposal —** Implementation sequence
+
+1. Separate records, diagram repair, supervisor and scheduler behind existing launchers.
+2. Load local profiles and dispatch drafting, review, chat, link, impact, file selection and inventory work to explicit modules.
+3. Check startup files, exercise each role independently and replay synthetic checkpoints and approval gates.
+
+**Proposal — Acceptance.** Every stage has one owner. Synthetic tests reject unsupported tools, approval outputs and incorrect patch bindings. Existing replay and local Git recovery checks preserve stage gates and trace links.
+
+### [F-0029](../features/F-0029.json) · Local reviewed OEM decomposition and coding regression alignment
+
+**Proposal —** Implementation sequence
+
+1. Normalize typed JSON and review one layer at a time locally.
+2. Validate immediate links, numeric constraints, contracts and unit handoff fields and cache proposals.
+3. Exercise synthetic gates and the pending compiler route without changing AAD.
+
+**Proposal — Acceptance.** Synthetic layers support branching and merging, reject stale review chains, hold unsupported safety changes and require interfaces. The coding fixture checks the pending Qwen route and C++23 contract. Import large UTF-8 text beyond 500 KiB and reject binary input without losing the prior text.
+
+### [F-0030](../features/F-0030.json) · Reviewable web application decomposition
+
+**Proposal —** Implementation sequence
+
+1. Read an approved register and bind a local revision to the source, profile and writer pin.
+2. Process groups of ten with structured output and retain completed batches.
+3. Check links and display parent, children and test oracles together. Require explicit approval before the next layer.
+
+**Proposal — Acceptance.** Branching and inverse links cover every parent. Unsourced numeric claims are flagged. Synthetic stale approvals, missing interfaces, orphan links and skipped levels cannot advance. No legacy project changes are required.
+
+### [F-0031](../features/F-0031.json) · Browser review for local web system requirements
+
+**Proposal —** Implementation sequence
+
+1. Match local candidate to the current approved register.
+2. Display the proposal and earlier wording with a filter for revised families.
+3. Revalidate the graph and require an explicit human decision.
+
+**Proposal — Acceptance.** Reject stale, duplicate, unconfirmed or wrong-project decisions. An accepted synthetic revision creates only a local review record and never starts architecture.
+
+### [F-0032](../features/F-0032.json) · Visible SYS.2 human approval and save confirmation
+
+**Proposal —** Implementation sequence
+
+1. Expose labeled controls and validate them before submission.
+2. Show saving, session expiry and confirmed success.
+3. Exercise the client and the Python request handler with synthetic data.
+
+**Proposal — Acceptance.** Missing confirmation sends no request. Expired sessions are explained. Synthetic submission persists a decision without generating architecture.
+
+### [F-0033](../features/F-0033.json) · Grouped web architecture with linked human review
+
+**Proposal —** Implementation sequence
+
+1. Validate the approved input and architecture plan.
+2. Generate local contracts with bounded retries and reuse completed groups.
+3. Present the architecture by component with expandable source requirements, diagram sources and separate approval.
+
+**Proposal — Acceptance.** Reject missing allocations, stale approvals, altered views and cross-stage confirmation. Reuse cached proposals and verify upstream and downstream links. No automatic software generation.
+
+### [F-0034](../features/F-0034.json) · Reusable web workflow, artifact colors and local project Trash
+
+**Proposal —** Implementation sequence
+
+1. Save a versioned preset at creation and show the saved configuration.
+2. Route each web layer to a local job with explicit review boundaries.
+3. Add type colors to the board, graph, rail and web reviews.
+4. Move and restore project references atomically and test the synthetic workflow.
+
+**Proposal — Acceptance.** A fresh web project retains its agent settings and stops after stakeholder approval. Duplicate names have independent keys. Require confirmation and a current revision before moving to Trash. Restore the same Git revision. Show distinct type colors in the rail and board.
+
+<!-- end:features -->

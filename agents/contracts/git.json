@@ -1,0 +1,11 @@
+{
+  "agent": "git",
+  "version": 1,
+  "input": {
+    "files": "object",
+    "stages": "list"
+  },
+  "output": {
+    "files": "object"
+  }
+}

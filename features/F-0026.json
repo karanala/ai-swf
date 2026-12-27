@@ -1,0 +1,52 @@
+{
+  "id": "F-0026",
+  "title": "Group kbuildbot agents under one project directory",
+  "architecture": "The agents directory owns browser workers, runtime, skills, recovery, Git transport and feature synchronization. Existing commands delegate to these files. A deterministic local bundler embeds browser workers into the offline HTML. Readiness checks cover runtime dependencies.",
+  "story": "As a maintainer I want one directory for all agent implementations and skills while keeping existing project launchers and local data intact.",
+  "acceptance": "Resolve each compatibility launcher to its canonical implementation. Load both skills. Verify the embedded browser code and detect a stale synthetic edit. Preserve V-cycle and replay behavior.",
+  "steps": [
+    "Move the agent implementations and skill profiles under agents.",
+    "Keep compatible entry points and the registered login paths.",
+    "Bundle browser workers locally and document the source layout.",
+    "Verify delegation, bundle freshness and existing offline workflows."
+  ],
+  "cloud": "Preserve the agents directory and relative launcher paths in replay packages. Build the offline HTML before deployment. No service or storage migration is required.",
+  "files": [
+    "README.md",
+    "agents/README.md",
+    "agents/artifact_agent.py",
+    "agents/browser/chat.js",
+    "agents/browser/coding.js",
+    "agents/browser/control_center.js",
+    "agents/browser/design.js",
+    "agents/browser/impact.js",
+    "agents/browser/ollama.js",
+    "agents/browser/requirements.js",
+    "agents/browser/roles.js",
+    "agents/browser/supervisor.js",
+    "agents/browser/tests.js",
+    "agents/bundle.py",
+    "agents/cpp17.py",
+    "agents/features.py",
+    "agents/recovery.py",
+    "agents/runtime.py",
+    "agents/skills/cpp17.json",
+    "agents/skills/plantuml-skill.md",
+    "agents/sync_runtime.py",
+    "docs/09-project-workflow.md",
+    "docs/17-cpp17-agent.md",
+    "prototype/cpp17.py",
+    "prototype/index.html",
+    "prototype/local.py",
+    "prototype/recovery.py",
+    "prototype/skills/cpp17.json",
+    "prototype/skills/plantuml-skill.md",
+    "replay/features.py",
+    "replay/sync_runtime.py",
+    "tools/artifact_agent.py",
+    "tools/preflight.py"
+  ],
+  "tests": [
+    "tests/agent_layout.py"
+  ]
+}

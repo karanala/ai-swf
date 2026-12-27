@@ -1,0 +1,11 @@
+# Local workspace
+
+**Proposal —** Start with [the factory guide](../README.md). Run Start.command from this directory for Git persistence, assistant and synchronization status. A standalone HTML file uses browser storage without model access.
+
+**Fact —** Project input and human decisions are isolated by project ID. Local diagram rendering uses the bundled PlantUML engine. Only an explicit URL import requests a remote source. Use files or paste text to stay offline.
+
+## Offline diagram engine
+
+**Fact —** The bundled browser renderer comes from [PlantUML 1.2026.10](https://github.com/plantuml/plantuml/releases/tag/v1.2026.10). The upstream js-plantuml-1.2026.10.zip SHA-256 is 7514c96b39e15f8e18f0f9597a01aa0ca3ecf385aee274cd5d2b45988c2c134f. The inline engine combines vendor/fflate-0.8.2.min.js for decompression, viz-global.js for Graphviz layout and plantuml.js for parsing and SVG generation. The module export is adapted to the isolated frame callback. The frame denies connections and on-demand library downloads. Graphviz WebAssembly is embedded for local layout. License notices remain inline and in [fflate-LICENSE.txt](fflate-LICENSE.txt).
+
+**Proposal —** For upgrades, verify the upstream checksum, review library notices and the renderer export, and exercise the sandboxed component preview and rejected inputs before publication.

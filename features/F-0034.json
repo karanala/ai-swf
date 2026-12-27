@@ -1,0 +1,29 @@
+{
+  "id": "F-0034",
+  "title": "Reusable web workflow, artifact colors and local project Trash",
+  "architecture": "New web projects save the twelve local agent configurations and code fingerprints in Git. Project IDs separate web checkpoints. A local worker processes a reviewed register and groups system rows by stakeholder links for architecture review. Git ref transactions move workspaces to reversible Trash. Type colors supplement trace labels.",
+  "story": "As an engineer I can reuse a reviewed process without copying project records, distinguish artifact types and restore deleted projects.",
+  "acceptance": "A fresh web project retains its agent settings and stops after stakeholder approval. Duplicate names have independent keys. Require confirmation and a current revision before moving to Trash. Restore the same Git revision. Show distinct type colors in the rail and board.",
+  "steps": [
+    "Save a versioned preset at creation and show the saved configuration.",
+    "Route each web layer to a local job with explicit review boundaries.",
+    "Add type colors to the board, graph, rail and web reviews.",
+    "Move and restore project references atomically and test the synthetic workflow."
+  ],
+  "cloud": "Hosted migration requires tenant-scoped checkpoints, an authenticated retention policy, a single-worker lease and a versioned agent bundle. No remote storage enabled.",
+  "files": [
+    "agents/core/browser_review.py",
+    "agents/core/project_profile.py",
+    "agents/core/supervisor.py",
+    "agents/core/web_review.html",
+    "agents/runtime.py",
+    "prototype/index.html",
+    "prototype/ui/project_profiles.js",
+    "prototype/vault.py",
+    "tools/web_decompose.py"
+  ],
+  "tests": [
+    "tests/git_workspace.cjs",
+    "tests/project_profiles.py"
+  ]
+}

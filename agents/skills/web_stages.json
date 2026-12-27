@@ -1,0 +1,6 @@
+{
+  "SYS.3": "Identify logical web subsystems and trust boundaries. For each component define an interface, inputs, responses, access control and failure behavior.",
+  "SWE.1": "Write one atomic shall statement per software behavior. Preserve API, access control and error constraints. Include only sourced limits.",
+  "SWE.2": "Allocate software to named components. Describe interface, request, response, authorization and failure behavior for each allocation.",
+  "SWE.3": "Preserve the exact upstream component. Specify one unit per node with algorithm, error behavior and test skeleton. No production code."
+}

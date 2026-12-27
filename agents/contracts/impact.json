@@ -1,0 +1,13 @@
+{
+  "agent": "impact",
+  "version": 1,
+  "input": {
+    "stage": "integer",
+    "units": "object",
+    "ids": "object",
+    "labels": "object"
+  },
+  "output": {
+    "rows": "list"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id":"F-0005",
+  "title":"Process approved requirement sets through every selected V-cycle stage",
+  "architecture":"The browser schedules one local generation job per approved stakeholder at every downstream stage, resolves typed revision links, records bounded working notes for oversized inputs and checkpoints completed rows. One human decision releases a complete stage. The trace view and JSON export reconstruct reverse links from the approved rows.",
+  "story":"As an engineer, I want every approved stakeholder requirement carried through design, C units, verification and applicable validation planning, with inspectable source links and human review at each stage.",
+  "acceptance":"Process 12 synthetic stakeholders across 15 selected stages. Verify every direct and reverse link, including build dependencies. Hold on stale or incomplete inputs. Resume without repeating completed branches, preserve older decisions, require a rationale and distinguish specification approval from execution evidence.",
+  "steps":["Load the approved register and resolve exact parent rows by stakeholder ID.","Run bounded jobs with pause, retry, interruption recovery and a four-attempt hold.","Review all outputs together and approve or reject the stage with rationale.","Reopen the project, navigate individual artifacts in both directions and export the revision graph."],
+  "cloud":"Use private revision-scoped jobs keyed by project, root, stage, stakeholder and approved parent IDs. Persist row results and gate decisions transactionally. Recheck authorization and coverage server-side. Retain the prior snapshot for rollback, preserve condensed context for review and never convert draft approvals into execution evidence.",
+  "files":["docs/09-project-workflow.md","prototype/README.md","prototype/index.html"],
+  "tests":["tests/stage_sets.cjs"]
+}

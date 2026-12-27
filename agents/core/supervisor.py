@@ -1,0 +1,584 @@
+"""V-cycle state, approval gates and checkpoint ownership."""
+import copy
+import re
+from .base_agent import check, DiagramError, Repair
+from .records import js,now,segment,itemkey,joined,norm,register,plan,segments,metadata
+from .registry import WORKERS, STAGES, dispatch
+
+ORDER=list(STAGES)
+ROLES=dict(requirements='Requirements author',design='Architect',code='C++17 coding agent',tests='Test designer')
+
+class Workflow:
+    def __init__(self,saved,request,render,save,paused=lambda:False):
+        self.s=saved
+        self.f=f=saved['pipeline']
+        self.request,self.render,self.save,self.paused=request,render,save,paused
+        self.ap=f['approved']
+        self.history=f['history']
+        self.uid=saved['project']['id']
+        if saved.get('format')=='sets-1':
+            records={a['id']:a for a in self.history}
+            for j,ref in list(self.ap.items()):
+                if not isinstance(ref,str):
+                    continue
+                a=dict(records[ref])
+                a['text']=joined(a['register'],int(j))
+                self.ap[j]=a
+                a['stamp']=self.stamp(int(j),a['text'])
+        elif f.get('doc') and self.ap.get('0') and 'register' not in self.ap['0']:
+            f['legacySet']=True
+        self.skip=''
+        self.guidance=''
+
+    def snapshot(self):
+        s=self.s
+        f=self.f
+        value=dict(s,pipeline=dict(f,busy=False))
+        if f.get('doc') and not f.get('legacySet'):
+            value.update(format='sets-1',changes={},req=[
+                dict({k:v for k,v in r.items() if k!='body'},
+                     history=[{k:v for k,v in e.items() if k!='body'} for e in r['history']]) for r in s['req']])
+            value['pipeline'].update(approved={j:a['id'] for j,a in self.ap.items()},
+                history=[{k:v for k,v in a.items() if k!='text'} if 'register' in a else a for a in self.history])
+        else:
+            value.pop('format',None)
+        return value
+
+    def log(self,msg,actor='Pilot engineer'):
+        self.s['event'].insert(0,[actor,msg,'file',''])
+
+    def stamp(self,i,text=None):
+        revision=len(self.s['req'][i]['history']) if i<=2 else 1
+        st=STAGES[i]
+        if text is None:
+            text=self.s['changes'].get(str(i),'')
+        return js([self.s.get('phase','A'),st['id']+'@'+str(revision),st['name'],text,st['inputs'],False])
+
+    def order(self):
+        return ORDER if self.f.get('validation') else ORDER[:-1]
+
+    def parents(self,i):
+        return [self.ap[str(j)]['id'] for j,_,_ in STAGES[i]['inputs']]
+
+    def next(self):
+        f=self.f
+        if not f.get('root'):
+            return -1
+        check(any(a['id']==f['root'] and a.get('text')==f['item'] for a in self.history),'Source changed.')
+        records={a['id']:a for a in self.history}
+        for i in self.order():
+            a=self.ap.get(str(i))
+            if a is None:
+                return i
+            check(a['root']==f['root'] and a['parents']==self.parents(i))
+            original=records.get(a['id'])
+            check(original and original.get('why','').strip() and original.get('cmd') in ('approve','start'))
+            if f.get('doc'):
+                rows=a['register']
+                check(a['cmd']=='approve' and rows==original['register'] and joined(rows,i)==a['text'])
+                if i==0:
+                    check(rows and rows==register(f['doc']),'Stakeholder trace changed.')
+                else:
+                    self.validate_rows(i,rows,True)
+            else:
+                check(original['text']==a['text']==self.s['changes'][str(i)] and a['stamp']==self.stamp(i))
+        return None
+
+    def basis(self,i):
+        return js([self.f['root'],i,[self.ap[str(j)]['id'] for j in ORDER[:ORDER.index(i)]],
+                   STAGES[i]['inputs'],self.stamp(i)])
+
+    def sources(self,i,k=None):
+        f=self.f
+        doc=f.get('doc')
+        root=f['root']
+        result=[]
+        if k is None and (not doc or i==0):
+            result.append(dict(id=root,type='Source revision' if doc else self.s['project']['type'] or 'Approved item',
+                               text='See approved source trace '+root if doc else f['item']))
+        for j,_,relation in STAGES[i]['inputs']:
+            parent=self.ap[str(j)]
+            if k is not None:
+                row=parent['register'][k]
+                result.append(dict(id=parent['id']+'/'+row['id'],type=STAGES[j]['name'],relation=relation,text=row['text']))
+            elif doc:
+                result.append(dict(id=parent['id'],relation=relation))
+            elif not(j==0 and self.s['project']['type']=='Stakeholder requirement' and parent['id']==root):
+                result.append(dict(id=parent['id'],type=STAGES[j]['type'],relation=relation,text=parent['text']))
+        return result
+
+    def links(self,i,k):
+        return WORKERS['traceability'].invoke(dict(sources=self.sources(i,k)))['links']
+
+    def validate_rows(self,i,rows,complete=False):
+        entries=self.ap['0']['register']
+        check(len(rows)==len(entries) if complete else len(rows)<=len(entries))
+        for k,r in enumerate(rows):
+            stake=entries[k]['id']
+            check(r['id']==itemkey(i,stake) and r['from']==stake and r['text'].strip() and r['links']==self.links(i,k),
+                  'Stale branch links. Review this stage.')
+
+    def approve_record(self,i,a):
+        self.history.append(a)
+        self.s['changes'][str(i)]=a['text']
+        if i<=2:
+            m=self.s['req'][i]
+            entry=dict(title=STAGES[i]['name'],body=a['text'],category=m['category'],priority=m['priority'],
+                       status='In review',source=', '.join(x['id'] for x in a['sources']),rationale=a['why'])
+            m['history'].append(entry)
+            m.update(entry)
+        self.ap[str(i)]=dict(a,stamp=self.stamp(i))
+
+    def decide(self,i,cmd,why):
+        f=self.f
+        check(i in self.order() and why)
+        d=f.get('doc')
+        extra={}
+        if d and i==0:
+            check(d['done']==len(d['batches']) and len(d['rows'])==len(d['ends']) and d['root']==f['root'],
+                  'Finish all chunks before approval.')
+            rows=register(d)
+            check(rows or cmd=='reject','No stakeholder requirements.')
+            extra.update(register=rows,digest=d['digest'],ends=d['ends'])
+            p=dict(text=joined(rows,0),model=d['model'],sources=self.sources(i))
+        else:
+            p=f.get('pending')
+            check(p and p['i']==i,'No pending proposal for this stage.')
+            if d:
+                b=f['batch']
+                check(b['i']==i and p['ctx']==b['basis']==self.basis(i) and p['text']==joined(b['rows'],i))
+                self.validate_rows(i,b['rows'],True)
+                extra.update(register=b['rows'],guidance=b.get('guidance',''))
+                del f['batch']
+            else:
+                check(p['ctx']==js([self.stamp(i),self.sources(i)]))
+        check(p['sources']==self.sources(i))
+        rid=STAGES[i]['id']+'@G'+str(len(self.history)+1)
+        a=dict(cmd=cmd,id=rid,actor='Pilot engineer',at=now(),why=why,root=f['root'],parents=self.parents(i),
+               sources=p['sources'],model=p['model'],text=p['text'],**extra,**metadata(p))
+        f['pending']=None
+        if cmd=='reject':
+            self.history.append(a)
+            if d and i==0:
+                f['doc']=dict(plan(f['item'],f['root']),origin=d.get('origin'))
+            elif d:
+                f['attempts']+=1
+            f['error']='Rejected · '+why
+            self.log('Rejected '+rid+' · '+why)
+            return False
+        self.approve_record(i,a)
+        f.update(attempts=0,error='')
+        self.log('Approved '+rid+' for generation · '+why)
+        if self.s['project'].get('factoryProfile') and i==0:
+            return False
+        return self.next() is not None
+
+    def start(self,args,why):
+        f=self.f
+        item=args['item'].strip()
+        check(item and why)
+        project=self.s['project']
+        root='ITEM@'+str(len(self.history)+1)
+        f.update(root=root,item=item,validation=bool(args.get('validation')),attempts=0,error='',pending=None)
+        entry=dict(id=root,text=item,validation=f['validation'],cmd='start',why=why,actor='Pilot engineer',at=now())
+        if project.get('factoryProfile') or args.get('allNeeds') or len(item.encode('utf-16-le'))>900 or re.search(r'\n|[.!?;]\s+\S|\b(and|also)\b',item,re.I):
+            entry['origin']=project.get('origin','Reviewed text')
+            f['doc']=dict(plan(item,root),origin=entry['origin'])
+        elif project['type']=='Stakeholder requirement':
+            root='NEED-01@G'+str(len(self.history)+1)
+            f['root']=root
+            entry.update(id=root,root=root,parents=[],sources=[])
+            self.s['changes']['0']=item
+            self.s['req'][0]['history'].append(dict(body=item))
+            self.ap['0']=dict(entry,stamp=self.stamp(0))
+        self.history.append(entry)
+        self.log('Approved source · '+root)
+
+    def prepare(self,args):
+        cmd=args['cmd']
+        if self.s['project'].get('factoryProfile'):
+            from .project_profile import profile
+            check(self.s['project']['factoryProfile']==profile(),'Agent configuration changed. Review before continuing.')
+            check('0' not in self.ap,'Use the web review workflow.')
+        f=self.f
+        why=args.get('why','').strip()
+        self.guidance=args.get('guidance','').strip()
+        self.skip=args.get('skip','')
+        check(self.skip in ('','one','rest','diagrams') and len(self.guidance)<=800)
+        if f.get('impact') and cmd not in ('amend','propose','applyChanges','dropChanges','keepChange','acceptChange','resume'):
+            raise ValueError('Resolve impact review first.')
+        if cmd=='resume' and f.get('impact'):
+            return True
+        if cmd=='restart':
+            self.ap.clear()
+            for key in ('doc','batch','legacySet','diagramAudit','impact','resumeFormat','resumeHint'):
+                f.pop(key,None)
+            self.s['changes']={}
+            for m in self.s['req']:
+                m['history']=[]
+            f.update(root=None,attempts=0,pending=None,error='',resume=False)
+            return False
+        if cmd=='upgradeSet':
+            check(f.get('legacySet'))
+            for j in ORDER[1:]:
+                self.ap.pop(str(j),None)
+                self.s['changes'].pop(str(j),None)
+            if f.get('pending'):
+                self.history.append(dict(cmd='archived',actor='Pilot engineer',at=now(),text=f['pending']['text'],
+                    id='ARCHIVE@'+str(len(self.history)+1),why='Legacy proposal retained before rebuilding.'))
+            f.pop('legacySet')
+            f.pop('batch',None)
+            f.update(attempts=0,pending=None,error='')
+            return True
+        check(not f.get('legacySet'),'Review legacy set first.')
+        i=self.next()
+        if cmd in ('edit','amend','propose','applyChanges','dropChanges','keepChange','acceptChange'):
+            return self.impact_command(cmd,args)
+        check(not f.get('impact'),'Resolve impact review first.')
+        if cmd=='start':
+            check(i==-1)
+            self.start(args,why)
+            return True
+        if cmd in ('approve','reject'):
+            return self.decide(i,cmd,why)
+        if cmd=='resolve':
+            f.update(attempts=0,error='')
+            self.log('Reopened generation after hold')
+            return False
+        if cmd in ('reopenSet','discardSet'):
+            b=f['batch']
+            if cmd=='reopenSet':
+                b['tries']=0
+            else:
+                check(b['tries']<4,'Review hold before discard.')
+                del f['batch']
+                f['pending']=None
+            f['error']=''
+            self.log(cmd)
+            return False
+        check(i in self.order() and not f.get('pending') and f['attempts']<4,'Human review required.')
+        check(cmd in ('generate','docResume','resume','docSave'))
+        d=f.get('doc')
+        if d and i==0:
+            if cmd=='docSave':
+                part=args['part']
+                check(d['done']==len(d['batches']) and 0<=part<len(d['rows']))
+                values=[t.strip() for t in args['values'].splitlines() if t.strip()]
+                check(all(len(t)<=2600 for t in values))
+                d['edits'][str(part)]=list(dict.fromkeys(values))
+                self.log('Corrected draft links · '+segment(part))
+                return False
+            check(d['done']<len(d['batches']))
+            if d['tries']>=4:
+                check(cmd=='docResume' and args.get('comment','').strip(),'Review comments required.')
+                d['tries']=0
+                self.log('Reopened document extraction after hold')
+            if cmd=='docResume':
+                d['comment']=args.get('comment','').strip()
+                check(len(d['comment'])<=800)
+                if f.get('error')=='Invalid requirement. Review this batch.':
+                    d['feedback']='Check every draft for a standalone shall, plain text and length from 1 to 2600 characters.'
+            d['pause']=False
+        elif f.get('batch'):
+            b=f['batch']
+            check(b['tries']<4 and b['basis']==self.basis(i) and b['i']==i,'Review the held or stale stage.')
+            self.validate_rows(i,b['rows'])
+            b['pause']=False
+        if cmd=='resume':
+            self.skip=f.get('resumeFormat','')
+            self.guidance=f.get('resumeHint','')
+        else:
+            self.log('Requested '+STAGES[i]['name'])
+        return True
+
+    def checkpoint(self,resume=True):
+        self.f.update(resume=resume,busy=False)
+        self.save(self)
+
+    def run(self):
+        f=self.f
+        f['error']=''
+        f.pop('continueAfterApproval',None)
+        try:
+            if f.get('impact'):
+                self.propose()
+            else:
+                i=self.next()
+                check(i in self.order() and not f.get('pending') and f['attempts']<4)
+                if not f.get('doc'):
+                    self.single(i)
+                elif i==0:
+                    self.extract()
+                else:
+                    self.batch(i)
+        except ValueError as e:
+            f['error']=str(e)[:420]
+        finally:
+            transient=f.get('error','').startswith(('Local Ollama unavailable','Another model is active.','Private model is still unloading.'))
+            self.checkpoint(transient and not self.paused())
+
+    def extract(self):
+        source={key:self.f[key] for key in ('doc','root','item')}
+        WORKERS['requirements'].extract(source,self.request,self.checkpoint,self.paused,self.log)
+
+    def ask(self,payload):
+        if getattr(self.request, 'supports_project_policy', False):
+            p=self.request(payload, project_id=self.uid)
+        else:
+            p=self.request(payload)
+        check(p.get('model') and p.get('text','').strip() and not p['text'].upper().startswith('HOLD'),
+              'Local response held. Review this artifact.')
+        if 'coding' in payload:
+            check(p.get('language')=='cpp17' and p.get('requirement_id')==payload['coding']['requirement_id']
+                  and p.get('patch',{}).get('unified_diff') and isinstance(p['patch'].get('deviation_proposals'),list),
+                  'Missing C++17 patch.')
+        return p
+
+    def fit(self,sources,target):
+        return WORKERS['decomposition'].fit(sources,target,self.ask)
+
+    def coding(self,k):
+        return WORKERS['coding'].context(self.ap,k,bool(self.f.get('doc')),self.unit(6,k))
+
+    def draft(self,i,payload,state,text_only=False):
+        return dispatch(i,payload,state,text_only,self.guidance,self.ask,self.render,self.checkpoint)
+
+    def single(self,i):
+        f=self.f
+        st=STAGES[i]
+        sources=self.sources(i)
+        ctx=js([self.stamp(i),sources])
+        f.update(attempts=f['attempts']+1,resumeFormat=self.skip,resumeHint=self.guidance)
+        self.checkpoint()
+        check(len(js(sources).encode())<=13500,'Approved set exceeds model budget.')
+        target=dict(id=st['id'],type=st['type'],title=st['name'],text='')
+        instruction='Generate a new '+st['name']+' for the approved item. Use only approved sources. Respect the selected abstraction level. '+self.guidance
+        payload=dict(kind=st['kind'],workspace=True,mode='generate',target=target,sources=sources,
+                     instruction=instruction,variant=f['attempts']-1)
+        if i==6:
+            payload.update(self.coding(0))
+        p=self.draft(i,payload,f,self.skip=='one')
+        f['pending']=dict(i=i,ctx=ctx,text=p['text'],model=p['model'],sources=sources,**metadata(p))
+        self.log('Proposed '+target['id'],ROLES[st['kind']])
+
+    def batch(self,i):
+        f=self.f
+        st=STAGES[i]
+        entries=self.ap['0']['register']
+        basis=self.basis(i)
+        b=f.setdefault('batch',dict(i=i,basis=basis,rows=[],tries=0))
+        check(b['basis']==basis and b['i']==i)
+        self.validate_rows(i,b['rows'])
+        if self.skip:
+            b['textOnly']=self.skip=='rest'
+        if self.guidance:
+            b['guidance']=self.guidance
+        f['resumeFormat']=self.skip
+        while len(b['rows'])<len(entries):
+            if self.paused():
+                b['pause']=True
+                return
+            check(b['tries']<4,'Four attempts reached. Engineer review required.')
+            k=len(b['rows'])
+            stake=entries[k]['id']
+            target=dict(id=itemkey(i,stake),type=st['name'],title=st['name'],text='')
+            b['tries']+=1
+            self.checkpoint()
+            sources,notes=self.fit(self.sources(i,k),target)
+            instruction=st['hint']+' Produce only this artifact for '+stake+'. Use approved inputs. Never claim execution. '+b.get('guidance','')
+            payload=dict(kind=st['kind'],workspace=True,mode='generate',target=target,sources=sources,
+                         instruction=instruction,variant=b['tries']-1)
+            if i==6:
+                payload.update(self.coding(k))
+            p=self.draft(i,payload,b,self.skip=='one' or b.get('textOnly'))
+            b['rows'].append({'id':target['id'],'from':stake,'text':p['text'],'model':p['model'],
+                              'guidance':b.get('guidance',''),'notes':notes,'links':self.links(i,k),**metadata(p)})
+            b['tries']=0
+            f['resumeFormat']=self.skip=''
+        self.validate_rows(i,b['rows'],True)
+        f['pending']=dict(i=i,ctx=basis,text=joined(b['rows'],i),model=b['rows'][0]['model'],sources=self.sources(i))
+        self.log(st['name']+' · '+str(len(entries))+' drafts awaiting human review',ROLES[st['kind']])
+
+    def unit(self,i,k):
+        f=self.f
+        if i==0 and f.get('doc') and '0' not in self.ap:
+            return register(f['doc'])[k]
+        b=f.get('batch') or {}
+        if b.get('i')==i:
+            return b['rows'][k] if len(b['rows'])>k else None
+        p=f.get('pending') or {}
+        a=self.ap.get(str(i)) or (p if p.get('i')==i else None)
+        if a and 'register' in a:
+            return a['register'][k]
+        return a
+
+    def impact_rows(self,i,k):
+        units={j:self.unit(j,k) for j in self.order()}
+        ids={}
+        for j,a in self.ap.items():
+            ids[a['id']+('/'+units[int(j)]['id'] if 'register' in a else '')]=int(j)
+        labels={j:itemkey(j,units[0]['id']) if self.f.get('doc') else STAGES[j]['id'] for j in units}
+        return WORKERS['impact'].invoke(dict(stage=i,units=units,ids=ids,labels=labels))['rows']
+
+    def impact_command(self,cmd,args):
+        f=self.f
+        c=f.get('impact')
+        if cmd in ('edit','amend'):
+            i,k=args['i'],args['k']
+            check((cmd=='amend')==bool(c) and i in self.order() and k>=0)
+            r=self.unit(i,k)
+            text=args['text'].strip()
+            reason=args['reason'].strip()
+            check(r and r['text']==args['before'] and text and reason and text!=r['text'].strip())
+            p=dict(text=text,model='Pilot engineer')
+            if i==6:
+                request=dict(workspace=True,kind='code',mode='validateCode',sources=self.sources(i,k if f.get('doc') else None),
+                             source=text,deviations=r.get('patch',{}).get('deviation_proposals',[]),**self.coding(k))
+                request['previous']=r['text']
+                p=self.ask(request)
+            if STAGES[i]['kind']=='design':
+                if text.lower().startswith('@startuml'):
+                    self.render(text)
+                else:
+                    check(not re.search('@(start|end)uml',text,re.I),'Correct PlantUML boundaries.')
+                    p['designFormat']='text'
+            if not c or i==c['i']:
+                rows=self.impact_rows(i,k)
+                t=next(t for t in rows if t['i']==i)
+                c=f['impact']=dict(i=i,k=k,reason=reason,id=t['id'],rows=rows)
+            else:
+                check(c['k']==k)
+                for t in c['rows']:
+                    t.pop('choice',None)
+                    t.pop('note',None)
+                t=next(t for t in c['rows'] if t['i']==i)
+                t['editReason']=reason
+            t.update(proposal=p,error='')
+            self.log('Proposed '+t['id']+' · '+reason)
+            return True
+        check(c,'No change review.')
+        if cmd=='propose':
+            c['pause']=False
+            return True
+        if cmd=='dropChanges':
+            self.log('Discarded changes for '+c['id'])
+            del f['impact']
+        elif cmd=='applyChanges':
+            self.apply(c)
+        else:
+            note=args['note'].strip()
+            t=next(t for t in c['rows'] if t['i']==args['i'])
+            accept=cmd=='acceptChange'
+            check(note and (t.get('proposal') if accept else t['i']!=c['i']),'Provide a decision and rationale.')
+            t.update(choice='accept' if accept else 'keep',note=note)
+        return False
+
+    def propose(self):
+        f=self.f
+        c=f['impact']
+        k=c['k']
+        origin=next(t for t in c['rows'] if t['i']==c['i'])
+        for t in c['rows']:
+            if self.paused():
+                c['pause']=True
+                break
+            if t['manual'] or t.get('choice') or t.get('proposal') or t['tries']>=4:
+                continue
+            t['tries']+=1
+            t.pop('error',None)
+            self.checkpoint()
+            i=t['i']
+            st=STAGES[i]
+            unit=self.unit(i,k)
+            check(unit['text']==t['before'])
+            target=dict(id=t['id'],type=st['name'],title=st['name'],text=t['before'])
+            if i==0 and f.get('doc'):
+                parts=segments(f['item'],f['doc'])
+                raw=[dict(id=segment(j),text=parts[j]) for j in unit['refs']]
+            else:
+                raw=self.sources(i,k if f.get('doc') else None)
+            raw.append(dict(id=origin['id'],text=origin['proposal']['text'],type='Proposed edit'))
+            try:
+                sources,notes=self.fit(raw,target)
+                payload=dict(kind=st['kind'],mode='generate',workspace=True,sources=sources,target=target,
+                    instruction=WORKERS['impact'].instruction(st['hint'],t['direction'],c['reason']),
+                    variant=t['tries']-1)
+                if i==6:
+                    payload.update(self.coding(k))
+                t['proposal']=self.draft(i,payload,t,unit.get('designFormat')=='text')
+                if notes:
+                    t['proposal']['notes']=notes
+            except ValueError as e:
+                t['error']=str(e)[:400]
+            self.checkpoint()
+
+    def apply(self,c):
+        f=self.f
+        k=c['k']
+        expected=self.impact_rows(c['i'],k)
+        rows={t['i']:t for t in c['rows']}
+        check(set(rows)=={t['i'] for t in expected})
+        for r in expected:
+            t=rows[r['i']]
+            check(t.get('note','').strip() and t['before']==r['before'] and
+                  (t.get('choice')=='keep' and t['i']!=c['i'] or t.get('choice')=='accept' and t.get('proposal')),
+                  'Review every current artifact first.')
+        def change(r,t):
+            if not t or t['choice']=='keep':
+                return
+            p=t['proposal']
+            for key in ('diagramAudit','designFormat','notes'):
+                r.pop(key,None)
+            r.update(text=p['text'],model=p['model'],notes=p.get('notes',[]),**metadata(p))
+        if f.get('doc') and 0 in rows and rows[0]['choice']=='accept':
+            d=f['doc']
+            planned=register(d)
+            old=planned[k]
+            new=rows[0]['proposal']['text']
+            for j in old['refs']:
+                prior=d['edits'].get(str(j),d['rows'][j])
+                d['edits'][str(j)]=[new if norm(x)==norm(old['text']) else x for x in prior]
+            old['text']=new
+            check(planned==register(d),'Duplicate stakeholder requirement.')
+        revised=set()
+        for i in self.order():
+            old=self.ap.get(str(i))
+            t=rows.get(i)
+            if not old or not (t and t['choice']=='accept' or any(j in revised for j,_,_ in STAGES[i]['inputs'])):
+                continue
+            check(t,'Missing consistency review.')
+            a=copy.deepcopy(old)
+            a.pop('stamp',None)
+            if 'register' in a:
+                if i==0:
+                    a['register']=register(f['doc'])
+                else:
+                    change(a['register'][k],t)
+                    for n,r in enumerate(a['register']):
+                        r['links']=self.links(i,n)
+                a['text']=joined(a['register'],i)
+            else:
+                change(a,t)
+            a.update(id=STAGES[i]['id']+'@G'+str(len(self.history)+1),supersedes=old['id'],at=now(),
+                     why=' · '.join([c['reason'],t.get('editReason',''),t['id'],t['choice'],t['note']]),
+                     actor='Pilot engineer',parents=self.parents(i),sources=self.sources(i))
+            self.approve_record(i,a)
+            revised.add(i)
+        b,p=f.get('batch'),f.get('pending')
+        if b:
+            i=b['i']
+            if k<len(b['rows']):
+                change(b['rows'][k],rows.get(i))
+            for n,r in enumerate(b['rows']):
+                r['links']=self.links(i,n)
+            b['basis']=self.basis(i)
+            if p:
+                p.update(ctx=b['basis'],text=joined(b['rows'],i),sources=self.sources(i))
+        elif p:
+            i=p['i']
+            change(p,rows.get(i))
+            p.update(sources=self.sources(i),ctx=js([self.stamp(i),self.sources(i)]))
+        self.next()
+        for t in c['rows']:
+            self.log(t['id']+' · '+t['choice']+' · '+t['note'])
+        del f['impact']

@@ -1,0 +1,8 @@
+{
+  "agent": "traceability",
+  "version": 1,
+  "copy": [
+    "id",
+    "relation"
+  ]
+}

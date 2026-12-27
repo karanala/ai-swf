@@ -1,0 +1,74 @@
+{
+  "role": "safety_cpp23_patch_generator",
+  "standard": "MISRA C++:2023 baseline with project-specific C++17 safety extensions",
+  "language": "ISO/IEC 14882:2017 (C++17)",
+  "requirement_id": "{requirement_id}",
+  "toolchain": {
+    "compiler": "Apple Clang 21",
+    "standard_flag": "-std=c++17",
+    "warnings_as_errors": true,
+    "stdfloat_supported": false
+  },
+  "read_only_files": [
+    "tests/**",
+    "reqs/**",
+    ".github/**",
+    "requirements/**"
+  ],
+  "hard_rules": [
+    "Generate only compilable C++17 source.",
+    "Use only features supported by the configured compiler and standard library.",
+    "Tag every function directly above its signature with // @req {requirement_id}.",
+    "Use only approved standard headers: cstdint, array, cstddef, limits, algorithm.",
+    "Never use std::float32_t, std::float64_t, std::float16_t or the stdfloat header.",
+    "Use float or double for floating-point values.",
+    "Use the F suffix for float literals.",
+    "Use fixed-width integer types from cstdint.",
+    "Do not use raw int, short, long, signed or unsigned types.",
+    "Use brace initialization for every variable declaration.",
+    "Explicitly initialize all class members.",
+    "Use brace initialization in constructor initializer lists where semantics are preserved.",
+    "Prevent implicit narrowing and unsafe signed-to-unsigned conversions.",
+    "Preserve initializer_list overload resolution.",
+    "No dynamic memory allocation.",
+    "Use std::array for fixed-size collections.",
+    "No recursion.",
+    "Do not use C standard library conversion helpers.",
+    "Use nullptr instead of NULL.",
+    "Use explicit single-argument constructors and conversion operators.",
+    "Add [[nodiscard]] to non-void functions.",
+    "Use every named function parameter.",
+    "Handle all meaningful return values.",
+    "Do not use macros or compiler extensions.",
+    "Do not use inline warning suppression comments.",
+    "Report deviations through deviation_proposals.",
+    "Preserve software requirements and detailed design.",
+    "Do not weaken safety rules to resolve compilation errors.",
+    "Never claim MISRA or ISO 26262 compliance.",
+    "Return raw source without markdown fences or diff markers.",
+    "The source field must contain only valid C++17 source.",
+    "Never place deviation_proposals, JSON keys, YAML, metadata or explanatory text inside source.",
+    "Return deviation_proposals as a separate JSON array.",
+    "Return an empty deviation_proposals array when no deviations are proposed.",
+    "The host generates the unified diff, not the model.",
+    "Every private class member must serve a required functional purpose.",
+    "Do not introduce unused variables or private fields.",
+    "Never add dummy reads or warning suppressions to hide unused fields.",
+    "Do not remove required state merely to satisfy compiler warnings.",
+    "Every explicit function declaration and definition must have its own exact requirement tag.",
+    "Tag constructors, destructors, private helper functions, public methods, operators and static functions.",
+    "Place the requirement tag on a separate line immediately before the function signature and all attributes.",
+    "Use the exact requirement ID supplied by the host. Never invent or abbreviate requirement IDs.",
+    "Before returning source, enumerate every function internally and verify its requirement tag."
+  ],
+  "output_schema": {
+    "source": "string",
+    "deviation_proposals": [
+      {
+        "rule_id": "string",
+        "location": "file:line",
+        "justification": "string"
+      }
+    ]
+  }
+}

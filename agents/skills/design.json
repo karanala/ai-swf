@@ -1,0 +1,10 @@
+{
+  "agent": "design",
+  "version": 1,
+  "instructions": {
+    "4": "Define interface contracts including direction, data type, units, valid range, invalid values, timing, ownership, preconditions, postconditions and error reporting. Use fixed-width types where appropriate. Prevent ambiguous conversions, invalid pointer access and undefined behavior. Preserve approved requirement identifiers.",
+    "5": "Produce implementation-ready detailed design targeting MISRA C++:2023 and C++17. Define unit responsibilities, algorithms, state machines, initialization, bounded loops, array bounds, arithmetic overflow handling, object lifetime, error paths and deterministic resource usage. Apply the approved project safety policy. Avoid recursion and dynamic allocation when prohibited. Every unit shall trace to approved software requirements. Do not invent missing safety decisions."
+  },
+  "format": "Return exactly one compact PlantUML diagram. First line @startuml, last line @enduml. Use native components, packages, actors, interfaces and labeled arrows with short ASCII aliases. Use sequence or activity syntax for behavior. Never mix diagram types. No Markdown, URLs, preprocessor, includes, sprites or web links.",
+  "renderer": "plantuml-skill/1"
+}

@@ -1,0 +1,81 @@
+label,position,process,processClause,attribute,attributeClause,checkpoint,risk,evidenceQuestion,owner,availability,assessment,evidenceRefs,nextAction
+Proposal,SYS.1/PA1.1,SYS.1,4.3.1,PA 1.1,5.2.1,G0,R04,Who confirmed the stakeholder need?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SYS.1/PA2.1,SYS.1,4.3.1,PA 2.1,5.3.1,G0,R04,When did the engineer plan and confirm stakeholder input?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SYS.1/PA2.2,SYS.1,4.3.1,PA 2.2,5.3.2,G0,R04,Which need revision and change receipt are controlled?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SYS.1/PA3.1,SYS.1,4.3.1,PA 3.1,5.4.1,G0,R04,How does the common intake handle ambiguity?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SYS.1/PA3.2,SYS.1,4.3.1,PA 3.2,5.4.2,G0,R04,Where did this project resolve or flag missing intent?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SYS.2/PA1.1,SYS.2,4.3.2,PA 1.1,5.2.1,G1,R01,Which system criteria cover the agreed need?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SYS.2/PA2.1,SYS.2,4.3.2,PA 2.1,5.3.1,G1,R01,Was time allocated for boundary review and follow-up?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SYS.2/PA2.2,SYS.2,4.3.2,PA 2.2,5.3.2,G1,R01,Which requirement revision and acceptance method were reviewed?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SYS.2/PA3.1,SYS.2,4.3.2,PA 3.1,5.4.1,G1,R01,Which common rules check units and feasibility?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SYS.2/PA3.2,SYS.2,4.3.2,PA 3.2,5.4.2,G1,R01,Which deployed rule found or cleared missing thresholds?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SYS.3/PA1.1,SYS.3,4.3.3,PA 1.1,5.2.1,G2,R12,What allocates the input and output boundary?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SYS.3/PA2.1,SYS.3,4.3.3,PA 2.1,5.3.1,G2,R12,How were interface reviews coordinated and monitored?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SYS.3/PA2.2,SYS.3,4.3.3,PA 2.2,5.3.2,G2,R12,Which HLD and ICD revisions agree?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SYS.3/PA3.1,SYS.3,4.3.3,PA 3.1,5.4.1,G2,R12,How are allocations and trade-offs reviewed?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SYS.3/PA3.2,SYS.3,4.3.3,PA 3.2,5.4.2,G2,R12,Where did the project reconcile its virtual interfaces?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SYS.4/PA1.1,SYS.4,4.3.4,PA 1.1,5.2.1,G3,R11,Which event record proves virtual interface order?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SYS.4/PA2.1,SYS.4,4.3.4,PA 2.1,5.3.1,G3,R11,Was the integration sequence and environment available as planned?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SYS.4/PA2.2,SYS.4,4.3.4,PA 2.2,5.3.2,G3,R11,Which assembly inputs and logs were retained?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SYS.4/PA3.1,SYS.4,4.3.4,PA 3.1,5.4.1,G3,R11,How are interface scenarios selected and reviewed?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SYS.4/PA3.2,SYS.4,4.3.4,PA 3.2,5.4.2,G3,R11,Which actual sessions deployed the selected adapters?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SYS.5/PA1.1,SYS.5,4.3.5,PA 1.1,5.2.1,G3,R10,How did the system behave at the acceptance boundary?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SYS.5/PA2.1,SYS.5,4.3.5,PA 2.1,5.3.1,G3,R10,Was time reserved for two clean acceptance sessions?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SYS.5/PA2.2,SYS.5,4.3.5,PA 2.2,5.3.2,G3,R10,Which system oracle and observation versions were frozen?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SYS.5/PA3.1,SYS.5,4.3.5,PA 3.1,5.4.1,G3,R10,What defines scenario sufficiency and limitations?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SYS.5/PA3.2,SYS.5,4.3.5,PA 3.2,5.4.2,G3,R10,Which project traces demonstrate use of the acceptance method?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SWE.1/PA1.1,SWE.1,4.4.1,PA 1.1,5.2.1,G1,R04,Which software obligations address boundary conditions?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SWE.1/PA2.1,SWE.1,4.4.1,PA 2.1,5.3.1,G1,R04,When were clock assumptions resolved or escalated?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SWE.1/PA2.2,SWE.1,4.4.1,PA 2.2,5.3.2,G1,R04,Which software requirement and review records agree?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SWE.1/PA3.1,SWE.1,4.4.1,PA 3.1,5.4.1,G1,R04,How must a timing requirement be specified?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SWE.1/PA3.2,SWE.1,4.4.1,PA 3.2,5.4.2,G1,R04,How were the actual timing rules checked at G1 and G2?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SWE.2/PA1.1,SWE.2,4.4.2,PA 1.1,5.2.1,G2,R12,Which component owns the specified interface?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SWE.2/PA2.1,SWE.2,4.4.2,PA 2.1,5.3.1,G2,R12,How did the engineer monitor component review dependencies?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SWE.2/PA2.2,SWE.2,4.4.2,PA 2.2,5.3.2,G2,R12,What versions bind port definitions and states?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SWE.2/PA3.1,SWE.2,4.4.2,PA 3.1,5.4.1,G2,R12,How does the standard check interaction coverage?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SWE.2/PA3.2,SWE.2,4.4.2,PA 3.2,5.4.2,G2,R12,Which project transition review applied that method?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SWE.3/PA1.1,SWE.3,4.4.3,PA 1.1,5.2.1,G2→G3,R03,Which C symbol realizes the approved transition?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SWE.3/PA2.1,SWE.3,4.4.3,PA 2.1,5.3.1,G2→G3,R03,What implementation work and corrections were planned and performed?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SWE.3/PA2.2,SWE.3,4.4.3,PA 2.2,5.3.2,G2→G3,R03,Which LLD and patch revisions passed review?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SWE.3/PA3.1,SWE.3,4.4.3,PA 3.1,5.4.1,G2→G3,R03,Which coding and review criteria apply?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SWE.3/PA3.2,SWE.3,4.4.3,PA 3.2,5.4.2,G2→G3,R03,Which actual writer and separate reviewer pins were used?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SWE.4/PA1.1,SWE.4,4.4.4,PA 1.1,5.2.1,G3,R11,Which unit regression detects the old fault?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SWE.4/PA2.1,SWE.4,4.4.4,PA 2.1,5.3.1,G3,R11,Were test effort and coverage work tracked against plan?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SWE.4/PA2.2,SWE.4,4.4.4,PA 2.2,5.3.2,G3,R11,Which test version and raw counters were retained?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SWE.4/PA3.1,SWE.4,4.4.4,PA 3.1,5.4.1,G3,R11,How are statement and branch inventories validated?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SWE.4/PA3.2,SWE.4,4.4.4,PA 3.2,5.4.2,G3,R11,Which qualified tools measured the actual unit?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SWE.5/PA1.1,SWE.5,4.4.5,PA 1.1,5.2.1,G3,R10,Which observations separate component and integration checks?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SWE.5/PA2.1,SWE.5,4.4.5,PA 2.1,5.3.1,G3,R10,How was adapter availability coordinated with assembly?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SWE.5/PA2.2,SWE.5,4.4.5,PA 2.2,5.3.2,G3,R10,Which mock and component versions were inspected?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SWE.5/PA3.1,SWE.5,4.4.5,PA 3.1,5.4.1,G3,R10,What defines permitted isolation and assembly order?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SWE.5/PA3.2,SWE.5,4.4.5,PA 3.2,5.4.2,G3,R10,Which interactions used the approved configuration?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SWE.6/PA1.1,SWE.6,4.4.6,PA 1.1,5.2.1,G3,R11,Which executable results demonstrate software behavior?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SWE.6/PA2.1,SWE.6,4.4.6,PA 2.1,5.3.1,G3,R11,How was software acceptance scheduled and adjusted?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SWE.6/PA2.2,SWE.6,4.4.6,PA 2.2,5.3.2,G3,R11,Which selected suite and executable digest were locked?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SWE.6/PA3.1,SWE.6,4.4.6,PA 3.1,5.4.1,G3,R11,How is the software verification subset selected?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SWE.6/PA3.2,SWE.6,4.4.6,PA 3.2,5.4.2,G3,R11,What confirms the selected suite actually ran?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SUP.1/PA1.1,SUP.1,4.8.1,PA 1.1,5.2.1,G0–G4,R02,Who could independently challenge QA findings?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SUP.1/PA2.1,SUP.1,4.8.1,PA 2.1,5.3.1,G0–G4,R02,Who has capacity and authority for escalation?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SUP.1/PA2.2,SUP.1,4.8.1,PA 2.2,5.3.2,G0–G4,R02,Where are conflicts and unresolved reviews retained?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SUP.1/PA3.1,SUP.1,4.8.1,PA 3.1,5.4.1,G0–G4,R02,What defines QA independence and escalation?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SUP.1/PA3.2,SUP.1,4.8.1,PA 3.2,5.4.2,G0–G4,R02,How was the unresolved solo conflict recorded at every gate?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SUP.8/PA1.1,SUP.8,4.8.2,PA 1.1,5.2.1,G0–G4,R16,Could the exact baseline be restored locally?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SUP.8/PA2.1,SUP.8,4.8.2,PA 2.1,5.3.1,G0–G4,R16,How were backup capacity and recovery checks scheduled?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SUP.8/PA2.2,SUP.8,4.8.2,PA 2.2,5.3.2,G0–G4,R16,Which manifests and integrity receipts were retained?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SUP.8/PA3.1,SUP.8,4.8.2,PA 3.1,5.4.1,G0–G4,R16,What governs configuration membership and retention?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SUP.8/PA3.2,SUP.8,4.8.2,PA 3.2,5.4.2,G0–G4,R16,Where is the actual restore comparison and deviation report?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SUP.9/PA1.1,SUP.9,4.8.3,PA 1.1,5.2.1,On finding,R14,Which finding links cause to verified regression closure?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SUP.9/PA2.1,SUP.9,4.8.3,PA 2.1,5.3.1,On finding,R14,How were repair attempts and delays monitored?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SUP.9/PA2.2,SUP.9,4.8.3,PA 2.2,5.3.2,On finding,R14,Which trace and incident history remain recoverable?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SUP.9/PA3.1,SUP.9,4.8.3,PA 3.1,5.4.1,On finding,R14,What defines duplicate handling and escalation?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SUP.9/PA3.2,SUP.9,4.8.3,PA 3.2,5.4.2,On finding,R14,Did observed incident handling match the locked retry policy?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SUP.10/PA1.1,SUP.10,4.8.4,PA 1.1,5.2.1,On change,R17,Which authorized change matches the implementation?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SUP.10/PA2.1,SUP.10,4.8.4,PA 2.1,5.3.1,On change,R17,How were impact effort and approval dependencies monitored?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SUP.10/PA2.2,SUP.10,4.8.4,PA 2.2,5.3.2,On change,R17,Which scope and before and after revisions were retained?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SUP.10/PA3.1,SUP.10,4.8.4,PA 3.1,5.4.1,On change,R17,What defines authorization and reapproval triggers?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,SUP.10/PA3.2,SUP.10,4.8.4,PA 3.2,5.4.2,On change,R17,Which project receipt predates the controlled edit?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,MAN.3/PA1.1,MAN.3,4.9.1,PA 1.1,5.2.1,G0–G4,R18,Which scope decisions and progress records show control?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,MAN.3/PA2.1,MAN.3,4.9.1,PA 2.1,5.3.1,G0–G4,R18,How did forecasts compare with one-person capacity?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,MAN.3/PA2.2,MAN.3,4.9.1,PA 2.2,5.3.2,G0–G4,R18,Which plan versions and adjustment decisions survive?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,MAN.3/PA3.1,MAN.3,4.9.1,PA 3.1,5.4.1,G0–G4,R18,How are feasibility and replanning reviewed?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence
+Proposal,MAN.3/PA3.2,MAN.3,4.9.1,PA 3.2,5.4.2,G0–G4,R18,Which actual adjustment or scheduled review informed future work?,pilot-engineer,MISSING,UNASSESSED,,Collect and review pilot evidence

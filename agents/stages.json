@@ -1,0 +1,266 @@
+[
+  {
+    "i": 0,
+    "id": "NEED-01",
+    "name": "SYS.1 · Stakeholder requirements",
+    "type": "SYS.1 · Stakeholder requirements",
+    "inputs": [],
+    "kind": "requirements"
+  },
+  {
+    "i": 1,
+    "id": "SYS-01",
+    "name": "SYS.2 · System requirements",
+    "type": "SYS.2 · System requirements",
+    "inputs": [
+      [
+        0,
+        1,
+        "derives"
+      ]
+    ],
+    "kind": "requirements"
+  },
+  {
+    "i": 11,
+    "id": "SAR-01",
+    "name": "SYS.3 · System architecture",
+    "type": "SYS.3 · System architecture",
+    "inputs": [
+      [
+        1,
+        11,
+        "allocated-to"
+      ]
+    ],
+    "kind": "design"
+  },
+  {
+    "i": 2,
+    "id": "SWR-01",
+    "name": "SWE.1 · Software requirements",
+    "type": "SWE.1 · Software requirements",
+    "inputs": [
+      [
+        11,
+        2,
+        "derives"
+      ],
+      [
+        1,
+        2,
+        "derives"
+      ]
+    ],
+    "kind": "requirements"
+  },
+  {
+    "i": 3,
+    "id": "HLD-01",
+    "name": "SWE.2 · Software architecture",
+    "type": "SWE.2 · Software architecture",
+    "inputs": [
+      [
+        2,
+        3,
+        "allocated-to"
+      ]
+    ],
+    "kind": "design"
+  },
+  {
+    "i": 4,
+    "id": "ICD-01",
+    "name": "Interface contract",
+    "type": "SWE.2 · Software architecture",
+    "inputs": [
+      [
+        2,
+        4,
+        "allocated-to"
+      ]
+    ],
+    "kind": "design"
+  },
+  {
+    "i": 5,
+    "id": "LLD-01",
+    "name": "SWE.3 · Detailed design",
+    "type": "SWE.3 · Detailed design",
+    "inputs": [
+      [
+        3,
+        5,
+        "satisfies"
+      ],
+      [
+        2,
+        5,
+        "satisfies"
+      ],
+      [
+        4,
+        5,
+        "interface input"
+      ]
+    ],
+    "kind": "design"
+  },
+  {
+    "i": 6,
+    "id": "C-01",
+    "name": "SWE.3 · Software unit",
+    "type": "SWE.3 · Software unit",
+    "inputs": [
+      [
+        5,
+        6,
+        "satisfies"
+      ]
+    ],
+    "kind": "code"
+  },
+  {
+    "i": 7,
+    "id": "UT-01",
+    "name": "SWE.4 · Unit",
+    "type": "SWE.4 · Unit",
+    "inputs": [
+      [
+        5,
+        7,
+        "verified-by"
+      ],
+      [
+        6,
+        7,
+        "verified-by"
+      ]
+    ],
+    "kind": "tests"
+  },
+  {
+    "i": 12,
+    "id": "CT-01",
+    "name": "SWE.5 · Component",
+    "type": "SWE.5 · Component",
+    "inputs": [
+      [
+        3,
+        12,
+        "verified-by"
+      ],
+      [
+        5,
+        12,
+        "verified-by"
+      ],
+      [
+        6,
+        12,
+        "build input"
+      ]
+    ],
+    "kind": "tests"
+  },
+  {
+    "i": 8,
+    "id": "IT-01",
+    "name": "SWE.5 · Software integration",
+    "type": "SWE.5 · Software integration",
+    "inputs": [
+      [
+        3,
+        8,
+        "verified-by"
+      ],
+      [
+        4,
+        8,
+        "verified-by"
+      ],
+      [
+        5,
+        8,
+        "verified-by"
+      ],
+      [
+        6,
+        8,
+        "build input"
+      ]
+    ],
+    "kind": "tests"
+  },
+  {
+    "i": 13,
+    "id": "SV-01",
+    "name": "SWE.6 · Software",
+    "type": "SWE.6 · Software",
+    "inputs": [
+      [
+        2,
+        13,
+        "verified-by"
+      ],
+      [
+        6,
+        13,
+        "build input"
+      ]
+    ],
+    "kind": "tests"
+  },
+  {
+    "i": 14,
+    "id": "SI-01",
+    "name": "SYS.4 · System integration",
+    "type": "SYS.4 · System integration",
+    "inputs": [
+      [
+        11,
+        14,
+        "verified-by"
+      ],
+      [
+        6,
+        14,
+        "build input"
+      ]
+    ],
+    "kind": "tests"
+  },
+  {
+    "i": 9,
+    "id": "ST-01",
+    "name": "SYS.5 · System",
+    "type": "SYS.5 · System",
+    "inputs": [
+      [
+        1,
+        9,
+        "verified-by"
+      ],
+      [
+        6,
+        9,
+        "build input"
+      ]
+    ],
+    "kind": "tests"
+  },
+  {
+    "i": 15,
+    "id": "VAL-01",
+    "name": "VAL.1 · Validation",
+    "type": "VAL.1 · Validation",
+    "inputs": [
+      [
+        0,
+        15,
+        "validated-by"
+      ]
+    ],
+    "kind": "tests"
+  }
+]

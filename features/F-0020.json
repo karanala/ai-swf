@@ -1,0 +1,19 @@
+{
+  "id": "F-0020",
+  "title": "Recover the local Git session after workspace restarts",
+  "architecture": "The browser renews a rejected session from the same local origin once. Concurrent callers share renewal. Each retry retains its original revision guard and request body.",
+  "story": "As the engineer I want open project tabs to reconnect after the workspace restarts without losing review progress.",
+  "acceptance": "Recover after a pre-write session rejection. Preserve revision conflicts. Never retry ambiguous writes, unrecognized sessions or redirected requests.",
+  "steps": [
+    "Detect rejected artifact requests and read a fresh local workspace marker.",
+    "Retry once only with a changed session.",
+    "Test concurrent renewal, malformed responses, conflicts and network failures."
+  ],
+  "cloud": "Use the deployment identity provider for renewal in a future hosted setup. Keep revision checks and pre-write rejection semantics.",
+  "files": [
+    "prototype/index.html"
+  ],
+  "tests": [
+    "tests/git_session.cjs"
+  ]
+}

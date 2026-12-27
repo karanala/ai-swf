@@ -1,0 +1,12 @@
+{
+  "agent": "git",
+  "version": 1,
+  "local": true,
+  "tools": [],
+  "extensions": [
+    "md",
+    "c",
+    "cpp",
+    "puml"
+  ]
+}

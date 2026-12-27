@@ -1,0 +1,26 @@
+{
+  "agent": "requirements",
+  "version": 1,
+  "input": {
+    "stage": "integer",
+    "payload": "object"
+  },
+  "request": {
+    "target": "object",
+    "sources": "list",
+    "instruction": "string",
+    "variant": "integer"
+  },
+  "output": {
+    "model": "string",
+    "text": "string"
+  },
+  "extract": {
+    "sources": "list"
+  },
+  "chunk": {
+    "doc": "object",
+    "root": "string",
+    "item": "string"
+  }
+}

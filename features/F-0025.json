@@ -1,0 +1,23 @@
+{
+  "id": "F-0025",
+  "title": "Monitor and control local agent execution",
+  "architecture": "A session-protected loopback endpoint snapshots the active request, local model residency, Git observer lock and 50 recent operations. The Agent Control Center combines this telemetry with project checkpoints, progress and review state. Controls reuse the existing generation and recovery paths.",
+  "story": "As the engineer I want to see which local worker is active, monitor model use and control the current project without bypassing review gates.",
+  "acceptance": "Distinguish idle and active models, display request duration and reported tokens, omit prompts from telemetry, start eligible work, pause after a draft, resume without duplicating earlier drafts and prevent retries after four failures until review.",
+  "steps": [
+    "Instrument the local inference lease with bounded session history.",
+    "Display active roles and model use alongside saved project progress and history.",
+    "Route eligible commands to the current project and retain manual approvals.",
+    "Exercise simulated model metrics, progress, control transitions and hold limits."
+  ],
+  "cloud": "The session history is process-local. A hosted runtime needs tenant-scoped event storage, authenticated command authorization and single-writer coordination. No hosted dependency is added.",
+  "files": [
+    "docs/09-project-workflow.md",
+    "prototype/index.html",
+    "prototype/local.py"
+  ],
+  "tests": [
+    "tests/ollama_runtime.py",
+    "tests/stage_sets.cjs"
+  ]
+}

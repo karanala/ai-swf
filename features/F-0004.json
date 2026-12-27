@@ -1,0 +1,11 @@
+{
+  "id":"F-0004",
+  "title":"Extract a traceable stakeholder register from whole documents",
+  "architecture":"Guided generation partitions the reviewed source into contiguous indexed segments and sends bounded batches with neighbor context to local Ollama. A structured response covers every primary ID. Browser checkpoints, reverse references and versioned review decisions keep incomplete work separate from approved sets.",
+  "story":"As a requirements engineer, I want every part of a long source processed automatically so I can review stakeholder drafts against the original text without selecting passages.",
+  "acceptance":"Reconstruct the complete Unicode input from source ranges. Preserve multiple drafts per segment and all references for repeated drafts. Detect absent IDs, hold incomplete runs and resume at the interrupted chunk. Only an approved register may generate linked system drafts.",
+  "steps":["Partition the full reviewed source and submit one local structured extraction batch at a time.","Validate returned source IDs, save progress, split truncated batches and expose gaps.","Review drafts in both trace directions and export the complete source mapping.","Require a human decision before drafting each linked system requirement."],
+  "cloud":"Replace browser checkpoints with private revision-scoped jobs keyed by tenant, source digest, chunk range and model version. Replay both trace directions and failure recovery before migration. Retain earlier source revisions for rollback and protect full-text exports.",
+  "files":["docs/09-project-workflow.md","prototype/README.md","prototype/index.html","prototype/local.py"],
+  "tests":["tests/extraction.py","tests/long_source.cjs"]
+}

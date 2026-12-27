@@ -1,0 +1,7 @@
+{
+  "agent": "traceability",
+  "version": 1,
+  "local": true,
+  "tools": [],
+  "unique": true
+}

@@ -1,0 +1,21 @@
+{
+  "id": "F-0022",
+  "title": "Follow live AI generation without leaving the selected artifact",
+  "architecture": "A shared progress strip follows foreground saves and local Git checkpoints. Revision-aware polling hydrates changed state in place and updates the selected draft while retaining view, branch and chat context.",
+  "story": "As the engineer I want new drafts to appear in my selected project view while generation runs.",
+  "acceptance": "Show the active stage, count and latest draft. Keep the selected requirement through checkpoint and review transitions. Ignore stale responses and preserve review gates.",
+  "steps": [
+    "Mount the stage progress strip across project views.",
+    "Poll for newer Git heads and retain the active selection when hydrating.",
+    "Update the selected draft and offer optional navigation to the newest result.",
+    "Exercise stale and completed snapshots with synthetic registers."
+  ],
+  "cloud": "Polling can be replaced by authenticated revision notifications. Preserve project scoping, stale revision guards and local UI state.",
+  "files": [
+    "docs/09-project-workflow.md",
+    "prototype/index.html"
+  ],
+  "tests": [
+    "tests/stage_sets.cjs"
+  ]
+}

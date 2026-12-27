@@ -1,0 +1,27 @@
+{
+  "id": "F-0013",
+  "title": "Repair diagrams locally and continue with reviewable text",
+  "architecture": "An offline PlantUML skill guides local Ollama. The browser validates each design by rendering and decoding the SVG. A per-artifact error log drives up to four repairs after the initial request. Failed diagrams fall back to linked text designs. User approval still gates each stage.",
+  "story": "As an engineer I can let generation continue across diagram errors and inspect repaired and text designs together before deciding on the stage.",
+  "acceptance": "Prove one successful correction and exhaustion after four repairs, text fallback, continuation on the next requirement, restored Git diagnostics, retained links and no automatic approval. Unrelated holds must remain effective.",
+  "steps": [
+    "Pin and review the local skill instructions and distinguish diagram errors from service failures.",
+    "Share the isolated renderer between generation and preview. Checkpoint feedback, bound attempts and preserve the approved source set.",
+    "Test single, mixed batch and Git recovery paths and verify rendering separately in a local browser."
+  ],
+  "cloud": "Bundle the same skill profile, renderer and feedback policy. Keep project data, diagnostics and inference inside the approved boundary. Restore per-branch progress and retain human decisions on migration.",
+  "files": [
+    "docs/05-workspace.md",
+    "docs/09-project-workflow.md",
+    "prototype/check-projects.cjs",
+    "prototype/index.html",
+    "prototype/local.py",
+    "prototype/skills/plantuml-skill.md",
+    "replay/workflow.cjs"
+  ],
+  "tests": [
+    "tests/diagram.py",
+    "tests/git_workspace.cjs",
+    "tests/stage_sets.cjs"
+  ]
+}

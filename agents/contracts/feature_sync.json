@@ -1,0 +1,11 @@
+{
+  "agent": "feature_sync",
+  "version": 1,
+  "input": {
+    "previous": "object",
+    "current": "object"
+  },
+  "output": {
+    "paths": "list"
+  }
+}

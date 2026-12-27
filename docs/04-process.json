@@ -1,0 +1,739 @@
+{
+  "label": "Proposal",
+  "purpose": "Phase 4 design data. No authority to execute or release. Only the citation fields identify published provisions.",
+  "id": "teamingneers.process",
+  "version": "0.1.0-draft",
+  "source": {
+    "edition": "Automotive SPICE 4.0",
+    "url": "https://vda-qmc.de/wp-content/uploads/2023/12/Automotive-SPICE-PAM-v40.pdf"
+  },
+  "status": "unapproved",
+  "offline": true,
+  "capabilityAttributes": {
+    "1.1": "5.2.1",
+    "2.1": "5.3.1",
+    "2.2": "5.3.2",
+    "3.1": "5.4.1",
+    "3.2": "5.4.2"
+  },
+  "processes": [
+    {
+      "process": "SYS.1",
+      "clause": "4.3.1",
+      "checkpoint": "G0",
+      "practiceEvidence": {
+        "BP1": "stakeholder interview note",
+        "BP2": "signed intent",
+        "BP3": "impact of changed input behavior",
+        "BP4": "need-status receipt"
+      }
+    },
+    {
+      "process": "SYS.2",
+      "clause": "4.3.2",
+      "checkpoint": "G1",
+      "practiceEvidence": {
+        "BP1": "functional obligations",
+        "BP2": "priority list",
+        "BP3": "timing feasibility",
+        "BP4": "vehicle-context assumptions",
+        "BP5": "need coverage",
+        "BP6": "agreed scope receipt"
+      }
+    },
+    {
+      "process": "SYS.3",
+      "clause": "4.3.3",
+      "checkpoint": "G2",
+      "practiceEvidence": {
+        "BP1": "system boundary diagram",
+        "BP2": "input-to-output sequence",
+        "BP3": "timing budget and critical traits",
+        "BP4": "allocation report",
+        "BP5": "architecture decision receipt"
+      }
+    },
+    {
+      "process": "SYS.4",
+      "clause": "4.3.4",
+      "checkpoint": "G3",
+      "practiceEvidence": {
+        "BP1": "wiring scenario",
+        "BP2": "selected interfaces",
+        "BP3": "assembled virtual system and events",
+        "BP4": "interface trace",
+        "BP5": "integration summary receipt"
+      }
+    },
+    {
+      "process": "SYS.5",
+      "clause": "4.3.5",
+      "checkpoint": "G3",
+      "practiceEvidence": {
+        "BP1": "acceptance scenarios",
+        "BP2": "release case list",
+        "BP3": "output traces",
+        "BP4": "obligation ledger",
+        "BP5": "system result receipt"
+      }
+    },
+    {
+      "process": "SWE.1",
+      "clause": "4.4.1",
+      "checkpoint": "G1",
+      "practiceEvidence": {
+        "BP1": "controller obligations",
+        "BP2": "priority groups",
+        "BP3": "boundary analysis",
+        "BP4": "clock assumptions",
+        "BP5": "allocation review",
+        "BP6": "agreed software scope receipt"
+      }
+    },
+    {
+      "process": "SWE.2",
+      "clause": "4.4.2",
+      "checkpoint": "G2",
+      "practiceEvidence": {
+        "BP1": "controller and clock diagram",
+        "BP2": "state transitions",
+        "BP3": "algorithm trade-off note",
+        "BP4": "allocation matrix",
+        "BP5": "design receipt"
+      }
+    },
+    {
+      "process": "SWE.3",
+      "clause": "4.4.3",
+      "checkpoint": "G2→G3",
+      "practiceEvidence": {
+        "BP1": "function contracts",
+        "BP2": "processing algorithm",
+        "BP3": "C source",
+        "BP4": "symbol map",
+        "BP5": "implementation review receipt"
+      }
+    },
+    {
+      "process": "SWE.4",
+      "clause": "4.4.4",
+      "checkpoint": "G3",
+      "practiceEvidence": {
+        "BP1": "unit checks",
+        "BP2": "boundary fixture list",
+        "BP3": "assertion and coverage logs",
+        "BP4": "unit result links",
+        "BP5": "unit summary receipt"
+      }
+    },
+    {
+      "process": "SWE.5",
+      "clause": "4.4.5",
+      "checkpoint": "G3",
+      "practiceEvidence": {
+        "BP1": "integration scripts",
+        "BP2": "component behavior cases",
+        "BP3": "selected runs",
+        "BP4": "assembled software trace",
+        "BP5": "component outputs",
+        "BP6": "result map",
+        "BP7": "component summary receipt"
+      }
+    },
+    {
+      "process": "SWE.6",
+      "clause": "4.4.6",
+      "checkpoint": "G3",
+      "practiceEvidence": {
+        "BP1": "controller acceptance cases",
+        "BP2": "software release subset",
+        "BP3": "integrated executable results",
+        "BP4": "software obligation ledger",
+        "BP5": "result receipt"
+      }
+    },
+    {
+      "process": "SUP.1",
+      "clause": "4.8.1",
+      "checkpoint": "G0–G4",
+      "practiceEvidence": {
+        "BP1": "conflict declaration",
+        "BP2": "QA checklist",
+        "BP3": "artifact inspections",
+        "BP4": "activity samples",
+        "BP5": "QA report",
+        "BP6": "corrective action log",
+        "BP7": "escalation receipt"
+      }
+    },
+    {
+      "process": "SUP.8",
+      "clause": "4.8.2",
+      "checkpoint": "G0–G4",
+      "practiceEvidence": {
+        "BP1": "controlled scope",
+        "BP2": "revision inventory",
+        "BP3": "repository policy",
+        "BP4": "edit authorizations",
+        "BP5": "baseline manifests",
+        "BP6": "status digest",
+        "BP7": "integrity report",
+        "BP8": "restore transcript"
+      }
+    },
+    {
+      "process": "SUP.9",
+      "clause": "4.8.3",
+      "checkpoint": "On finding",
+      "practiceEvidence": {
+        "BP1": "failed trace",
+        "BP2": "causal analysis",
+        "BP3": "urgent action decision",
+        "BP4": "alert receipt",
+        "BP5": "repair task",
+        "BP6": "regression closure",
+        "BP7": "incident summary"
+      }
+    },
+    {
+      "process": "SUP.10",
+      "clause": "4.8.4",
+      "checkpoint": "On change",
+      "practiceEvidence": {
+        "BP1": "change request",
+        "BP2": "risk and impact report",
+        "BP3": "authorization receipt",
+        "BP4": "affected-item map",
+        "BP5": "implementation comparison",
+        "BP6": "closure decision"
+      }
+    },
+    {
+      "process": "MAN.3",
+      "clause": "4.9.1",
+      "checkpoint": "G0–G4",
+      "practiceEvidence": {
+        "BP1": "pilot charter",
+        "BP2": "gate plan",
+        "BP3": "feasibility note",
+        "BP4": "work log",
+        "BP5": "effort and machine budget",
+        "BP6": "skills gaps",
+        "BP7": "commitments",
+        "BP8": "calendar",
+        "BP9": "replan record",
+        "BP10": "progress report"
+      }
+    }
+  ],
+  "standard": {
+    "everyProcess": {
+      "before": [
+        "objective",
+        "strategy",
+        "owner",
+        "skills",
+        "resources",
+        "workPackage",
+        "inputs",
+        "dependencies",
+        "schedule",
+        "criteria"
+      ],
+      "monitor": [
+        "elapsed",
+        "active",
+        "blocked",
+        "defects",
+        "rework",
+        "deviations"
+      ],
+      "adjust": [
+        "cause",
+        "action",
+        "owner",
+        "due",
+        "authorization",
+        "effect"
+      ]
+    },
+    "reviewChecklist": [
+      "identityAndRevision",
+      "sourceValidity",
+      "correctness",
+      "traceConsistency",
+      "risksAndImpact",
+      "verificationAdequacy",
+      "openActions",
+      "independenceStatus"
+    ],
+    "done": [
+      "requiredChecksPassed",
+      "currentEvidence",
+      "reviewRecorded",
+      "requiredHumanDecision",
+      "noBlockingActions"
+    ],
+    "gates": [
+      {
+        "gate": "G0",
+        "check": "scopeAndSources",
+        "inputs": [
+          "item",
+          "applicability",
+          "assumptions",
+          "kpiDefinitions"
+        ],
+        "human": "scopeReview",
+        "receipt": "scopeDecision"
+      },
+      {
+        "gate": "G1",
+        "check": "requirementQuality",
+        "inputs": [
+          "need",
+          "systemRequirements",
+          "softwareRequirements",
+          "verificationPlan"
+        ],
+        "human": "intentAndAmbiguity",
+        "receipt": "requirementsReview"
+      },
+      {
+        "gate": "G2",
+        "check": "designConsistency",
+        "inputs": [
+          "architecture",
+          "icd",
+          "lld",
+          "allocation",
+          "testDesign"
+        ],
+        "human": "designAndFeasibility",
+        "receipt": "designReview"
+      },
+      {
+        "gate": "G3",
+        "check": "sourceConformance",
+        "inputs": [
+          "source",
+          "symbolMap",
+          "build",
+          "staticAnalysis"
+        ],
+        "human": "implementationReview",
+        "receipt": "implementationDecision"
+      },
+      {
+        "gate": "G3",
+        "check": "testCompleteness",
+        "inputs": [
+          "suiteInventory",
+          "unit",
+          "component",
+          "softwareIntegration",
+          "softwareAcceptance",
+          "systemIntegration",
+          "systemAcceptance",
+          "coverage",
+          "replay"
+        ],
+        "human": "adequacyAndLimits",
+        "receipt": "verificationReview"
+      },
+      {
+        "gate": "G3",
+        "check": "candidateIntegrity",
+        "inputs": [
+          "manifest",
+          "processLock",
+          "evidenceIndex",
+          "qa",
+          "backupCheck"
+        ],
+        "human": "freeze",
+        "receipt": "freezeRecord"
+      },
+      {
+        "gate": "G4",
+        "check": "releaseIntegrity",
+        "inputs": [
+          "frozenDigest",
+          "disciplineDecisions",
+          "actionRegister",
+          "exceptionRecord",
+          "tagPlan"
+        ],
+        "human": "releaseAuthorization",
+        "receipt": "releaseRecord"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "K01",
+        "name": "verifiedRequirements",
+        "kind": "ratio",
+        "target": "all",
+        "from": "G1",
+        "scope": "baselinedRequirements",
+        "source": "plannedVerificationLinks"
+      },
+      {
+        "id": "K02",
+        "name": "designCoverage",
+        "kind": "ratio",
+        "target": "all",
+        "from": "G2",
+        "scope": "baselinedRequirements",
+        "source": "acceptedDesignPaths"
+      },
+      {
+        "id": "K03",
+        "name": "tests",
+        "kind": "ratio",
+        "target": "all",
+        "from": "G3",
+        "scope": "mandatoryTestIds",
+        "source": "currentPasses"
+      },
+      {
+        "id": "K04",
+        "name": "statements",
+        "kind": "ratio",
+        "target": "all",
+        "from": "G3",
+        "scope": "reviewedExecutableStatements",
+        "source": "validatedStatementHits"
+      },
+      {
+        "id": "K05",
+        "name": "branches",
+        "kind": "ratio",
+        "target": "all",
+        "from": "G3",
+        "scope": "reviewedBranchOutcomes",
+        "source": "llvmBranchHits"
+      },
+      {
+        "id": "K06",
+        "name": "evidence",
+        "kind": "ratio",
+        "target": "all",
+        "from": "each",
+        "scope": "dueObligations",
+        "source": "validatedReceipts"
+      },
+      {
+        "id": "K07",
+        "name": "replay",
+        "kind": "ratio",
+        "target": "all",
+        "from": "G3",
+        "scope": "deterministicScenarios",
+        "source": "identicalValidReplayPairs"
+      },
+      {
+        "id": "K08",
+        "name": "orphans",
+        "kind": "count",
+        "target": 0,
+        "from": "each",
+        "scope": "dueArtifacts",
+        "source": "unlinkedIds"
+      },
+      {
+        "id": "K09",
+        "name": "suspect",
+        "kind": "count",
+        "target": 0,
+        "from": "each",
+        "scope": "dueLinks",
+        "source": "pendingReviewIds"
+      },
+      {
+        "id": "K10",
+        "name": "warnings",
+        "kind": "count",
+        "target": 0,
+        "from": "G3",
+        "scope": "compileUnits",
+        "source": "compilerWarningIds"
+      },
+      {
+        "id": "K11",
+        "name": "criticalStatic",
+        "kind": "count",
+        "target": 0,
+        "from": "G3",
+        "scope": "analysisUnits",
+        "source": "openCriticalIds"
+      },
+      {
+        "id": "K12",
+        "name": "blockingDefects",
+        "kind": "count",
+        "target": 0,
+        "from": "G3",
+        "scope": "incidentRegister",
+        "source": "openBlockerIds"
+      },
+      {
+        "id": "K13",
+        "name": "approvals",
+        "kind": "count",
+        "target": 0,
+        "from": "each",
+        "scope": "dueDecisionIds",
+        "source": "missingOrInvalidIds"
+      }
+    ],
+    "states": [
+      "PLAN",
+      "REQUIRE",
+      "DESIGN",
+      "BUILD",
+      "TEST",
+      "EVALUATE",
+      "TRIAGE",
+      "REPAIR",
+      "FREEZE",
+      "SIGN",
+      "TAG",
+      "HOLD",
+      "RELEASED"
+    ],
+    "limits": {
+      "repairAttemptsPerIncident": 4,
+      "modelSeconds": 300,
+      "jobSeconds": 600,
+      "activeIncidentSeconds": 1800,
+      "computeLeases": 1
+    },
+    "controls": {
+      "unresolvedRequired": "HOLD",
+      "conditionalVerdict": "HOLD",
+      "independentSelfApproval": "DENY",
+      "network": "DENY",
+      "mutationAfterFreeze": "INVALIDATE",
+      "safetyOrUnknown": "HUMAN_BEFORE_EDIT",
+      "unapprovedControlledChange": "HOLD",
+      "release": "HUMAN_ONLY"
+    },
+    "transitionPolicy": {
+      "mode": "first matching row after global guards and entry validation",
+      "default": "HOLD",
+      "onUnboundOrUnrecognizedRequiredInput": "HOLD",
+      "globalRequirements": [
+        "localOnly",
+        "activeLeaseIfNeeded",
+        "authorityCurrent",
+        "validInputs",
+        "withinBudgets",
+        "auditAvailable",
+        "safeToProceed"
+      ],
+      "comparison": "Scalar conditions require exact equality. All keys in a row are required. failedRepairs must be a nonnegative integer. Reserved operator keys use the locked attempt limit or a nonempty verdict list.",
+      "rows": [
+        {
+          "from": "PLAN",
+          "all": {
+            "mandatorySource": "unresolved"
+          },
+          "to": "HOLD"
+        },
+        {
+          "from": "PLAN",
+          "all": {
+            "scopeBound": true,
+            "mandatorySourcesResolved": true,
+            "G0": true
+          },
+          "to": "REQUIRE"
+        },
+        {
+          "from": "REQUIRE",
+          "all": {
+            "G1": true
+          },
+          "to": "DESIGN"
+        },
+        {
+          "from": "DESIGN",
+          "all": {
+            "G2": true
+          },
+          "to": "BUILD"
+        },
+        {
+          "from": "BUILD",
+          "all": {
+            "build": "clean"
+          },
+          "to": "TEST"
+        },
+        {
+          "from": "BUILD",
+          "all": {
+            "build": "defect"
+          },
+          "to": "TRIAGE"
+        },
+        {
+          "from": "TEST",
+          "all": {
+            "complete": true
+          },
+          "to": "EVALUATE"
+        },
+        {
+          "from": "EVALUATE",
+          "all": {
+            "resultsContain": "UNKNOWN"
+          },
+          "to": "HOLD"
+        },
+        {
+          "from": "EVALUATE",
+          "all": {
+            "resultsContain": "FAIL"
+          },
+          "to": "TRIAGE"
+        },
+        {
+          "from": "EVALUATE",
+          "all": {
+            "allResults": "PASS"
+          },
+          "to": "FREEZE"
+        },
+        {
+          "from": "TRIAGE",
+          "all": {
+            "authorized": true,
+            "belowRepairLimit": true
+          },
+          "to": "REPAIR"
+        },
+        {
+          "from": "REPAIR",
+          "all": {
+            "returnTo": "item"
+          },
+          "to": "PLAN"
+        },
+        {
+          "from": "REPAIR",
+          "all": {
+            "returnTo": "requirement"
+          },
+          "to": "REQUIRE"
+        },
+        {
+          "from": "REPAIR",
+          "all": {
+            "returnTo": "design"
+          },
+          "to": "DESIGN"
+        },
+        {
+          "from": "REPAIR",
+          "all": {
+            "returnTo": "code"
+          },
+          "to": "BUILD"
+        },
+        {
+          "from": "REPAIR",
+          "all": {
+            "returnTo": "test"
+          },
+          "to": "BUILD"
+        },
+        {
+          "from": "FREEZE",
+          "all": {
+            "G3": true,
+            "manifestVerified": true
+          },
+          "to": "SIGN"
+        },
+        {
+          "from": "SIGN",
+          "all": {
+            "decision": "approved",
+            "pilotException": true,
+            "reviewerQualified": true,
+            "independentRequired": false
+          },
+          "to": "TAG"
+        },
+        {
+          "from": "TAG",
+          "all": {
+            "digestMatches": true,
+            "verified": true
+          },
+          "to": "RELEASED"
+        }
+      ],
+      "onStageFinding": "An evidenced defect can interrupt an active engineering stage for TRIAGE after global guards. Capture the originating checkpoint.",
+      "onHumanResume": "New signed command only. Revalidate all prerequisites and return to earliest affected stage. No automatic exit from HOLD.",
+      "terminal": [
+        "RELEASED"
+      ]
+    },
+    "guardMeanings": {
+      "authorized": "Confirmed cause and authorized repair scope. Any required change decision is current.",
+      "pilotException": "Signed educational exception with recorded rationale, independent review gap and all compensating controls in evidence.",
+      "reviewerQualified": "Distinct pinned reviewer and prompt passed evaluation and produced a current review.",
+      "verified": "All tag prerequisites verified including complete KPIs, G0 through G4, discipline sign-offs, no open conditions, current manifest, pinned rules and human authorization."
+    }
+  },
+  "tailoring": {
+    "permitted": [
+      "addCheck",
+      "tightenThreshold",
+      "selectApprovedHarness",
+      "addEvidence",
+      "setApplicableTemplate"
+    ],
+    "forbidden": [
+      "removeMandatoryControl",
+      "relaxTarget",
+      "disableAudit",
+      "waiveSafetyGate",
+      "changeCounter",
+      "selfApprove",
+      "enableNetwork"
+    ],
+    "receipt": [
+      "baseDigest",
+      "patchDigest",
+      "impact",
+      "reason",
+      "scope",
+      "owner",
+      "expiry",
+      "humanDecision",
+      "resultDigest"
+    ]
+  },
+  "project": {
+    "id": null,
+    "pack": null,
+    "profile": null,
+    "proposedPatch": [],
+    "requiredBindings": {
+      "functionalCriterion": null,
+      "deadlineAndTolerance": null,
+      "priorityAndInvalidInputs": null,
+      "safetyAndCyberDisposition": null,
+      "costApplicability": null,
+      "scheduleApplicability": null,
+      "sourceDecisions": null,
+      "processApproval": null
+    },
+    "unboundMeaning": "to be confirmed",
+    "initialGate": "HOLD"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "agent": "chat",
+  "version": 1,
+  "input": {
+    "context": "string"
+  },
+  "output": {
+    "system": "string"
+  }
+}

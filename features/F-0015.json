@@ -1,0 +1,28 @@
+{
+  "id": "F-0015",
+  "title": "Resume local drafting at Mac login",
+  "architecture": "A user LaunchAgent keeps the workspace online. A serial recovery worker opens verified Git checkpoints in isolated local headless Chrome and reuses the existing draft pipeline and Ollama. The dashboard reports recovery and the project can request a pause.",
+  "story": "As the engineer I want interrupted drafting to resume after sign-in without reopening the project so progress survives a restart.",
+  "acceptance": "Restore interrupted work from Git, keep paused and exhausted batches stopped, and end at pending human review without approving. Opening the running app reuses its local server.",
+  "steps": [
+    "Register the workspace with the existing Mac login helper.",
+    "Persist restart intent and claim eligible projects one at a time.",
+    "Display progress and test interrupted generation through the next review gate."
+  ],
+  "cloud": "Replace macOS login registration with a managed worker and durable queue while preserving checkpoint ownership and approval checks. No hosted services are enabled.",
+  "files": [
+    "README.md",
+    "docs/09-project-workflow.md",
+    "docs/11-feature-workflow.md",
+    "prototype/Start.command",
+    "prototype/index.html",
+    "prototype/local.py",
+    "prototype/recovery.py",
+    "tools/workspace_login.py"
+  ],
+  "tests": [
+    "tests/ollama_runtime.py",
+    "tests/resume.cjs",
+    "tests/workspace_login.py"
+  ]
+}

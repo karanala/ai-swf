@@ -1,0 +1,7 @@
+{
+  "agent": "chat",
+  "version": 1,
+  "local": true,
+  "tools": [],
+  "model_role": "reviewer"
+}

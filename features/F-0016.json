@@ -1,0 +1,21 @@
+{
+  "id": "F-0016",
+  "title": "Observe approved project artifacts and publish a review branch",
+  "architecture": "A separate opt-in macOS job polls one verified Git project and exports approved stage text through an isolated Git index to an AI-ADAS review branch. Keychain handles credentials. Factory synchronization remains local.",
+  "story": "As the engineer I want changed approved requirements, designs, code and tests reflected on a separate GitHub branch.",
+  "acceptance": "Exclude drafts and raw inputs, block detected credentials, skip unchanged exports, preserve unrelated files and main, refuse divergent branch content and stop after four consecutive failures.",
+  "steps": [
+    "Select a project and observe verified heads locally.",
+    "Test filtered snapshots and branch updates against a synthetic local repository.",
+    "Configure scoped Git authentication and enable the separate publisher only for authorized public text."
+  ],
+  "cloud": "Keep authorization per project and use a managed credential provider and serialized worker in a future hosted installation. Revoke access and stop the worker for rollback. Published history remains public.",
+  "files": [
+    "docs/16-artifact-agent.md",
+    "tools/Connect-ADAS.command",
+    "tools/artifact_agent.py"
+  ],
+  "tests": [
+    "tests/artifact_agent.py"
+  ]
+}

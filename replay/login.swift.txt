@@ -1,0 +1,31 @@
+// The signed-in user's login helper requests ordinary Documents access through macOS.
+import Foundation
+
+let folder = FileManager.default.homeDirectoryForCurrentUser
+    .appendingPathComponent("Library/Application Support/Teamingneers")
+let report = folder.appendingPathComponent("login-state")
+func reportState(_ text: String) {
+    try? text.write(to: report, atomically: true, encoding: .utf8)
+}
+let args = Array(CommandLine.arguments.dropFirst())
+guard args.count == 5, args.last == "--watch" else { exit(64) }
+do {
+    let source = try FileHandle(forReadingFrom: URL(fileURLWithPath: args[3]))
+    source.closeFile()
+} catch {
+    reportState("permission")
+    exit(0)
+}
+let task = Process()
+task.executableURL = URL(fileURLWithPath: args[0])
+task.arguments = Array(args.dropFirst())
+do {
+    try task.run()
+    reportState("started")
+    task.waitUntilExit()
+    if task.terminationStatus != 0 { reportState("failed") }
+    exit(task.terminationStatus)
+} catch {
+    reportState("failed")
+    exit(1)
+}

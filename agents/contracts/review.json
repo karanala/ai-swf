@@ -1,0 +1,10 @@
+{
+  "agent": "review",
+  "version": 1,
+  "input": {
+    "criteria": "string"
+  },
+  "output": {
+    "system": "string"
+  }
+}

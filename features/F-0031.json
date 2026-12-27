@@ -1,0 +1,24 @@
+{
+  "id": "F-0031",
+  "title": "Browser review for local web system requirements",
+  "architecture": "A project-specific review page reads local web drafts matched to the approved Git register, rebuilds bidirectional links and displays changes. A session-protected explicit decision binds to the exact graph without starting architecture.",
+  "story": "As an engineer I can review proposed corrections in context and approve only the version I examined.",
+  "acceptance": "Reject stale, duplicate, unconfirmed or wrong-project decisions. An accepted synthetic revision creates only a local review record and never starts architecture.",
+  "steps": [
+    "Match local candidate to the current approved register.",
+    "Display the proposal and earlier wording with a filter for revised families.",
+    "Revalidate the graph and require an explicit human decision."
+  ],
+  "cloud": "Local decisions use a browser session and filesystem records. A hosted deployment would require verified identity and shared transactional storage.",
+  "files": [
+    "agents/Web.md",
+    "agents/core/browser_review.py",
+    "agents/core/web_review.html",
+    "agents/runtime.py",
+    "prototype/index.html",
+    "prototype/ui/web_review.js"
+  ],
+  "tests": [
+    "tests/browser_review.py"
+  ]
+}

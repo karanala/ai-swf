@@ -1,0 +1,19 @@
+{
+  "agent": "test",
+  "version": 1,
+  "instructions": {
+    "7": "Specify a unit test, including boundaries and exact assertions.",
+    "12": "Verify component behavior at its exposed ports.",
+    "8": "Verify integrated software components, interfaces, ordering and error handling.",
+    "13": "Verify software requirements through the software boundary.",
+    "14": "Verify the integrated system interfaces against system architecture.",
+    "9": "Verify observable system behavior against the system requirement.",
+    "15": "Plan intended-use validation with the stakeholder in the operating context."
+  },
+  "format": "Plain text test specification for the requested level. Include setup, stimuli, expected results and source IDs.",
+  "forbidden_results": [
+    "verdict",
+    "execution",
+    "passed"
+  ]
+}

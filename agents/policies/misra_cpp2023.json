@@ -1,0 +1,51 @@
+{
+  "policy_id": "MISRA-CPP-2023",
+  "version": "1.0.0",
+  "language": "C++17",
+  "coding_standard": "MISRA C++:2023",
+  "project_restrictions": {
+    "no_dynamic_allocation": true,
+    "no_recursion": true,
+    "no_warning_suppression": true
+  },
+  "agent_rules": {
+    "requirements": [
+      "Preserve source obligations; identify missing bounds, units, initialization and failure behavior without inventing values."
+    ],
+    "decomposition": [
+      "Maintain parent links; identify missing ranges, timing, fault behavior and measurable acceptance criteria."
+    ],
+    "architecture": [
+      "Define typed interfaces, ownership, lifetime, resource budgets and fault containment."
+    ],
+    "design": [
+      "Define bounded algorithms, initialization, arithmetic bounds, state transitions and error handling."
+    ],
+    "code": [
+  "Generate a complete implementation using ISO C++17.",
+  "Preserve approved external interfaces and behaviour.",
+  "Make internal implementation decisions within approved constraints.",
+  "Initialize all objects before use.",
+  "Prevent undefined behaviour and invalid memory access.",
+  "Check array bounds and arithmetic safety.",
+  "Use explicit and safe type conversions.",
+  "Respect object ownership and lifetime.",
+  "Use bounded algorithms where required by approved constraints.",
+  "Do not use dynamic allocation or recursion.",
+  "Do not suppress compiler or static analysis diagnostics.",
+  "Maintain requirement traceability.",
+  "Do not claim MISRA compliance without independent verification.",
+  "Use direct-list brace initialization for variable definitions.",
+"Use T variable{value} or T variable{}.",
+"Preserve initialization semantics and prevent narrowing conversions.",
+"Correct all AST validation violations before returning source."
+],
+    "tests": [
+      "Cover boundaries, invalid inputs, initialization and failure behavior from approved requirements."
+    ]
+  },
+  "verification": {
+    "static_analysis_required": true,
+    "human_signoff_required": true
+  }
+}

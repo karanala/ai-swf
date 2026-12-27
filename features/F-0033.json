@@ -1,0 +1,25 @@
+{
+  "id": "F-0033",
+  "title": "Grouped web architecture with linked human review",
+  "architecture": "An allocation plan groups approved system inputs by responsibility. Local Ollama produces checkpointed proposals. The web review validates the preceding decision, displays linked contracts and digest-checked diagrams and binds a separate SYS.3 decision.",
+  "story": "As an engineer I can allocate several system requirements to one architecture contract and review component interfaces before software decomposition.",
+  "acceptance": "Reject missing allocations, stale approvals, altered views and cross-stage confirmation. Reuse cached proposals and verify upstream and downstream links. No automatic software generation.",
+  "steps": [
+    "Validate the approved input and architecture plan.",
+    "Generate local contracts with bounded retries and reuse completed groups.",
+    "Present the architecture by component with expandable source requirements, diagram sources and separate approval."
+  ],
+  "cloud": "The plan, diagram files, decision and local model cache need isolated versioned storage and identity enforcement if hosted. No external adapter enabled.",
+  "files": [
+    "agents/Web.md",
+    "agents/core/architecture.py",
+    "agents/core/browser_review.py",
+    "agents/core/web_review.html",
+    "agents/runtime.py",
+    "agents/skills/web_architecture.json",
+    "tools/web_decompose.py"
+  ],
+  "tests": [
+    "tests/web_architecture.py"
+  ]
+}

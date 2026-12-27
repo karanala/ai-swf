@@ -1,0 +1,5 @@
+{
+  "agent": "git",
+  "version": 1,
+  "filename": "\\d{4,}"
+}

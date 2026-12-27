@@ -1,0 +1,25 @@
+{
+  "id": "F-0024",
+  "title": "Compare and revise linked artifact content",
+  "architecture": "Four content columns and a directional graph share branch links. Local PlantUML previews, impact proposals and manual C++ validation feed a Git-backed review set. Applying decisions creates superseding records, refreshes links and preserves pending stages. Open review blocks baselines.",
+  "story": "As an engineer I want to edit the actual content beside its upstream and downstream artifacts and review suggested changes before applying them.",
+  "acceptance": "Display real content and highlight all reachable inputs and outputs. Persist proposals separately from approvals. Require review for every affected stage. Restore the revised branch from Git with updated trace links, other branches intact and pending approvals preserved.",
+  "steps": [
+    "Show branch content, diagram previews and transitive highlights.",
+    "Pause ordinary generation at a saved checkpoint and stage the edit with its rationale.",
+    "Request local proposals, validate manual code and collect explicit review decisions.",
+    "Apply reviewed revisions with refreshed links and verify recovery in a disposable repository."
+  ],
+  "cloud": "Keep drafts isolated by project and revision. A hosted implementation needs authenticated reviewers, conditional writes and isolated diagram and compiler workers. The pilot uses only local processing.",
+  "files": [
+    "docs/09-project-workflow.md",
+    "prototype/index.html",
+    "prototype/local.py",
+    "prototype/vault.py"
+  ],
+  "tests": [
+    "tests/cpp17.py",
+    "tests/git_workspace.cjs",
+    "tests/stage_sets.cjs"
+  ]
+}

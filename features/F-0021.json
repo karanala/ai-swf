@@ -1,0 +1,19 @@
+{
+  "id": "F-0021",
+  "title": "Browse saved project artifacts during background generation",
+  "architecture": "Only Guided generation displays the recovery progress panel. Artifact pages render the loaded snapshot with read-only navigation while the background worker retains ownership of writes.",
+  "story": "As an engineer I want to inspect requirements and design while local generation continues.",
+  "acceptance": "Show the stakeholder register, software requirements, approved designs and partial interface designs during recovery. Block foreground saves and approval. Return to live progress on demand.",
+  "steps": [
+    "Separate progress from artifact browsing.",
+    "Expose direct links for compact screens and prevent foreground mutations.",
+    "Exercise navigation and approval guards with a synthetic project."
+  ],
+  "cloud": "Preserve single-writer isolation for remote workers and expose explicit read-only snapshots.",
+  "files": [
+    "prototype/index.html"
+  ],
+  "tests": [
+    "tests/stage_sets.cjs"
+  ]
+}

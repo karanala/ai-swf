@@ -1,0 +1,11 @@
+{
+  "id": "F-0002",
+  "title": "Automatic watcher startup and dashboard status",
+  "architecture": "A per-user login helper and the application launcher start the same isolated watcher. A per-checkout lock prevents duplicates. The loopback status endpoint combines heartbeat freshness with independent ZIP, checksum and manifest checks.",
+  "story": "As the engineer, I want synchronization to resume at sign-in or app launch and show the last verified package even if a new change is held.",
+  "acceptance": "Prevent a second watcher. Distinguish a stopped or stale watcher from a current hold. Reject a damaged archive and show the most recent verified fallback.",
+  "steps": ["Register the macOS login helper and authorize access to the checkout.", "Start the launcher and confirm a single watcher heartbeat.", "Verify status on Overview and Guided generation and test corruption fallback in scratch storage."],
+  "cloud": "Use a managed single-writer service and health endpoint in staging. Replace macOS launchd and file locks with leases. Preserve the independent archive check and rollback to the prior verified package.",
+  "files": ["docs/11-feature-workflow.md","prototype/README.md","prototype/index.html","prototype/local.py","replay/features.py","replay/login.swift.txt","replay/sync_runtime.py"],
+  "tests": ["tests/watcher.py"]
+}

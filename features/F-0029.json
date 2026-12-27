@@ -1,0 +1,32 @@
+{
+  "id": "F-0029",
+  "title": "Local reviewed OEM decomposition and coding regression alignment",
+  "architecture": "Optional CLI and local Ollama dispatcher expand one reviewed parent at a time. Variable child counts, typed edges, planned tests and digest-bound review files remain separate from legacy registers. Includes pending Qwen C++23 runtime, skill, local inventory and page edits. Legacy coding checkpoint labels remain unchanged.",
+  "story": "As an engineer I can split requirements into components and units, inspect coverage and stop unsafe handoffs before continuing.",
+  "acceptance": "Synthetic layers support branching and merging, reject stale review chains, hold unsupported safety changes and require interfaces. The coding fixture checks the pending Qwen route and C++23 contract. Import large UTF-8 text beyond 500 KiB and reject binary input without losing the prior text.",
+  "steps": [
+    "Normalize typed JSON and review one layer at a time locally.",
+    "Validate immediate links, numeric constraints, contracts and unit handoff fields and cache proposals.",
+    "Exercise synthetic gates and the pending compiler route without changing AAD."
+  ],
+  "cloud": "The CLI reads trusted local review files and calls loopback only. Hosted access would need identity controls, versioned storage and independent safety review.",
+  "files": [
+    "agents/OEM.md",
+    "agents/config/decomposition.json",
+    "agents/contracts/decomposition.json",
+    "agents/core/oem.py",
+    "agents/cpp17.py",
+    "agents/runtime.py",
+    "agents/skills/cpp17.json",
+    "agents/skills/decomposition.json",
+    "agents/workers/decomposition_agent.py",
+    "docs/03-local-observations.json",
+    "prototype/check-projects.cjs",
+    "prototype/index.html",
+    "tools/oem.py"
+  ],
+  "tests": [
+    "tests/cpp17.py",
+    "tests/oem_decomposition.py"
+  ]
+}

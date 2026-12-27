@@ -1,0 +1,603 @@
+{
+  "label": "Fact",
+  "scope": "Synthetic workflow only. No human approvals or model evidence.",
+  "item": "The greenhouse shall alert the operator when the temperature exceeds 35 degrees Celsius.",
+  "paths": [
+    {
+      "start": "Item definition",
+      "skip": 0,
+      "calls": [
+        {
+          "target": "NEED-01",
+          "level": "SYS.1 · Stakeholder requirements",
+          "from": [
+            "ITEM@1"
+          ],
+          "requestSha256": "5abd77552af09623901df75a9376bb4d116c055436592bf807f7209fde6d3359"
+        },
+        {
+          "target": "SYS-01",
+          "level": "SYS.2 · System requirements",
+          "from": [
+            "ITEM@1",
+            "NEED-01@G2"
+          ],
+          "requestSha256": "e75263cd7378ce383abda0cf5f8aaf19126db844b93b91689ef59cb9a3b423b7"
+        },
+        {
+          "target": "SAR-01",
+          "level": "SYS.3 · System architecture",
+          "from": [
+            "ITEM@1",
+            "SYS-01@G3"
+          ],
+          "requestSha256": "7709f07543af3f632570e6a0862ef766be33ba690786f592172be81e4438dacc"
+        },
+        {
+          "target": "SWR-01",
+          "level": "SWE.1 · Software requirements",
+          "from": [
+            "ITEM@1",
+            "SAR-01@G4",
+            "SYS-01@G3"
+          ],
+          "requestSha256": "7ef06665b3fc92f8899f7b0cb92ae224d836b08797a261179475c3240daff0f1"
+        },
+        {
+          "target": "HLD-01",
+          "level": "SWE.2 · Software architecture",
+          "from": [
+            "ITEM@1",
+            "SWR-01@G5"
+          ],
+          "requestSha256": "dcbc90274d36385b6194190c4721afb7918d73696a6aae4fe998850276cf3a2e"
+        },
+        {
+          "target": "ICD-01",
+          "level": "SWE.2 · Software architecture",
+          "from": [
+            "ITEM@1",
+            "SWR-01@G5"
+          ],
+          "requestSha256": "b0a3cbdc8d1525470b27c0847739a62a18c086f1c8e97cfa62fec53c40b7829a"
+        },
+        {
+          "target": "LLD-01",
+          "level": "SWE.3 · Detailed design",
+          "from": [
+            "ITEM@1",
+            "HLD-01@G6",
+            "SWR-01@G5",
+            "ICD-01@G7"
+          ],
+          "requestSha256": "1a6a8b342affa63ec4d82ae6ae1a795c2d2f72fc5d55da259d7289b46557611a"
+        },
+        {
+          "target": "C-01",
+          "level": "SWE.3 · Software unit",
+          "from": [
+            "ITEM@1",
+            "LLD-01@G8"
+          ],
+          "requestSha256": "3bbd556c7c408e4a044304834b8f7891b972297e04df56fb7d6b729f70e2e0a4"
+        },
+        {
+          "target": "UT-01",
+          "level": "SWE.4 · Unit",
+          "from": [
+            "ITEM@1",
+            "LLD-01@G8",
+            "C-01@G9"
+          ],
+          "requestSha256": "c37cf6af0abe5534e51e7914c3914236dbdaad0b11729827ef462c5cd1f286a2"
+        },
+        {
+          "target": "CT-01",
+          "level": "SWE.5 · Component",
+          "from": [
+            "ITEM@1",
+            "HLD-01@G6",
+            "LLD-01@G8",
+            "C-01@G9"
+          ],
+          "requestSha256": "ef2db100ea31db415117eefcb8e8c3589a48353c95916dd1597c00d19f17071c"
+        },
+        {
+          "target": "IT-01",
+          "level": "SWE.5 · Software integration",
+          "from": [
+            "ITEM@1",
+            "HLD-01@G6",
+            "ICD-01@G7",
+            "LLD-01@G8",
+            "C-01@G9"
+          ],
+          "requestSha256": "15f24ca9e437c1fd599929719c3c8d94b8f568ace27246a3aa33c93d04897e82"
+        },
+        {
+          "target": "SV-01",
+          "level": "SWE.6 · Software",
+          "from": [
+            "ITEM@1",
+            "SWR-01@G5",
+            "C-01@G9"
+          ],
+          "requestSha256": "654be7191c00dd8b4213f083899a7d2c6007864f8cc69b0ac96cc6779d1851ca"
+        },
+        {
+          "target": "SI-01",
+          "level": "SYS.4 · System integration",
+          "from": [
+            "ITEM@1",
+            "SAR-01@G4",
+            "C-01@G9"
+          ],
+          "requestSha256": "ca4c60da91a770d3adf532d9713f9624b7333d4974e4fffc5d5e287e0b2f19f2"
+        },
+        {
+          "target": "ST-01",
+          "level": "SYS.5 · System",
+          "from": [
+            "ITEM@1",
+            "SYS-01@G3",
+            "C-01@G9"
+          ],
+          "requestSha256": "5e700e4cff95a7fa6bc1151aded1dec5bacc22f8c1ee65cb38b2551516577535"
+        },
+        {
+          "target": "VAL-01",
+          "level": "VAL.1 · Validation",
+          "from": [
+            "ITEM@1",
+            "NEED-01@G2"
+          ],
+          "requestSha256": "d2bd3f720f32bec37aa76ee28eb1f8836801250ccf94ed3f3da7d3d773737836"
+        }
+      ],
+      "links": [
+        [
+          "NEED-01@G2",
+          [],
+          [
+            "SYS-01@G3",
+            "VAL-01@G16"
+          ]
+        ],
+        [
+          "SYS-01@G3",
+          [
+            "NEED-01@G2"
+          ],
+          [
+            "SAR-01@G4",
+            "SWR-01@G5",
+            "ST-01@G15"
+          ]
+        ],
+        [
+          "SAR-01@G4",
+          [
+            "SYS-01@G3"
+          ],
+          [
+            "SWR-01@G5",
+            "SI-01@G14"
+          ]
+        ],
+        [
+          "SWR-01@G5",
+          [
+            "SAR-01@G4",
+            "SYS-01@G3"
+          ],
+          [
+            "HLD-01@G6",
+            "ICD-01@G7",
+            "LLD-01@G8",
+            "SV-01@G13"
+          ]
+        ],
+        [
+          "HLD-01@G6",
+          [
+            "SWR-01@G5"
+          ],
+          [
+            "LLD-01@G8",
+            "CT-01@G11",
+            "IT-01@G12"
+          ]
+        ],
+        [
+          "ICD-01@G7",
+          [
+            "SWR-01@G5"
+          ],
+          [
+            "LLD-01@G8",
+            "IT-01@G12"
+          ]
+        ],
+        [
+          "LLD-01@G8",
+          [
+            "HLD-01@G6",
+            "SWR-01@G5",
+            "ICD-01@G7"
+          ],
+          [
+            "C-01@G9",
+            "UT-01@G10",
+            "CT-01@G11",
+            "IT-01@G12"
+          ]
+        ],
+        [
+          "C-01@G9",
+          [
+            "LLD-01@G8"
+          ],
+          [
+            "UT-01@G10",
+            "CT-01@G11",
+            "IT-01@G12",
+            "SV-01@G13",
+            "SI-01@G14",
+            "ST-01@G15"
+          ]
+        ],
+        [
+          "UT-01@G10",
+          [
+            "LLD-01@G8",
+            "C-01@G9"
+          ],
+          []
+        ],
+        [
+          "CT-01@G11",
+          [
+            "HLD-01@G6",
+            "LLD-01@G8",
+            "C-01@G9"
+          ],
+          []
+        ],
+        [
+          "IT-01@G12",
+          [
+            "HLD-01@G6",
+            "ICD-01@G7",
+            "LLD-01@G8",
+            "C-01@G9"
+          ],
+          []
+        ],
+        [
+          "SV-01@G13",
+          [
+            "SWR-01@G5",
+            "C-01@G9"
+          ],
+          []
+        ],
+        [
+          "SI-01@G14",
+          [
+            "SAR-01@G4",
+            "C-01@G9"
+          ],
+          []
+        ],
+        [
+          "ST-01@G15",
+          [
+            "SYS-01@G3",
+            "C-01@G9"
+          ],
+          []
+        ],
+        [
+          "VAL-01@G16",
+          [
+            "NEED-01@G2"
+          ],
+          []
+        ]
+      ]
+    },
+    {
+      "start": "Stakeholder requirement",
+      "skip": 1,
+      "calls": [
+        {
+          "target": "SYS-01",
+          "level": "SYS.2 · System requirements",
+          "from": [
+            "NEED-01@G1"
+          ],
+          "requestSha256": "29a0aa682b6001a8c579084af130561c959846128de684d52596348bf7adf611"
+        },
+        {
+          "target": "SAR-01",
+          "level": "SYS.3 · System architecture",
+          "from": [
+            "NEED-01@G1",
+            "SYS-01@G2"
+          ],
+          "requestSha256": "99e9faa828f0226a5bf999a5d29260743c14a72bd5a2b668cc58fef2392b5014"
+        },
+        {
+          "target": "SWR-01",
+          "level": "SWE.1 · Software requirements",
+          "from": [
+            "NEED-01@G1",
+            "SAR-01@G3",
+            "SYS-01@G2"
+          ],
+          "requestSha256": "bee49e0db2128aea5a998d554b3f80931fa5030d0b18826a0ea7a9b27b702550"
+        },
+        {
+          "target": "HLD-01",
+          "level": "SWE.2 · Software architecture",
+          "from": [
+            "NEED-01@G1",
+            "SWR-01@G4"
+          ],
+          "requestSha256": "791ff0a8b4c1e286cb164cff8cf97524bca799821149b6bf1a40f94d976ae59e"
+        },
+        {
+          "target": "ICD-01",
+          "level": "SWE.2 · Software architecture",
+          "from": [
+            "NEED-01@G1",
+            "SWR-01@G4"
+          ],
+          "requestSha256": "73f4364883cf8209e0a27be40b20a78060b808552507ec53cad56a8982af6b70"
+        },
+        {
+          "target": "LLD-01",
+          "level": "SWE.3 · Detailed design",
+          "from": [
+            "NEED-01@G1",
+            "HLD-01@G5",
+            "SWR-01@G4",
+            "ICD-01@G6"
+          ],
+          "requestSha256": "3efb2496a141ff37b38eadf56138b8dbb788c0748523c918a5d5069a889add5f"
+        },
+        {
+          "target": "C-01",
+          "level": "SWE.3 · Software unit",
+          "from": [
+            "NEED-01@G1",
+            "LLD-01@G7"
+          ],
+          "requestSha256": "ba922e6a592a889cf402f882576993f1d704d79a83026fa71b89a5bf1e959e22"
+        },
+        {
+          "target": "UT-01",
+          "level": "SWE.4 · Unit",
+          "from": [
+            "NEED-01@G1",
+            "LLD-01@G7",
+            "C-01@G8"
+          ],
+          "requestSha256": "1d32090dc0a0e5abda8341938837df68a02bed51d6e53f2129ded98a55bb6a80"
+        },
+        {
+          "target": "CT-01",
+          "level": "SWE.5 · Component",
+          "from": [
+            "NEED-01@G1",
+            "HLD-01@G5",
+            "LLD-01@G7",
+            "C-01@G8"
+          ],
+          "requestSha256": "5a40b2b0c5db4cd511f0023b93801a00a5b27fa940e9ea128c9ae552f5246eb7"
+        },
+        {
+          "target": "IT-01",
+          "level": "SWE.5 · Software integration",
+          "from": [
+            "NEED-01@G1",
+            "HLD-01@G5",
+            "ICD-01@G6",
+            "LLD-01@G7",
+            "C-01@G8"
+          ],
+          "requestSha256": "8220723bb19f4c427a60ddf63171749ced352d16fb2e8fb994ca3585304cd7d2"
+        },
+        {
+          "target": "SV-01",
+          "level": "SWE.6 · Software",
+          "from": [
+            "NEED-01@G1",
+            "SWR-01@G4",
+            "C-01@G8"
+          ],
+          "requestSha256": "35e00ccb9fa3db884dcc5ef87a88ef2b526995f8db2ba193a2ace6d5016cd053"
+        },
+        {
+          "target": "SI-01",
+          "level": "SYS.4 · System integration",
+          "from": [
+            "NEED-01@G1",
+            "SAR-01@G3",
+            "C-01@G8"
+          ],
+          "requestSha256": "0d4c0d49e5b9520a17dff634361779111524dd138276a3c2b1c71fcb8f30cf35"
+        },
+        {
+          "target": "ST-01",
+          "level": "SYS.5 · System",
+          "from": [
+            "NEED-01@G1",
+            "SYS-01@G2",
+            "C-01@G8"
+          ],
+          "requestSha256": "7fb423d904a53d9d54ec54b9143bdcbb8a788657677e967b467a746ddb24f15c"
+        },
+        {
+          "target": "VAL-01",
+          "level": "VAL.1 · Validation",
+          "from": [
+            "NEED-01@G1"
+          ],
+          "requestSha256": "c10416e2f89cbd393c2d4e1ddaef121444dff9439303c085a08b29080a7031da"
+        }
+      ],
+      "links": [
+        [
+          "NEED-01@G1",
+          [],
+          [
+            "SYS-01@G2",
+            "VAL-01@G15"
+          ]
+        ],
+        [
+          "SYS-01@G2",
+          [
+            "NEED-01@G1"
+          ],
+          [
+            "SAR-01@G3",
+            "SWR-01@G4",
+            "ST-01@G14"
+          ]
+        ],
+        [
+          "SAR-01@G3",
+          [
+            "SYS-01@G2"
+          ],
+          [
+            "SWR-01@G4",
+            "SI-01@G13"
+          ]
+        ],
+        [
+          "SWR-01@G4",
+          [
+            "SAR-01@G3",
+            "SYS-01@G2"
+          ],
+          [
+            "HLD-01@G5",
+            "ICD-01@G6",
+            "LLD-01@G7",
+            "SV-01@G12"
+          ]
+        ],
+        [
+          "HLD-01@G5",
+          [
+            "SWR-01@G4"
+          ],
+          [
+            "LLD-01@G7",
+            "CT-01@G10",
+            "IT-01@G11"
+          ]
+        ],
+        [
+          "ICD-01@G6",
+          [
+            "SWR-01@G4"
+          ],
+          [
+            "LLD-01@G7",
+            "IT-01@G11"
+          ]
+        ],
+        [
+          "LLD-01@G7",
+          [
+            "HLD-01@G5",
+            "SWR-01@G4",
+            "ICD-01@G6"
+          ],
+          [
+            "C-01@G8",
+            "UT-01@G9",
+            "CT-01@G10",
+            "IT-01@G11"
+          ]
+        ],
+        [
+          "C-01@G8",
+          [
+            "LLD-01@G7"
+          ],
+          [
+            "UT-01@G9",
+            "CT-01@G10",
+            "IT-01@G11",
+            "SV-01@G12",
+            "SI-01@G13",
+            "ST-01@G14"
+          ]
+        ],
+        [
+          "UT-01@G9",
+          [
+            "LLD-01@G7",
+            "C-01@G8"
+          ],
+          []
+        ],
+        [
+          "CT-01@G10",
+          [
+            "HLD-01@G5",
+            "LLD-01@G7",
+            "C-01@G8"
+          ],
+          []
+        ],
+        [
+          "IT-01@G11",
+          [
+            "HLD-01@G5",
+            "ICD-01@G6",
+            "LLD-01@G7",
+            "C-01@G8"
+          ],
+          []
+        ],
+        [
+          "SV-01@G12",
+          [
+            "SWR-01@G4",
+            "C-01@G8"
+          ],
+          []
+        ],
+        [
+          "SI-01@G13",
+          [
+            "SAR-01@G3",
+            "C-01@G8"
+          ],
+          []
+        ],
+        [
+          "ST-01@G14",
+          [
+            "SYS-01@G2",
+            "C-01@G8"
+          ],
+          []
+        ],
+        [
+          "VAL-01@G15",
+          [
+            "NEED-01@G1"
+          ],
+          []
+        ]
+      ]
+    }
+  ]
+}

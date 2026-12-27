@@ -1,0 +1,20 @@
+{
+  "id": "F-0032",
+  "title": "Visible SYS.2 human approval and save confirmation",
+  "architecture": "The local review form opens expanded. Reviewer name, rationale, a positive checkbox and an explicit save use the existing session and revision checks. Server acknowledgement controls the visible outcome.",
+  "story": "As a reviewer I can identify missing fields, confirm my decision and see whether it was saved.",
+  "acceptance": "Missing confirmation sends no request. Expired sessions are explained. Synthetic submission persists a decision without generating architecture.",
+  "steps": [
+    "Expose labeled controls and validate them before submission.",
+    "Show saving, session expiry and confirmed success.",
+    "Exercise the client and the Python request handler with synthetic data."
+  ],
+  "cloud": "No external service added. Future hosted authentication still requires a verified identity.",
+  "files": [
+    "agents/core/web_review.html"
+  ],
+  "tests": [
+    "tests/browser_review.py",
+    "tests/web_approval.cjs"
+  ]
+}

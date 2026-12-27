@@ -1,0 +1,19 @@
+{
+  "agent": "design",
+  "version": 1,
+  "input": {
+    "stage": "integer",
+    "payload": "object",
+    "state": "object"
+  },
+  "request": {
+    "target": "object",
+    "sources": "list",
+    "instruction": "string",
+    "variant": "integer"
+  },
+  "output": {
+    "model": "string",
+    "text": "string"
+  }
+}

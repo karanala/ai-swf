@@ -1,0 +1,20 @@
+{
+  "id": "F-0017",
+  "title": "Diagnose GitHub sign-in and verify unattended credential reuse",
+  "architecture": "The artifact agent classifies Git errors without emitting server text and probes the selected review branch twice, disabling prompts on the second dry run.",
+  "story": "As an engineer I need to distinguish rejected credentials from missing write access and unavailable Keychain credentials.",
+  "acceptance": "Return actionable static errors without raw Git responses. Verify the same branch with prompts disabled before reporting sign-in success.",
+  "steps": [
+    "Map Git authentication failures to safe messages.",
+    "Run the review branch dry run with interactive Git followed by a noninteractive check.",
+    "Exercise both probes and error redaction with synthetic responses."
+  ],
+  "cloud": "Hosted workers require their own noninteractive credentials. The macOS login and Keychain remain local.",
+  "files": [
+    "docs/16-artifact-agent.md",
+    "tools/artifact_agent.py"
+  ],
+  "tests": [
+    "tests/artifact_agent.py"
+  ]
+}

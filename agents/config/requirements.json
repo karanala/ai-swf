@@ -1,0 +1,14 @@
+{
+  "agent": "requirements",
+  "version": 1,
+  "local": true,
+  "kind": "requirements",
+  "stages": [
+    0
+  ],
+  "tools": [
+    "infer"
+  ],
+  "segment_limit": 8,
+  "statement_limit": 2600
+}
