@@ -44,7 +44,7 @@ def project_files(saved):
         rows = record.get('register') or [record]
         for n,row in enumerate(rows,1):
             suffix='.md' if ext=='.puml' and row.get('designFormat')=='text' else ext
-            if stage==6 and row.get('language')=='cpp17':
+            if stage==6 and row.get('language') in ('cpp17','cpp20','cpp23'):
                 suffix='.cpp'
                 files[base+'/%04d.patch.json'%n]=encode(row['patch'])
             files[base+'/%04d'%n+suffix] = row['text']

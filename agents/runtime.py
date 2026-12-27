@@ -24,6 +24,7 @@ scheduler = runpy.run_path(str(AGENTS/'recovery.py'))
 Recovery = scheduler['Recovery']
 FLOW = scheduler['FLOW']
 from agents.core.registry import WORKERS, format_for
+from agents.coding_config import resolve, check_compiler
 from agents.core.policy_engine import policy_for, policy_system
 from agents.workers.requirements_agent import BatchIssue
 renderer = runpy.run_path(str(AGENTS/'render.py'))['validate']
@@ -59,7 +60,7 @@ process = None
 rules = {
     'requirements':'One atomic, observable shall statement. Preserve the obligation. No heading.',
     'design':'One complete self-contained PlantUML diagram from @startuml to @enduml. Preserve diagram type, aliases and style. No includes, images, links or preprocessor.',
-    'code':'One complete C++17 source fragment. Preserve signature and identifiers. Do not invent functions. No Markdown, includes or surrounding discussion.',
+    'code':'One complete C++ source fragment. Preserve signature and identifiers. Do not invent functions. No Markdown, includes or surrounding discussion.',
     'tests':'One plain text test specification at the selected test level. Give setup, ordered stimuli and assertions from intended behavior, not from faulty code.'
 }
 secret = re.compile(r'(?i)-----BEGIN [^-\n]*PRIVATE KEY|(?:password|api[_-]?key|secret|access[_-]?token)\s*[:=]\s*\S+|bearer\s+\S+|gh[pousr]_[\w]{16,}|sk-[\w-]{16,}')
@@ -200,7 +201,7 @@ def job_update(**values):
         if current_job is not None:
             current_job.update(values)
 
-def monitored_infer(req, policy=None):
+def monitored_infer(req, policy=None, project_id=None):
     global current_job
     mode=req.get('mode')
     kind=req.get('kind')
@@ -216,7 +217,7 @@ def monitored_infer(req, policy=None):
         current_job=job
     outcome='Held'
     try:
-        value=infer(req, policy)
+        value=infer(req, policy, project_id)
         outcome='Split chunk' if value.get('split') else 'Completed'
         return value
     finally:
@@ -264,7 +265,7 @@ class CodingRepair(ValueError):
         self.rejected = rejected
 
 
-def infer(req, policy=None):
+def infer(req, policy=None, project_id=None):
     if req.get('mode')=='oem':
         policy = policy_for(req['project'])
         def generate(system,prompt):
@@ -282,12 +283,15 @@ def infer(req, policy=None):
         graph=agent.propose_children(parent,generate)
         require(not secret.search(json.dumps(graph)),'Possible sensitive output withheld.')
         return graph
+    config = resolve(project_id, policy) if req.get("kind") in ("code", "design") else None
+    if req.get("kind") == "code":
+        check_compiler(config)
     feedback = None
     seen = set()
 
     for attempt in range(6):
         try:
-            return infer_once(req, feedback, policy)
+            return infer_once(req, feedback, policy, config)
 
         except CodingRepair as exc:
             if attempt == 5:
@@ -320,14 +324,14 @@ def infer(req, policy=None):
             )
 
 
-def infer_once(req, feedback=None, policy=None):
+def infer_once(req, feedback=None, policy=None, config=None):
     if req.get('mode')=='validateCode':
         require(req.get('workspace') and req.get('kind')=='code','Invalid code review.')
-        _,path,rid=CPP['prepare'](req)
+        _,path,rid=CPP['prepare'](req, config)
         source=req.get('source')
         require(isinstance(source,str) and not secret.search(json.dumps(req)),'Sensitive or invalid input withheld.')
         raw=json.dumps(dict(source=source,deviation_proposals=req.get('deviations',[])))
-        return dict(CPP['finish'](raw,path,rid,req.get('previous','')),model='Local Clang')
+        return dict(CPP['finish'](raw,path,rid,req.get('previous',''),config),model='Local Clang')
     extraction=req.get('mode')=='extract'
     kind,mode=req['kind'],'generate' if extraction else req['mode']
     require(kind in rules and mode in ('generate','child','review','ask'),'Unknown operation.')
@@ -369,7 +373,7 @@ def infer_once(req, feedback=None, policy=None):
 
     if coding:
         model = CODER
-        system,path,rid=CPP['prepare'](req)
+        system,path,rid=CPP['prepare'](req, config)
         prompt=json.dumps(dict(target=path,approved=req['coding'],design=req['sources'],guidance=req.get('instruction'),previous=req.get('previous','')),ensure_ascii=False)
     if coding and feedback is not None:
         repair_data = json.dumps(
@@ -416,8 +420,10 @@ def infer_once(req, feedback=None, policy=None):
     if not extraction and mode != 'ask':
         role = 'decomposition' if mode == 'child' else kind
         if kind == 'design' and mode != 'review':
-            system = policy_system(system, policy, 'architecture')
-        system = policy_system(system, policy, role)
+            system = policy_system(system, policy, 'architecture', config)
+        system = policy_system(system, policy, role, config)
+    if config is not None:
+        system += f" Project implementation language: {config.language}; compiler flag: {config.flag}."
     size=len(prompt.encode())
     total_size=size+len(system.encode())
     require(size<=(65536 if coding else 14336),'Linked context exceeds the local model budget. Split downstream work into smaller approved sets. No input was truncated.')
@@ -598,7 +604,7 @@ def infer_once(req, feedback=None, policy=None):
 
         try:
             result = CPP['finish'](
-                text, path, rid, req.get('previous', '')
+                text, path, rid, req.get('previous', ''), config
             )
         except ValueError as exc:
             diagnostic = str(exc)
@@ -629,7 +635,7 @@ def infer_once(req, feedback=None, policy=None):
 def worker_request(payload, *, project_id=None):
     with lease:
         try:
-            return monitored_infer(payload, policy_for(project_id))
+            return monitored_infer(payload, policy_for(project_id), project_id)
         except DiagramIssue as exc:
             raise FLOW['DiagramError'](str(exc)) from exc
         except BatchIssue as exc:

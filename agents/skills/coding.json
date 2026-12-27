@@ -2,8 +2,8 @@
   "agent": "coding",
   "version": 1,
   "instructions": {
-    "6": "Implement the detailed design as a tagged C++17 unit. Respect the approved interface."
+    "6": "Implement the detailed design as a tagged C++ unit. Respect the approved interface."
   },
-  "format": "Complete C++17 implementation of the approved detailed design. No Markdown or commentary.",
+  "format": "Complete C++ implementation of the approved detailed design. No Markdown or commentary.",
   "patch_contract": "cpp17.json"
 }

@@ -6,7 +6,7 @@ from .records import js,now,segment,itemkey,joined,norm,register,plan,segments,m
 from .registry import WORKERS, STAGES, dispatch
 
 ORDER=list(STAGES)
-ROLES=dict(requirements='Requirements author',design='Architect',code='C++17 coding agent',tests='Test designer')
+ROLES=dict(requirements='Requirements author',design='Architect',code='C++ coding agent',tests='Test designer')
 
 class Workflow:
     def __init__(self,saved,request,render,save,paused=lambda:False):
@@ -329,9 +329,9 @@ class Workflow:
         check(p.get('model') and p.get('text','').strip() and not p['text'].upper().startswith('HOLD'),
               'Local response held. Review this artifact.')
         if 'coding' in payload:
-            check(p.get('language')=='cpp17' and p.get('requirement_id')==payload['coding']['requirement_id']
+            check(p.get('language') in ('cpp17','cpp20','cpp23') and p.get('requirement_id')==payload['coding']['requirement_id']
                   and p.get('patch',{}).get('unified_diff') and isinstance(p['patch'].get('deviation_proposals'),list),
-                  'Missing C++17 patch.')
+                  'Missing C++ patch.')
         return p
 
     def fit(self,sources,target):

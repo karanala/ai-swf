@@ -1,0 +1,62 @@
+"""Resolve immutable coding settings from trusted local configuration."""
+from dataclasses import dataclass
+from pathlib import Path
+import json
+import subprocess
+
+CONFIG_PATH = Path(__file__).parent / 'config' / 'coding.json'
+SUPPORTED = (17, 20, 23)
+ARTIFACT_LANGUAGES = tuple(f'cpp{n}' for n in SUPPORTED)
+
+@dataclass(frozen=True)
+class CodingConfig:
+    standard: int
+    compiler: str
+    allow_policy_extensions: bool = False
+
+    @property
+    def language(self):
+        return f'C++{self.standard}'
+
+    @property
+    def flag(self):
+        return f'-std=c++{self.standard}'
+
+    @property
+    def artifact_language(self):
+        return f'cpp{self.standard}'
+
+    def render(self, text):
+        return (text.replace('{cpp_language}', self.language)
+                .replace('{cpp_standard}', str(self.standard))
+                .replace('{cpp_flag}', self.flag)
+                .replace('{cpp_compiler}', self.compiler))
+
+
+def resolve(project_id=None, policy=None):
+    data = json.loads(CONFIG_PATH.read_text())
+    override = data.get('project_overrides', {}).get(project_id, {})
+    standard = override.get('standard', data['default_cpp_standard'])
+    compiler = data['compiler']
+    extensions = override.get('allow_policy_extensions', False)
+    if type(standard) is not int or standard not in SUPPORTED:
+        raise ValueError('Unsupported C++ standard.')
+    if not isinstance(compiler, str) or not Path(compiler).is_absolute():
+        raise ValueError('Compiler must be an absolute executable path.')
+    if type(extensions) is not bool:
+        raise ValueError('allow_policy_extensions must be boolean.')
+    config = CodingConfig(standard, compiler, extensions)
+    if policy is not None:
+        baseline = policy.policy.get('language')
+        if baseline != config.language and not extensions:
+            raise ValueError(f'Policy language {baseline} differs from {config.language}. Configure an explicit project extension or select the policy baseline.')
+    return config
+
+
+def check_compiler(config):
+    try:
+        result = subprocess.run([config.compiler, config.flag, '-x', 'c++', '-fsyntax-only', '-'], input=b'int main() {}', capture_output=True, timeout=15)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise ValueError(f'Compiler unavailable: {config.compiler}') from exc
+    if result.returncode:
+        raise ValueError(f'Compiler does not accept {config.flag}: '+result.stderr.decode(errors='replace')[:500])

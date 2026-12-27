@@ -89,7 +89,7 @@ def policy_for(project_id):
     return PolicyEngine(name) if name else None
 
 
-def policy_system(system, policy, role):
+def policy_system(system, policy, role, config=None):
 
     if policy is None:
         return system
@@ -125,7 +125,7 @@ def policy_system(system, policy, role):
         ),
 
         "code": (
-            "Generate a complete C++17 implementation. "
+            "Generate a complete implementation using the resolved project language standard. "
             "Make implementation-level decisions within "
             "approved requirements and interfaces. "
             "Select appropriate local variables, control "
@@ -141,6 +141,11 @@ def policy_system(system, policy, role):
             "Cover normal, boundary and failure conditions."
         )
     }
+
+    if config is not None:
+        common += f" Target {config.language}."
+        if policy.policy.get("language") != config.language:
+            common += " Policy language is the guideline baseline only; project extensions are not MISRA compliance. Independent assessment required."
 
     return (
         system

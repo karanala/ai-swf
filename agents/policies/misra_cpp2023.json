@@ -1,7 +1,7 @@
 {
   "policy_id": "MISRA-CPP-2023",
   "version": "1.0.0",
-  "language": "C++23",
+  "language": "C++17",
   "coding_standard": "MISRA C++:2023",
   "project_restrictions": {
     "no_dynamic_allocation": true,
@@ -22,7 +22,7 @@
       "Define bounded algorithms, initialization, arithmetic bounds, state transitions and error handling."
     ],
     "code": [
-  "Generate a complete implementation using ISO C++23.",
+  "Generate a complete implementation using the resolved project C++ language standard.",
   "Preserve approved external interfaces and behaviour.",
   "Make internal implementation decisions within approved constraints.",
   "Initialize all objects before use.",

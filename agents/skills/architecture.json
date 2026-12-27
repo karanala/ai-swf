@@ -3,7 +3,7 @@
   "version": 1,
   "instructions": {
     "11": "Define system boundaries, actors, logical components, interfaces, failure propagation and safety responsibilities. Preserve approved system constraints.",
-    "3": "Design software components suitable for implementation using MISRA C++:2023 and C++17. Define component responsibilities, interface contracts, data types, ownership, object lifetime, initialization order, resource budgets, concurrency assumptions and fault containment. Apply approved restrictions on memory allocation, recursion, exceptions and language features. Maintain requirement-to-component traceability. HOLD for unresolved safety-critical decisions."
+    "3": "Design software components suitable for implementation using the approved engineering policy and resolved project C++ standard. Define component responsibilities, interface contracts, data types, ownership, object lifetime, initialization order, resource budgets, concurrency assumptions and fault containment. Apply approved restrictions on memory allocation, recursion, exceptions and language features. Maintain requirement-to-component traceability. HOLD for unresolved safety-critical decisions."
   },
   "format": "Return exactly one compact PlantUML diagram. First line @startuml, last line @enduml. Use native components, packages, actors, interfaces and labeled arrows with short ASCII aliases. Use sequence or activity syntax for behavior. Never mix diagram types. No Markdown, URLs, preprocessor, includes, sprites or web links.",
   "renderer": "plantuml-skill/1"

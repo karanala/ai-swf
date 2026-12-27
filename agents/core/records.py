@@ -80,4 +80,4 @@ def segments(text,d):
     return parts
 
 def metadata(p):
-    return {k:p[k] for k in ('language','patch','requirement_id','digest','diagramAudit','designFormat') if k in p}
+    return {k:p[k] for k in ('language','cpp_standard','compiler_flag','engineering_policy','misra_status','patch','requirement_id','digest','diagramAudit','designFormat') if k in p}
