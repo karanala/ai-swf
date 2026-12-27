@@ -1429,7 +1429,7 @@ async function pollLive(){
   if(row.head===head&&!owner.background)return;
   if(row.head===head){
    const info=await (await fetch('/sync',{cache:'no-store',credentials:'omit'})).json();
-   if(info.recovery?.id===id)return
+   if((info.recovery?.ids||[info.recovery?.id]).includes(id))return
   }
   const loaded=await gitCall('load',{id});
   if(owner!==s||workflowSending||owner.gitHead!==head||$('pop')?.open)return;

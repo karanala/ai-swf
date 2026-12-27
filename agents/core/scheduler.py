@@ -1,4 +1,4 @@
-"""Single-worker local Git checkpoint recovery and human command routing."""
+"""Bounded multi-project local Git checkpoint recovery and human command routing."""
 import threading
 from .supervisor import Workflow
 
@@ -30,9 +30,14 @@ class Recovery:
         self.vault=vault
         self.request=request
         self.render=render
-        self.status={'state':'Checking saved work'}
+        self._state="Checking saved work"
+        self.jobs={}
+        self.workers={}
+        self.external=set()
+        self.capacity=3
         self.stopped=threading.Event()
         self.lock=threading.RLock()
+        self.changed=threading.Condition(self.lock)
         self.worker=None
         self.scanning=False
 
@@ -41,39 +46,65 @@ class Recovery:
         self.thread=threading.Thread(target=self.run,daemon=True)
         self.thread.start()
 
+    @property
+    def status(self):
+        with self.lock:
+            ids=list(self.jobs)+sorted(self.external)
+            return dict(state=f'{len(ids)} active projects' if ids else self._state,
+                        id=ids[0] if ids else None, ids=ids)
+
+    def project_status(self,uid):
+        with self.lock:
+            return dict(self.jobs.get(uid,dict(state='Idle')), id=uid if uid in self.jobs else None)
+
+    def active(self,uid):
+        with self.lock:
+            return uid in self.jobs or uid in self.external
+
+    def reserve_external(self,uid):
+        with self.lock:
+            if self.active(uid) or len(self.jobs)+len(self.external)>=self.capacity:
+                raise ValueError('Project busy or three active projects reached. Retry later.')
+            self.external.add(uid)
+
+    def release_external(self,uid):
+        with self.changed:
+            self.external.discard(uid)
+            self.changed.notify_all()
+
     def close(self):
         self.stopped.set()
-        self.thread.join(timeout=5)
-        if self.worker:
-            self.worker.join(timeout=5)
+        with self.changed:self.changed.notify_all()
+        if hasattr(self,'thread'):self.thread.join(timeout=5)
+        with self.lock:workers=list(self.workers.values())
+        for worker in workers:worker.join(timeout=5)
 
     def control(self,action,uid):
         with self.lock:
-            if self.status.get('id')!=uid or not uid:
+            if uid not in self.jobs:
                 raise ValueError('Recovery state changed. Reopen the project.')
             if action=='pauseRecovery':
-                self.status={**self.status,'pause':True,'state':'Pausing after current draft'}
+                self.jobs[uid].update(pause=True,state='Pausing after current draft')
             elif action!='checkRecovery':
                 raise ValueError('Only Python can finish a running job.')
-            return self.status
+            return self.project_status(uid)
 
     def run(self):
         try:
-            holds=0
             for row in self.vault.service(dict(action='list'))['projects']:
-                if self.stopped.is_set():return
                 uid=row['project']['id']
-                try:
-                    current=self.vault.service(dict(action='load',id=uid))
-                    if not eligible(current['saved']):continue
-                    self.launch(uid)
-                    after=self.vault.service(dict(action='load',id=uid))['saved']['pipeline']
-                    if after.get('error') or after.get('resume'):holds+=1
-                except (ValueError,KeyError,TypeError,OSError,RuntimeError):
-                    holds+=1
-            self.status={'state':'Check held projects' if holds else 'Startup check complete'}
+                with self.changed:
+                    self.changed.wait_for(lambda:self.stopped.is_set() or len(self.jobs)+len(self.external)<self.capacity)
+                    if self.stopped.is_set():return
+                    try:
+                        if not self.active(uid):self.launch(uid)
+                    except (ValueError,KeyError,TypeError,OSError,RuntimeError):
+                        self._state='Check held projects'
+            with self.changed:
+                self.changed.wait_for(lambda:self.stopped.is_set() or not self.jobs)
+                if self._state=='Checking saved work':self._state='Startup check complete'
         except Exception:
-            self.status={'state':'Recovery unavailable · Check local Git'}
+            self._state='Recovery unavailable · Check local Git'
         finally:
             self.scanning=False
 
@@ -83,8 +114,8 @@ class Recovery:
     def command(self,args,startup=False):
         uid=args['id']
         with self.lock:
-            if self.status.get('id') or (self.scanning and not startup):
-                raise ValueError('Another local job is running. Wait for its checkpoint.')
+            if self.stopped.is_set() or self.active(uid) or len(self.jobs)+len(self.external)>=self.capacity:
+                raise ValueError('Project busy or three active projects reached. Retry later.')
             loaded=self.vault.service(dict(action='load',id=uid))
             head=loaded['head']
             saved=loaded['saved']
@@ -100,31 +131,32 @@ class Recovery:
                 result=self.vault.service(dict(action='save',id=uid,expected=head,saved=work.snapshot()))
                 head=result['head']
             work=Workflow(saved,self.request,self.render,save,
-                          lambda:self.stopped.is_set() or self.status.get('pause'))
+                          lambda:self.stopped.is_set() or self.project_status(uid).get('pause'))
             generate=work.prepare(args)
             if not startup:
                 if generate:
                     work.f.update(resumeFormat=work.skip,resumeHint=work.guidance,error='')
                 work.checkpoint(generate)
             if generate:
-                self.status=dict(id=uid,state='Python generation',pause=False)
-                if not startup:
-                    self.worker=threading.Thread(target=self.execute,args=(work,),daemon=True)
-                    self.worker.start()
-        if startup and generate:
-            self.execute(work)
+                self.jobs[uid]=dict(id=uid,state='Python generation',pause=False)
+                self.worker=threading.Thread(target=self.execute,args=(uid,work),daemon=True)
+                self.workers[uid]=self.worker
+                self.worker.start()
         return dict(accepted=True)
 
-    def execute(self,work):
+    def execute(self,uid,work):
         status='Waiting for human review'
         try:
             work.run()
             if work.f.get('error'):
                 status='Check held project'
-            elif self.status.get('pause'):
+            elif self.project_status(uid).get('pause'):
                 status='Paused'
         except Exception:
             status='Checkpoint held · Inspect local Git'
         finally:
-            with self.lock:
-                self.status=dict(state=status)
+            with self.changed:
+                self.jobs.pop(uid,None)
+                self.workers.pop(uid,None)
+                self._state=status
+                self.changed.notify_all()

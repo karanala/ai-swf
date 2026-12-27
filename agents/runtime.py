@@ -53,6 +53,7 @@ def web_stage(uid):
         web_jobs[uid]=str(error)[:180] if type(error) is ValueError and not secret.search(str(error)) else 'Generation held. Check local Ollama and retry.'
     finally:
         lease.release()
+        recovery.release_external(uid)
 
 process = None
 rules = {
@@ -697,14 +698,23 @@ class Handler(BaseHTTPRequestHandler):
                 if action in ('trash','restore','runWeb','approveWeb','workflow'):
                     require(web_jobs.get(uid)!='Running','Wait for local generation to finish.')
                 if action in ('trash','restore','runWeb'):
-                    require(recovery.status.get('id')!=uid,'Wait for generation to finish.')
+                    require(not recovery.active(uid),'Wait for generation to finish.')
                 if action=='runWeb':
                     item=vault.service(dict(action='load',id=uid))
                     require(item['head']==request.get('expected') and item['saved']['project'].get('factoryProfile')
                             and item['saved']['pipeline']['approved'].get('0'),'Review the latest stakeholder register.')
-                    require(lease.acquire(False),'Local model busy.')
+                    recovery.reserve_external(uid)
+                    if not lease.acquire(False):
+                        recovery.release_external(uid)
+                        raise ValueError('Local model busy. Retry later.')
                     web_jobs[uid]='Running'
-                    threading.Thread(target=web_stage,args=(uid,),daemon=True).start()
+                    try:
+                        threading.Thread(target=web_stage,args=(uid,),daemon=True).start()
+                    except Exception:
+                        web_jobs[uid]='Idle'
+                        lease.release()
+                        recovery.release_external(uid)
+                        raise
                     return self.reply(200,dict(state='Running'))
                 if action=='approveWeb':
                     from agents.core.browser_review import decide
@@ -717,12 +727,12 @@ class Handler(BaseHTTPRequestHandler):
                     require(not request.get('expected') and not request['saved']['pipeline'].get('history') and
                             not request['saved']['pipeline'].get('approved'),'Reload kbuildbot to use Python workflow commands.')
                 if action=='baseline':
-                    require(recovery.status.get('id')!=request['id'],'Wait for generation to finish.')
+                    require(not recovery.active(request['id']),'Wait for generation to finish.')
                 if action in ('pauseRecovery','checkRecovery'):
                     return self.reply(200,recovery.control(action,request['id']))
                 result=vault.service(request)
                 if action=='load':
-                    result['recovery']=recovery.status
+                    result['recovery']=recovery.project_status(uid)
                     if 'revision' not in request:
                         from agents.core.browser_review import candidate
                         try:
