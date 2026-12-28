@@ -394,4 +394,10 @@
 
 **Proposal — Acceptance.** A schema-conforming Ollama response for the missing-input command reaches the review workflow without passing through diagram validation.
 
+### [F-0057](../features/F-0057.json) · Cited Git and SQLite context for project coding
+
+**Fact —** Executable checks · [tests/coding_memory.py](../tests/coding_memory.py)
+
+**Proposal — Acceptance.** Retrieve only project-scoped approved evidence, preserve the existing coding gate and saved drafts, and show the Git revision plus specification, requirement, ICD and LLD citations on the new draft. Reject stale or missing trace evidence.
+
 <!-- end:features -->

@@ -314,4 +314,8 @@ flowchart LR
 
 **Proposal —** The local response contract and transport stay the same.
 
+### [F-0057](../features/F-0057.json) · Cited Git and SQLite context for project coding
+
+**Proposal —** A future deployment must provide a tenant-scoped verified artifact reader. The SQLite index is disposable and the proposal retains the exact evidence for auditing. No user project data enters the reproducible package.
+
 <!-- end:features -->

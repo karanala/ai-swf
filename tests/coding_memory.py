@@ -54,6 +54,59 @@ class CodingMemory(unittest.TestCase):
             self.assertEqual([row['id'] for row in citations['sources']], [design['id'], requirement['id']])
             self.assertEqual(vault.service(dict(action='load', id=PROJECT)), snapshot)
 
+    def test_document_context_is_linked_and_used_by_typescript_worker(self):
+        project = '9a7e96d5-f41e-4387-8935-25c0eb28552f'
+        txt = 'Unrelated introduction. Selected specification passage.'
+        root = dict(id='ITEM@1', cmd='start', actor='Engineer', why='Reviewed', text=txt)
+        parts = ['Unrelated introduction. ', 'Selected specification passage.']
+        history = [root]
+        approvals = {}
+
+        def stage(i, record, id_, text, upstream=(), refs=None):
+            links = [dict(id=ref) for ref in upstream]
+            row = dict(id=id_, text=text, links=links)
+            if refs is not None:
+                row['refs'] = refs
+            decision = dict(id=record, cmd='approve', actor='Engineer', why='Reviewed', register=[row])
+            history.append(decision)
+            approvals[str(i)] = record
+            return record + '/' + id_
+
+        need = stage(0, 'NEED@1', 'STK-0001', 'Stakeholder text', refs=[1])
+        system = stage(1, 'SYS@2', 'SYS-0001', 'System text', [need])
+        requirement = stage(2, 'SWR@3', 'SWR-0001', 'Software requirement text', [system])
+        interface = stage(4, 'ICD@4', 'ICD-0001', 'Interface contract text', [requirement])
+        design = stage(5, 'LLD@5', 'LLD-0001', 'Design text', [requirement, interface])
+        doc = dict(root='ITEM@1', ends=[len(parts[0]), len(txt)])
+        saved = dict(project=dict(id=project, name='Synthetic Web', version=1),
+                     pipeline=dict(item=txt, doc=doc, root='ITEM@1', history=history, approved=approvals))
+        payload = dict(kind='code', mode='generate', sources=[dict(id=design, text='Stale preview')],
+                       coding=dict(requirement_id='SWR-0001', revision='SWR@3', requirement='Software requirement text'))
+        ids = [design, requirement, need, system, interface, 'ITEM@1/S0002']
+
+        def model(request, policy, project_id):
+            self.assertEqual(project_id, project)
+            self.assertEqual(policy.path.stem, 'uber-web-typescript')
+            self.assertEqual([row['id'] for row in request['sources']], ids)
+            self.assertEqual(request['sources'][-1]['text'], parts[1])
+            self.assertNotIn(parts[0], str(request))
+            return dict(text='TypeScript proposal', language='typescript', model='synthetic')
+
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = APP['Vault'](APP['secret'], Path(tmp) / 'artifacts.git')
+            head = vault.service(dict(action='import', id=project, saved=saved))['head']
+            snapshot = vault.service(dict(action='load', id=project))
+            worker = APP['worker_request']
+            with patch.dict(worker.__globals__, vault=vault, monitored_infer=model):
+                draft = worker(payload, project_id=project)
+            evidence = draft['approved_context']
+            self.assertEqual(evidence['revision'], head)
+            self.assertEqual([r['id'] for r in evidence['sources']], ids)
+            self.assertEqual(snapshot, vault.service(dict(action='load', id=project)))
+            snapshot['saved']['pipeline']['history'][1]['register'][0]['refs'] = [99]
+            with self.assertRaisesRegex(ValueError, 'passage links'):
+                approved_context(snapshot, project, payload)
+
 
 if __name__ == '__main__':
     unittest.main()

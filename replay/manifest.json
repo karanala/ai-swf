@@ -1,7 +1,7 @@
 {
   "label": "Fact",
   "schema": 1,
-  "snapshot": "teamingneers-replay-v57",
+  "snapshot": "teamingneers-replay-v58",
   "scope": "Local source and synthetic fixtures only. No weights or user data.",
   "runtimeObserved": {
     "python": "3.9.6",
@@ -177,8 +177,8 @@
       "sha256": "1f55007f9b1337b315cfac65f380d7fc34244c69dfbb04199464843520248c71"
     },
     "agents/core/coding_memory.py": {
-      "bytes": 3045,
-      "sha256": "6bdc0682ddcc85b866ec5a53831c062deae8fc9a4ea5937ade7f7bc5fd921c2d"
+      "bytes": 5946,
+      "sha256": "75d4f9d5325e27a02df8513d91f519a7685a537d34274ff33cd2effc33fd3f62"
     },
     "agents/core/diagram.py": {
       "bytes": 1948,
@@ -273,8 +273,8 @@
       "sha256": "79689bff5488e72aede49565bdf8b8c38fd7ddd6aef20123898f40ab9e734914"
     },
     "agents/runtime.py": {
-      "bytes": 45268,
-      "sha256": "1a0b6e6baf91eb741a5196ac3a395c92146b3d10b22b5d6f19cb9d6648efc2c4"
+      "bytes": 45683,
+      "sha256": "f1b1e1be108eea39be57099ed2164cb62896d10618a41592e1471dd82b978823"
     },
     "agents/skills/architecture.json": {
       "bytes": 1117,
@@ -421,8 +421,8 @@
       "sha256": "b5b27764cfe3c2800ca23b436f0f855a8b481d946635744984dca0c2258b30fa"
     },
     "backlog/features.csv": {
-      "bytes": 30881,
-      "sha256": "68a4097e035df5ca350b2b9b779c99920852ac1a364164b8eb8f3cc491a8c16d"
+      "bytes": 31576,
+      "sha256": "c9b9cd0defb5bb42045700d1b75073902261581a6c8726a35383fd20d59e717f"
     },
     "backlog/github-issues.jsonl": {
       "bytes": 66440,
@@ -457,8 +457,8 @@
       "sha256": "f4404a76fcefaed4e6c3ad13cb91d8851b79674ae32c0e6a1a0f6846d64dfef9"
     },
     "docs/02-architecture.md": {
-      "bytes": 31479,
-      "sha256": "064bc989863f413c371a2950c2b3a9c6cc02fd71a22d3debe41667db527d1f5c"
+      "bytes": 31996,
+      "sha256": "282079791db46aea1a92f650d4c0c845941d211d3e6cb94e7a220cf5bd422586"
     },
     "docs/02-digital-thread.md": {
       "bytes": 12653,
@@ -509,8 +509,8 @@
       "sha256": "1b43b9a4cae834031301b1658fff452127ee4fe29c23a00731fd2eb6e565d7f8"
     },
     "docs/06-evaluation.md": {
-      "bytes": 38211,
-      "sha256": "dedbfdd3153a5bbe5e59fe8fee3f207043625d91f6b225927ba4ba9741820686"
+      "bytes": 38657,
+      "sha256": "c0dcd337ab6675307b503b24b18785e1f83cc96a89ba0c7e55e07666d22dd97a"
     },
     "docs/06-evidence.csv": {
       "bytes": 14299,
@@ -525,20 +525,20 @@
       "sha256": "6ea8ab37743ee2f681ae6b07fe894bfa758dec356b15a4a219935b2c95e5f6ac"
     },
     "docs/07-backlog.md": {
-      "bytes": 55264,
-      "sha256": "6327b4953d094101a3700e25ee49c37da40b6b26cea2c8a50364f366878ee82c"
+      "bytes": 55787,
+      "sha256": "bc4d8786e6f1d063fc1fd139971c0b23b6842aca50faf1fcf906d57201c505b5"
     },
     "docs/08-plan.md": {
-      "bytes": 32816,
-      "sha256": "f2d18a2a6b64cf2721a15913ba9863fc7b8f51826ca9a3e1f892cdd929ea9cda"
+      "bytes": 33617,
+      "sha256": "8effc6a19e30d2cc7389820530ee8e333262daffb349b7db9f0c6e54212cd10a"
     },
     "docs/09-project-workflow.md": {
       "bytes": 9436,
       "sha256": "f8ba020e624881ca1e3fcf05b669b9e7438bbffad13cecffad5d7bd447e67d32"
     },
     "docs/10-cloud-replay.md": {
-      "bytes": 24402,
-      "sha256": "d66ee1402859a212b3b081a29734b55b672a0fa399ffc2406f74f024f4be0e7b"
+      "bytes": 24728,
+      "sha256": "7c066590271fd2e002a3d1e65496a03affb85f8dd4073102020225b669703cc2"
     },
     "docs/11-feature-workflow.md": {
       "bytes": 7805,
@@ -776,6 +776,10 @@
       "bytes": 820,
       "sha256": "f54f651ce1702fad136fc15b1397f645012d9b2f4b33b957db642b987cdb5d6f"
     },
+    "features/F-0057.json": {
+      "bytes": 1684,
+      "sha256": "641d543dce501c38f0ce53cf493a6aa2b0bef0de0d0d34a09b0d70c94accac42"
+    },
     "prototype/README.md": {
       "bytes": 2075,
       "sha256": "9c719148413ba49954a085ad2620555ba41ea21bc8301047c7063b0839997587"
@@ -977,8 +981,8 @@
       "sha256": "5882106762f99ddddc1e33a65b3a8e24e56d7bac63136a95e003ee3ae63f50e9"
     },
     "tests/coding_memory.py": {
-      "bytes": 3197,
-      "sha256": "4698136068ad7a01baa1b52ae842414c6d9dfc315f7e72d7739ab481d02889af"
+      "bytes": 6480,
+      "sha256": "04a722a1e62d1ca937753124e25b7c4a42bf9ce3e3e1629fb257d5a1089fbdaf"
     },
     "tests/cpp17.py": {
       "bytes": 5589,
@@ -1189,6 +1193,7 @@
     "F-0053",
     "F-0054",
     "F-0055",
-    "F-0056"
+    "F-0056",
+    "F-0057"
   ]
 }

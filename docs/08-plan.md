@@ -552,4 +552,15 @@
 
 **Proposal — Acceptance.** A schema-conforming Ollama response for the missing-input command reaches the review workflow without passing through diagram validation.
 
+### [F-0057](../features/F-0057.json) · Cited Git and SQLite context for project coding
+
+**Proposal —** Implementation sequence
+
+1. Extend the SQLite approved-artifact index with upstream links.
+2. Resolve the coded unit's source passages from approved stakeholder trace offsets.
+3. Enable retrieval for every project's Python coding worker and avoid repeating the software requirement in the model prompt.
+4. Exercise document retrieval, isolation, missing passages and existing AUTOSAR behavior with synthetic Git workspaces.
+
+**Proposal — Acceptance.** Retrieve only project-scoped approved evidence, preserve the existing coding gate and saved drafts, and show the Git revision plus specification, requirement, ICD and LLD citations on the new draft. Reject stale or missing trace evidence.
+
 <!-- end:features -->

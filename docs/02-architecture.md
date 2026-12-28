@@ -334,4 +334,8 @@ flowchart TB
 
 **Fact —** The local inference adapter returns validated missing-input response text to the supervisor before the writer-specific PlantUML handling.
 
+### [F-0057](../features/F-0057.json) · Cited Git and SQLite context for project coding
+
+**Fact —** The local coding worker verifies the project Git snapshot for every project coding request. An in-memory SQLite index resolves approved artifact links from the unit's detailed design to its ICD and requirements. The specification passages come from the linked stakeholder source offsets. The worker sends the resolved text to Ollama and persists the exact citations with the draft in the existing code review UI.
+
 <!-- end:features -->

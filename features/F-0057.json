@@ -1,0 +1,11 @@
+{
+  "id": "F-0057",
+  "title": "Cited Git and SQLite context for project coding",
+  "architecture": "The local coding worker verifies the project Git snapshot for every project coding request. An in-memory SQLite index resolves approved artifact links from the unit's detailed design to its ICD and requirements. The specification passages come from the linked stakeholder source offsets. The worker sends the resolved text to Ollama and persists the exact citations with the draft in the existing code review UI.",
+  "story": "As an engineer I can see the exact source passages, requirement and design revisions that grounded each new coding draft across project profiles.",
+  "acceptance": "Retrieve only project-scoped approved evidence, preserve the existing coding gate and saved drafts, and show the Git revision plus specification, requirement, ICD and LLD citations on the new draft. Reject stale or missing trace evidence.",
+  "steps": ["Extend the SQLite approved-artifact index with upstream links.", "Resolve the coded unit's source passages from approved stakeholder trace offsets.", "Enable retrieval for every project's Python coding worker and avoid repeating the software requirement in the model prompt.", "Exercise document retrieval, isolation, missing passages and existing AUTOSAR behavior with synthetic Git workspaces."],
+  "cloud": "A future deployment must provide a tenant-scoped verified artifact reader. The SQLite index is disposable and the proposal retains the exact evidence for auditing. No user project data enters the reproducible package.",
+  "files": ["agents/core/coding_memory.py", "agents/runtime.py"],
+  "tests": ["tests/coding_memory.py"]
+}
