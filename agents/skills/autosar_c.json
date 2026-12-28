@@ -1,0 +1,13 @@
+{
+  "agent": "coding",
+  "version": 1,
+  "local": true,
+  "policy": "classic-autosar-c",
+  "instructions": {
+    "6": "Implement only the approved C11 design for the supplied Classic AUTOSAR layer and approved files. Preserve all interfaces. Follow the supplied policy and exact requirement ID. Use only declared AUTOSAR primitive types and required project headers. Never write generated or read-only files. Return a JSON object containing source and structured deviation_proposals. Do not emit inline suppressions or claim MISRA, ISO 26262 or AUTOSAR compliance. Hold when the selected layer, generated interfaces, ARXML or required platform types are missing."
+  },
+  "format": "Complete C11 source plus structured deviation proposals. Host creates unified diff. No markdown.",
+  "checks": ["path layer matches policy", "one layer per patch", "requirement trace tag", "C11 compiler syntax and warnings", "human approval"],
+  "patch_contract": "autosar_c.json",
+  "limitations": ["Compiler checks do not establish MISRA conformance.", "Licensed static analysis and AUTOSAR configuration validation are not integrated."]
+}

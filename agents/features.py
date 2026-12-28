@@ -55,7 +55,7 @@ def inventory(root):
                 require(not (Path(base)/name).is_symlink(),'Linked directory blocked')
         for name in files:
             key=(rel/name).as_posix()
-            if name.startswith('.') or key==LOCK or name.endswith(('~','.pyc')):
+            if name.startswith('.') or key==LOCK or name.endswith(('~','.pyc','.bak')):
                 continue
             path=root/key
             require(SAFE.fullmatch(key) and not path.is_symlink() and path.is_file(),'Unsafe path '+key)

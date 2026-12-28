@@ -1,0 +1,12 @@
+{
+  "agent": "coding",
+  "version": 1,
+  "profile": "classic-autosar-c",
+  "language": "C11",
+  "input": {"stage":"integer","payload":"object"},
+  "request": {"target":"object","sources":"list","instruction":"string","variant":"integer","coding":"object"},
+  "coding": {"required":["requirement_id","requirement","layer","allowed_files","read_only_files","policy_id"],"files_must_match_layer":true,"one_layer_per_patch":true},
+  "output": {"model":"string","text":"string","language":"c11","requirement_id":"string","patch":{"unified_diff":"string","deviation_proposals":[{"rule_id":"string","location":"string","justification":"string"}]},"misra_status":"NOT_VERIFIED"},
+  "approval": "Human approval required at the existing stage gate.",
+  "compliance_claim": false
+}

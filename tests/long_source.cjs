@@ -27,8 +27,9 @@ async function request(path,opts){
   return fetch(origin+path,{...opts,headers:{...opts.headers,Origin:origin}});
  }
  if(body.mode!=='extract')return {ok:true,json:async()=>({model:'fixture',text:'Synthetic '+body.target.id})};
- if(calls.length===2)return {ok:true,json:async()=>({model:'fixture',rows:{bad:[]}})};
- if(calls.length===3)return {ok:true,json:async()=>({split:true})};
+ // Exhaust the automatic repair before testing manual resume and split.
+ if(calls.length===2||calls.length===3)return {ok:true,json:async()=>({model:'fixture',rows:{bad:[]}})};
+ if(calls.length===4)return {ok:true,json:async()=>({split:true})};
  const rows=Object.fromEntries(body.sources.map(x=>[x.id,x.text.includes('Stop at')?['Flow shall stop.','The tank shall not overflow.']:['The tank shall fill.']]));
  return {ok:true,json:async()=>({rows,model:'fixture',digest:'fixture-pin'})};
 }
@@ -49,6 +50,9 @@ return (async()=>{
  }
  assert(source.split(' ').length>1500);
  assert.equal(first.doc.done,1);
+ assert.equal(first.doc.tries,2);
+ assert(first.error);
+ assert.equal(calls.length,3);
  await flowAction('approve');assert(!first.approved[0]);
  loadProject(s.project.id);await docAction('docResume');
  const f=pipeline(),trace=docExport(f);

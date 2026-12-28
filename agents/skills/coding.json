@@ -2,8 +2,12 @@
   "agent": "coding",
   "version": 1,
   "instructions": {
-    "6": "Implement the detailed design as a tagged C++ unit. Respect the approved interface."
+    "6": "Implement the approved detailed design in the project-selected language. Preserve the existing C++ workflow. For a project mapped to classic-autosar-c, use the Classic AUTOSAR C contract, its selected layer, file boundaries, C11 compiler checks and structured deviation proposals."
   },
-  "format": "Complete C++ implementation of the approved detailed design. No Markdown or commentary.",
-  "patch_contract": "cpp17.json"
+  "format": "Return a complete source proposal in the language selected by the project policy. The host creates diffs. Never grant approval or claim standards compliance.",
+  "patch_contract": "cpp17.json",
+  "patch_contracts": [
+    "cpp17.json",
+    "autosar_c.json"
+  ]
 }

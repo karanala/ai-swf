@@ -59,7 +59,7 @@ class PolicyEngine:
 
         return {
             "policy_id": self.policy["policy_id"],
-            "version": self.policy["version"],
+            "version": self.policy.get("version",self.policy.get("schema_version","1.0.0")),
             "sha256": self.policy_hash
         }
 
@@ -67,10 +67,8 @@ class PolicyEngine:
 
         context = {
             "policy": self.get_metadata(),
-            "language": self.policy.get("language"),
-            "coding_standard": self.policy.get(
-                "coding_standard"
-            ),
+            "language": self.policy.get("language") or self.policy.get("profile", {}).get("language"),
+            "coding_standard": self.policy.get("coding_standard") or self.policy.get("profile", {}).get("coding_standard"),
             "role_rules": self.get_agent_rules(role),
             "project_restrictions":
                 self.get_restrictions()
@@ -144,7 +142,8 @@ def policy_system(system, policy, role, config=None):
 
     if config is not None:
         common += f" Target {config.language}."
-        if policy.policy.get("language") != config.language:
+        policy_language=policy.policy.get("language") or policy.policy.get("profile",{}).get("language")
+        if policy_language != config.language:
             common += " Policy language is the guideline baseline only; project extensions are not MISRA compliance. Independent assessment required."
 
     return (

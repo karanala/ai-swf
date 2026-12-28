@@ -329,9 +329,9 @@ class Workflow:
         check(p.get('model') and p.get('text','').strip() and not p['text'].upper().startswith('HOLD'),
               'Local response held. Review this artifact.')
         if 'coding' in payload:
-            check(p.get('language') in ('cpp17','cpp20','cpp23') and p.get('requirement_id')==payload['coding']['requirement_id']
+            check(p.get('language') in ('cpp17','cpp20','cpp23','c11') and p.get('requirement_id')==payload['coding']['requirement_id']
                   and p.get('patch',{}).get('unified_diff') and isinstance(p['patch'].get('deviation_proposals'),list),
-                  'Missing C++ patch.')
+                  'Missing language-specific code patch.')
         return p
 
     def fit(self,sources,target):

@@ -1,0 +1,391 @@
+{
+  "policy_id": "classic-autosar-unified-c-policy",
+  "schema_version": "1.0.0",
+  "profile": {
+    "platform": "AUTOSAR_CLASSIC",
+    "autosar_release": "R23-11",
+    "supported_layers": [
+      "APPLICATION_SWC",
+      "BSW",
+      "CDD"
+    ],
+    "layer_resolution_mode": "MATCH_BY_ALLOW_WRITE_GLOB",
+    "language": "C",
+    "c_standard": "ISO/IEC 9899:2011",
+    "coding_standard": "MISRA C:2023",
+    "baseline_bsw_requirement": "SWS_BSW_00115",
+    "safety_standard": "ISO 26262:2018",
+    "security_supplement": "CERT C"
+  },
+  "global_file_boundaries": {
+    "deny_write_globs": [
+      "generated/rte/**",
+      "generated/schm/**",
+      "generated/bsw/*_Cfg.c",
+      "generated/bsw/*_Cfg.h",
+      "generated/bsw/*_PBcfg.c",
+      "generated/bsw/*_PBcfg.h",
+      "generated/bsw/*_Lcfg.c",
+      "generated/bsw/*_Lcfg.h"
+    ],
+    "forbid_cross_layer_writes_per_patch": true
+  },
+  "misra_enforcement": {
+    "mandatory": {
+      "action": "REJECT",
+      "allow_deviation": false
+    },
+    "required": {
+      "action": "REJECT_UNLESS_DEVIATED",
+      "allow_deviation": true,
+      "deviation_comment_pattern": null,
+      "deviation_handling": "Propose structured deviation_proposals only. Approval remains human-owned. Never emit inline suppression comments."
+    },
+    "advisory": {
+      "action": "WARN",
+      "allow_deviation": true
+    },
+    "priority_rules": [
+      "Rule 8.2",
+      "Rule 8.4",
+      "Rule 10.1",
+      "Rule 10.3",
+      "Rule 10.4",
+      "Rule 11.3",
+      "Rule 11.4",
+      "Rule 14.3",
+      "Rule 15.7",
+      "Rule 17.2",
+      "Rule 17.7",
+      "Rule 21.3",
+      "Rule 22.11",
+      "Rule 22.12"
+    ],
+    "scoped_hardware_deviations": [
+      {
+        "rule": "Rule 11.4",
+        "allowed_globs": [
+          "src/bsw/mcal/**/*.c",
+          "src/bsw/mcal/**/*_Regs.h",
+          "src/cdd/**/*_Hw.c",
+          "src/cdd/**/*_Regs.h"
+        ],
+        "condition": "Permitted only for fixed memory-mapped peripheral or DMA base addresses cast to volatile fixed-width pointer types with an inline MR23 deviation comment."
+      }
+    ]
+  },
+  "type_system": {
+    "required_headers": [
+      "Std_Types.h",
+      "Platform_Types.h"
+    ],
+    "allowed_primitive_types": [
+      "boolean",
+      "uint8",
+      "uint16",
+      "uint32",
+      "uint64",
+      "sint8",
+      "sint16",
+      "sint32",
+      "sint64",
+      "float32",
+      "float64",
+      "Std_ReturnType"
+    ],
+    "forbidden_raw_c_types": [
+      "char",
+      "short",
+      "int",
+      "long",
+      "float",
+      "double",
+      "unsigned",
+      "signed"
+    ],
+    "boolean_literals": {
+      "allowed": [
+        "TRUE",
+        "FALSE"
+      ],
+      "underlying_type_note": "Maps to C99/C11 _Bool on CP R22-11 and newer"
+    }
+  },
+  "shared_architecture_rules": [
+    {
+      "id": "AUTOSAR-MEMMAP-001",
+      "severity": "REJECT",
+      "rule": "Wrap code, ISRs, constants, and RAM variables in matching <Mod>_START_SEC_* and <Mod>_STOP_SEC_* macros followed by #include \"<Mod>_MemMap.h\".",
+      "required_pattern": "#define\\s+[A-Za-z0-9_]+_START_SEC_[A-Z0-9_]+\\s+\\n#include\\s+\"[A-Za-z0-9_]+_MemMap\\.h\""
+    },
+    {
+      "id": "AUTOSAR-DECL-001",
+      "severity": "WARN",
+      "rule": "Use project-configured Compiler.h macros (FUNC, P2FUNC, VAR, P2VAR, P2CONST, CONST) when legacy compiler abstraction is enabled in ARXML."
+    },
+    {
+      "id": "AUTOSAR-RT-001",
+      "severity": "REJECT",
+      "rule": "Forbid dynamic allocation, recursion, VLAs, unbounded loops, and blocking OS waits.",
+      "forbidden_symbols": [
+        "malloc",
+        "calloc",
+        "realloc",
+        "free",
+        "alloca",
+        "setjmp",
+        "longjmp"
+      ],
+      "require_static_loop_bound_annotation": true
+    },
+    {
+      "id": "AUTOSAR-ERR-001",
+      "severity": "REJECT",
+      "rule": "Check every non-void Std_ReturnType returned by Rte_* or lower-layer BSW/MCAL calls and handle E_NOT_OK or overlay status codes explicitly."
+    }
+  ],
+  "layer_profiles": {
+    "APPLICATION_SWC": {
+      "workflow_gates": {
+        "required_arxml_artifacts": [
+          "SWCD"
+        ],
+        "required_generated_headers": [
+          "generated/rte/Rte_*.h"
+        ],
+        "requirement_id_pattern": "^(SWR|SWC|SYS)-[0-9]{4,}$"
+      },
+      "allow_write_globs": [
+        "src/swc/**/*.c",
+        "src/swc/**/*.h"
+      ],
+      "read_only_globs": [
+        "config/arxml/swc/**/*.arxml",
+        "generated/rte/Rte_*.h",
+        "generated/bsw/**/*.h"
+      ],
+      "allowed_api_prefixes": [
+        "Rte_Read_",
+        "Rte_Write_",
+        "Rte_IRead_",
+        "Rte_IWrite_",
+        "Rte_Call_",
+        "Rte_Mode_",
+        "Rte_Switch_",
+        "Rte_Pim_",
+        "Rte_Enter_",
+        "Rte_Exit_"
+      ],
+      "forbidden_include_prefixes": [
+        "Mcal",
+        "Dio",
+        "Spi",
+        "Can_",
+        "Adc",
+        "Pwm",
+        "Port",
+        "Os.h"
+      ],
+      "hardware_access": {
+        "allow_direct_mmio": false,
+        "allowed_mmio_globs": [],
+        "require_volatile_for_mmio": true,
+        "require_bounded_hw_poll_timeout": false
+      },
+      "required_docblock_tags": [
+        "@brief",
+        "@req",
+        "@param",
+        "@return",
+        "@reentrancy"
+      ]
+    },
+    "BSW": {
+      "workflow_gates": {
+        "required_arxml_artifacts": [
+          "BSWMD"
+        ],
+        "required_generated_headers": [
+          "generated/bsw/*_Cfg.h",
+          "generated/bsw/*_PBcfg.h",
+          "generated/bsw/*_Lcfg.h",
+          "generated/schm/SchM_*.h"
+        ],
+        "requirement_id_pattern": "^(SWS|SRS|BSW|SYS)-[A-Za-z0-9_]+-[0-9]{3,}$"
+      },
+      "allow_write_globs": [
+        "src/bsw/**/*.c",
+        "src/bsw/**/*.h"
+      ],
+      "read_only_globs": [
+        "config/arxml/bsw/**/*.arxml",
+        "generated/bsw/*_Cfg.h",
+        "generated/bsw/*_PBcfg.h",
+        "generated/bsw/*_Lcfg.h",
+        "generated/schm/SchM_*.h"
+      ],
+      "allowed_api_prefixes": [
+        "SchM_Enter_",
+        "SchM_Exit_",
+        "Det_ReportError",
+        "Det_ReportRuntimeError",
+        "Det_ReportTransientFault",
+        "Dem_SetEventStatus"
+      ],
+      "forbidden_include_prefixes": [
+        "Rte"
+      ],
+      "hardware_access": {
+        "allow_direct_mmio": true,
+        "allowed_mmio_globs": [
+          "src/bsw/mcal/**"
+        ],
+        "require_volatile_for_mmio": true,
+        "require_bounded_hw_poll_timeout": true
+      },
+      "layer_rules": [
+        {
+          "id": "AUTOSAR-BSW-DET-001",
+          "severity": "REJECT",
+          "rule": "Guard development error checks with #if (STD_ON == <MOD>_DEV_ERROR_DETECT) and report ModuleId, InstanceId, ApiId, and ErrorId via Det_ReportError() on invalid state, NULL_PTR, or out-of-range parameters."
+        },
+        {
+          "id": "AUTOSAR-BSW-VERSION-001",
+          "severity": "REJECT",
+          "rule": "Verify vendor ID and AUTOSAR release version macros across included headers and implement <Mod>_Init(), <Mod>_MainFunction(), and <Mod>_GetVersionInfo() (when configured) per SWS."
+        }
+      ],
+      "required_docblock_tags": [
+        "@brief",
+        "@req",
+        "@service_id",
+        "@sync_async",
+        "@reentrancy",
+        "@param",
+        "@return"
+      ]
+    },
+    "CDD": {
+      "workflow_gates": {
+        "required_arxml_artifacts": [
+          "SWCD",
+          "BSWMD"
+        ],
+        "required_generated_headers": [
+          "generated/rte/Rte_Cdd*.h",
+          "generated/bsw/Cdd*_Cfg.h",
+          "generated/bsw/Cdd*_PBcfg.h",
+          "generated/schm/SchM_Cdd*.h"
+        ],
+        "requirement_id_pattern": "^(CDD|SWR|SYS)-[A-Za-z0-9_]+-[0-9]{3,}$"
+      },
+      "allow_write_globs": [
+        "src/cdd/**/*.c",
+        "src/cdd/**/*.h"
+      ],
+      "read_only_globs": [
+        "config/arxml/cdd/**/*.arxml",
+        "generated/rte/Rte_Cdd*.h",
+        "generated/bsw/Cdd*_Cfg.h",
+        "generated/bsw/Cdd*_PBcfg.h",
+        "generated/schm/SchM_Cdd*.h"
+      ],
+      "allowed_api_prefixes": [
+        "Rte_Read_",
+        "Rte_Write_",
+        "Rte_IRead_",
+        "Rte_IWrite_",
+        "Rte_Call_",
+        "SchM_Enter_",
+        "SchM_Exit_",
+        "Det_ReportError",
+        "Det_ReportRuntimeError",
+        "Dem_SetEventStatus"
+      ],
+      "forbidden_include_prefixes": [
+        "Rte_Swc"
+      ],
+      "hardware_access": {
+        "allow_direct_mmio": true,
+        "allowed_mmio_globs": [
+          "src/cdd/**/*_Hw.c",
+          "src/cdd/**/*_Regs.h"
+        ],
+        "require_volatile_for_mmio": true,
+        "require_bounded_hw_poll_timeout": true
+      },
+      "layer_rules": [
+        {
+          "id": "AUTOSAR-CDD-ISR-001",
+          "severity": "REJECT",
+          "rule": "Keep Category 1 and Category 2 ISRs short and deterministic: clear hardware interrupt flags explicitly, avoid blocking waits or RTE client-server calls inside ISRs, and defer heavy work to scheduled MainFunctions or runnables."
+        },
+        {
+          "id": "AUTOSAR-CDD-DET-001",
+          "severity": "REJECT",
+          "rule": "Guard development error checks with #if (STD_ON == CDD_<MOD>_DEV_ERROR_DETECT) and validate initialization state and NULL_PTR inputs before accessing hardware."
+        }
+      ],
+      "required_docblock_tags": [
+        "@brief",
+        "@req",
+        "@execution_context",
+        "@sync_async",
+        "@reentrancy",
+        "@param",
+        "@return"
+      ]
+    }
+  },
+  "static_analysis_gate": {
+    "supported_tools": [
+      "PC-lint Plus",
+      "Perforce QAC",
+      "Polyspace Bug Finder",
+      "Parasoft C/C++test",
+      "LDRA"
+    ],
+    "block_patch_on_static_analysis_error": true,
+    "max_repair_iterations": 3,
+    "escalate_to_human_on_deviation": true
+  },
+  "version": "1.1.0",
+  "version_note": "Adds agent-facing rules and deterministic local C checks. Standard claims and licensed tool availability remain subject to project verification.",
+  "agent_rules": {
+    "requirements": [
+      "C only. Use approved MISRA C:2023 rules as proposal guidance; do not claim compliance. Preserve approved interfaces and requirement traceability. Do not invent behavior, bounds, safety decisions or AUTOSAR configuration."
+    ],
+    "decomposition": [
+      "C only. Use approved MISRA C:2023 rules as proposal guidance; do not claim compliance. Preserve approved interfaces and requirement traceability. Do not invent behavior, bounds, safety decisions or AUTOSAR configuration."
+    ],
+    "architecture": [
+      "C only. Use approved MISRA C:2023 rules as proposal guidance; do not claim compliance. Preserve approved interfaces and requirement traceability. Do not invent behavior, bounds, safety decisions or AUTOSAR configuration."
+    ],
+    "design": [
+      "C only. Use approved MISRA C:2023 rules as proposal guidance; do not claim compliance. Preserve approved interfaces and requirement traceability. Do not invent behavior, bounds, safety decisions or AUTOSAR configuration."
+    ],
+    "code": [
+      "C only. Use approved MISRA C:2023 rules as proposal guidance; do not claim compliance. Preserve approved interfaces and requirement traceability. Do not invent behavior, bounds, safety decisions or AUTOSAR configuration.",
+      "Use the selected layer profile and write only to its allow_write_globs. Never change generated or read-only inputs. Return source plus unified diff and structured deviation_proposals. Do not emit inline suppression comments. A deviation proposal is not an approved deviation.",
+      "Compiler checks are syntax checks, not MISRA analysis. Static-analysis tools listed in static_analysis_gate are optional licensed dependencies and are not integrated by this pilot."
+    ],
+    "tests": [
+      "C only. Use approved MISRA C:2023 rules as proposal guidance; do not claim compliance. Preserve approved interfaces and requirement traceability. Do not invent behavior, bounds, safety decisions or AUTOSAR configuration."
+    ]
+  },
+  "verification": {
+    "c11_syntax_check": {
+      "compiler": "clang",
+      "flags": [
+        "-std=c11",
+        "-pedantic-errors",
+        "-Wall",
+        "-Wextra",
+        "-Werror"
+      ],
+      "purpose": "Syntax and compiler warnings only; does not establish MISRA conformance."
+    },
+    "human_signoff_required": true,
+    "static_analysis_required": true
+  }
+}

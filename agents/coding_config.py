@@ -13,18 +13,19 @@ class CodingConfig:
     standard: int
     compiler: str
     allow_policy_extensions: bool = False
+    dialect: str = "c++"
 
     @property
     def language(self):
-        return f'C++{self.standard}'
+        return f'C{self.standard}' if self.dialect == 'c' else f'C++{self.standard}'
 
     @property
     def flag(self):
-        return f'-std=c++{self.standard}'
+        return f'-std={self.dialect}{self.standard}'
 
     @property
     def artifact_language(self):
-        return f'cpp{self.standard}'
+        return f'c{self.standard}' if self.dialect == 'c' else f'cpp{self.standard}'
 
     def render(self, text):
         return (text.replace('{cpp_language}', self.language)
@@ -35,6 +36,12 @@ class CodingConfig:
 
 def resolve(project_id=None, policy=None):
     data = json.loads(CONFIG_PATH.read_text())
+    if policy is not None and policy.policy.get('profile', {}).get('platform') == 'AUTOSAR_CLASSIC':
+        profile = data['classic_autosar_c']
+        compiler = profile['compiler']
+        if profile['enabled'] is not True or profile['standard'] != 'C11' or not Path(compiler).is_absolute():
+            raise ValueError('Invalid Classic AUTOSAR C compiler configuration.')
+        return CodingConfig(11, compiler, dialect='c')
     override = data.get('project_overrides', {}).get(project_id, {})
     standard = override.get('standard', data['default_cpp_standard'])
     compiler = data['compiler']
@@ -55,7 +62,7 @@ def resolve(project_id=None, policy=None):
 
 def check_compiler(config):
     try:
-        result = subprocess.run([config.compiler, config.flag, '-x', 'c++', '-fsyntax-only', '-'], input=b'int main() {}', capture_output=True, timeout=15)
+        result = subprocess.run([config.compiler, config.flag, '-x', config.dialect, '-fsyntax-only', '-'], input=b'int main(void) { return 0; }', capture_output=True, timeout=15)
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise ValueError(f'Compiler unavailable: {config.compiler}') from exc
     if result.returncode:
