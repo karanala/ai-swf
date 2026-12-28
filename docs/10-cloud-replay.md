@@ -290,4 +290,20 @@ flowchart LR
 
 **Proposal —** Documentation only. No runtime or deployment changes.
 
+### [F-0051](../features/F-0051.json) · Show live activity for each project in Guided Generation
+
+**Proposal —** A future hosted endpoint would require tenant-scoped authorization and worker telemetry. The current endpoint is loopback only.
+
+### [F-0052](../features/F-0052.json) · Show saved agent output on each project card
+
+**Proposal —** A hosted version would need authorization scoped to each project before exposing previews. No cloud services are added.
+
+### [F-0053](../features/F-0053.json) · Show saved output inline in the selected project
+
+**Proposal —** No hosting changes. A future hosted endpoint still needs project-scoped authorization.
+
+### [F-0054](../features/F-0054.json) · Retry truncated Uber TypeScript output with a larger reservation
+
+**Proposal —** No service or infrastructure changes.
+
 <!-- end:features -->

@@ -492,4 +492,44 @@
 
 **Proposal — Acceptance.** Document the idle and active save actions, retained draft text, source conflict handling, and downstream milestone and approval behavior.
 
+### [F-0051](../features/F-0051.json) · Show live activity for each project in Guided Generation
+
+**Proposal —** Implementation sequence
+
+1. Capture stage progress after each saved checkpoint.
+2. Expose project-scoped local telemetry and poll it independently of the review form.
+3. Verify cross-project attribution, progress counts and page ordering.
+
+**Proposal — Acceptance.** Display stage, current artifact or source chunk, saved counts and attributed model status. Exclude source and draft bodies from telemetry. Keep Feature synchronization at the bottom of the page.
+
+### [F-0052](../features/F-0052.json) · Show saved agent output on each project card
+
+**Proposal —** Implementation sequence
+
+1. Capture each preview after a successful Git checkpoint.
+2. Show expandable previews in the per-project cards without resetting open panels.
+3. Verify checkpoint boundaries, escaping and project isolation.
+
+**Proposal — Acceptance.** Show the latest saved requirements chunk or generated artifact with stage, model and Git revision. Keep projects separate, distinguish draft output from approvals, and bound preview size.
+
+### [F-0053](../features/F-0053.json) · Show saved output inline in the selected project
+
+**Proposal —** Implementation sequence
+
+1. Replace the multi-project cards with selected-project activity.
+2. Render saved output inline with checkpoint fallback.
+3. Verify filtering, escaping, fallback and layout ordering.
+
+**Proposal — Acceptance.** Show only selected project text, render it inline in white on a dark background, fall back to the saved checkpoint when live output is unavailable and keep approval controls.
+
+### [F-0054](../features/F-0054.json) · Retry truncated Uber TypeScript output with a larger reservation
+
+**Proposal —** Implementation sequence
+
+1. Handle the typed truncation diagnostic inside the existing coding retry loop.
+2. Keep the larger reservation for subsequent syntax repair.
+3. Exercise the retry using a synthetic truncated model response.
+
+**Proposal — Acceptance.** Retry Uber TypeScript generation from 2048 to 4096 output tokens, retain the context and retry limits, and pass only complete validated proposals to human review.
+
 <!-- end:features -->

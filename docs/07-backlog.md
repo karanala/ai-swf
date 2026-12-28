@@ -418,4 +418,28 @@
 
 **Proposal — Acceptance.** Document the idle and active save actions, retained draft text, source conflict handling, and downstream milestone and approval behavior.
 
+### [F-0051](../features/F-0051.json) · Show live activity for each project in Guided Generation
+
+**Proposal —** As an engineer I can see what each project is generating from the guided page without opening a different project or losing my review input.
+
+**Proposal — Acceptance.** Display stage, current artifact or source chunk, saved counts and attributed model status. Exclude source and draft bodies from telemetry. Keep Feature synchronization at the bottom of the page.
+
+### [F-0052](../features/F-0052.json) · Show saved agent output on each project card
+
+**Proposal —** As an engineer I can read the latest saved agent result for each active project directly in Guided Generation.
+
+**Proposal — Acceptance.** Show the latest saved requirements chunk or generated artifact with stage, model and Git revision. Keep projects separate, distinguish draft output from approvals, and bound preview size.
+
+### [F-0053](../features/F-0053.json) · Show saved output inline in the selected project
+
+**Proposal —** As an engineer I can read BCM, Uber or AAD output in its own project page without opening a preview card for another project.
+
+**Proposal — Acceptance.** Show only selected project text, render it inline in white on a dark background, fall back to the saved checkpoint when live output is unavailable and keep approval controls.
+
+### [F-0054](../features/F-0054.json) · Retry truncated Uber TypeScript output with a larger reservation
+
+**Proposal —** As an engineer I can recover a truncated TypeScript draft without reducing approved source context or regenerating saved drafts.
+
+**Proposal — Acceptance.** Retry Uber TypeScript generation from 2048 to 4096 output tokens, retain the context and retry limits, and pass only complete validated proposals to human review.
+
 <!-- end:features -->

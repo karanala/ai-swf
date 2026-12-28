@@ -77,6 +77,30 @@ return (async()=>{
  }
  const priorHead=s.gitHead,priorDesign=pipeline().approved[11].id,priorSource=pipeline().item;
  assert(projectOptions((await gitCall('list')).projects,id).includes('selected'));
+ const info={projects:[{id,stage:'Detailed design',current:'LLD-0002',completed:1,total:2,unit:'drafts',
+   state:'Python generation'}],inference:{project:'different-project',status:'Generating',model:'other-model'}};
+ info.outputs={[id]:{id:'C-0001',worker:'Coding',model:'fixture',revision:'0123456789abcdef',text:'<script>draft</script>'},
+  'different-project':{id:'PRIVATE',text:'Separate project output'}};
+ const activity=projectActivity(info,s);
+ assert(activity.includes('LLD-0002')&&activity.includes('1 / 2 drafts saved'));
+ assert(!activity.includes('other-model'));
+ assert(activity.includes('Latest saved output · C-0001')&&activity.includes('&lt;script&gt;'));
+ assert(!activity.includes('<script>draft')&&!activity.includes('Separate project output'));
+ assert(!activity.includes('<details')&&!activity.includes('activityCard'));
+ const other=projectActivity(info,{project:{id:'different-project',name:'Other'}});
+ assert(other.includes('Separate project output')&&!other.includes('C-0001'));
+ const fallback=projectActivity({}, {project:{id:'held-project',name:'Held'},gitHead:'deadbeef',
+  pipeline:{batch:{i:6,rows:[{id:'C-0003',text:'Saved code draft'}]}}});
+ assert(fallback.includes('C-0003')&&fallback.includes('Saved code draft')&&fallback.includes('deadbeef'));
+
+ info.inference.project=id;
+ assert(projectActivity(info,s).includes('other-model'));
+ const currentView=s.view;s.view='flow';
+ const flow=projectView();
+ assert(flow.indexOf('Live project generation')<flow.indexOf('Human approval gate'));
+ assert(flow.indexOf('Human approval gate')<flow.indexOf('Feature synchronization'));
+ s.view=currentView;
+
  assert(projectOptions([{project:{id:'bad markup',name:'Discard'}}],id).includes('Choose project'));
  const originalModal=modal;
  let specMarkup='';

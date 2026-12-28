@@ -1,6 +1,7 @@
 """Bounded multi-project local Git checkpoint recovery and human command routing."""
 import threading
 from .supervisor import Workflow
+from .records import STAGES, itemkey
 
 TRANSIENT=('Failed to fetch','Load failed','NetworkError','Local service busy.',
            'Local Ollama unavailable','Another model is active.','Private model is still unloading.')
@@ -24,6 +25,78 @@ def eligible(saved):
     # Older snapshots lack explicit intent. Only recover an unfinished, started unit.
     return f.get('resume',bool(work and (work.get('tries') or err))) is True
 
+def generation_progress(work):
+    """Small checkpoint-based progress record. Keep artifact text in Git."""
+    f = work.f
+    doc, batch, impact = f.get('doc'), f.get('batch'), f.get('impact')
+    if impact:
+        rows = [r for r in impact['rows'] if not r.get('manual') and not r.get('choice')]
+        outstanding = next((r for r in rows if not r.get('proposal') and r.get('tries', 0) < 4), None)
+        return dict(stage='Impact review', current=outstanding['id'] if outstanding else '',
+                    completed=sum(bool(r.get('proposal')) for r in rows), total=len(rows), unit='proposals')
+    if doc and '0' not in work.ap:
+        completed, total = doc['done'], len(doc['batches'])
+        current = ''
+        if completed < total:
+            first, end = doc['batches'][completed]
+            current = f'Chunk {completed + 1} · S{first + 1:04d}–S{end:04d}'
+        return dict(stage=STAGES[0]['name'], current=current, completed=completed,
+                    total=total, unit='chunks', attempt=doc.get('tries', 0))
+    stage = (batch or {}).get('i')
+    if stage is None:
+        stage = next((i for i in work.order() if str(i) not in work.ap), None)
+    if stage not in STAGES:
+        return dict(stage='Workflow review')
+    rows = (batch or {}).get('rows', [])
+    register = work.ap.get('0', {}).get('register') or []
+    completed = len(rows) if register else int(bool(f.get('pending')))
+    current = itemkey(stage, register[completed]['id']) if register and completed < len(register) else (
+        STAGES[stage]['id'] if not register and not completed else '')
+    return dict(stage=STAGES[stage]['name'], current=current, completed=completed,
+                total=len(register) or 1, unit='drafts', attempt=(batch or {}).get('tries', f.get('attempts', 0)),
+                latest=rows[-1]['id'] if rows else '')
+
+
+PREVIEW_LIMIT = 2400
+
+
+def saved_output_preview(work):
+    """Return one bounded preview from the snapshot that just saved."""
+    f = work.f
+    doc, batch, impact = f.get('doc'), f.get('batch'), f.get('impact')
+    if impact:
+        row = next((r for r in reversed(impact['rows']) if r.get('proposal')), None)
+        if not row:
+            return None
+        artifact, proposal = row['id'], row['proposal']
+        text, model = proposal.get('text', ''), proposal.get('model', '')
+        worker = 'Impact review'
+    elif doc and '0' not in work.ap:
+        if not doc['done']:
+            return None
+        start, end = doc['batches'][doc['done'] - 1]
+        if end > len(doc['rows']):
+            return None
+        artifact = f'Chunk {doc["done"]}'
+        lines = [f'S{index + 1:04d} · {requirement}'
+                 for index in range(start, end) for requirement in doc['rows'][index]]
+        text = '\n'.join(lines) if lines else 'No requirements proposed for this chunk.'
+        model, worker = doc.get('model', ''), 'Requirements author'
+    else:
+        rows = (batch or {}).get('rows', [])
+        proposal = rows[-1] if rows else f.get('pending')
+        stage = (batch or {}).get('i') if rows else (proposal or {}).get('i')
+        if not proposal or stage not in STAGES:
+            return None
+        artifact = proposal.get('id') or STAGES[stage]['id']
+        text, model = proposal.get('text', ''), proposal.get('model', '')
+        worker = STAGES[stage]['name']
+    if not text:
+        return None
+    return dict(id=artifact, text=text[:PREVIEW_LIMIT], truncated=len(text)>PREVIEW_LIMIT,
+                worker=worker, model=model)
+
+
 class Recovery:
     """Serialize Git transitions and run generation off the HTTP request thread."""
     def __init__(self,vault,origin,request=None,render=None):
@@ -32,6 +105,7 @@ class Recovery:
         self.render=render
         self._state="Checking saved work"
         self.jobs={}
+        self.previews={}
         self.workers={}
         self.external=set()
         self.capacity=3
@@ -52,6 +126,20 @@ class Recovery:
             ids=list(self.jobs)+sorted(self.external)
             return dict(state=f'{len(ids)} active projects' if ids else self._state,
                         id=ids[0] if ids else None, ids=ids)
+
+    def activity(self):
+        with self.lock:
+            return [dict(job) for job in self.jobs.values()] + [
+                dict(id=uid, state='Web generation', stage='Web decomposition or architecture')
+                for uid in sorted(self.external)]
+
+    def activity_outputs(self):
+        with self.lock:
+            return dict(self.previews)
+
+    def forget_output(self, uid):
+        with self.lock:
+            self.previews.pop(uid, None)
 
     def project_status(self,uid):
         with self.lock:
@@ -130,6 +218,15 @@ class Recovery:
                 saved['project']['version']=saved['version']=version
                 result=self.vault.service(dict(action='save',id=uid,expected=head,saved=work.snapshot()))
                 head=result['head']
+                with self.lock:
+                    preview = saved_output_preview(work)
+                    self.previews.pop(uid, None)
+                    if preview:
+                        self.previews[uid] = dict(preview, revision=head)
+                    if len(self.previews) > 32:
+                        del self.previews[next(iter(self.previews))]
+                    if uid in self.jobs:
+                        self.jobs[uid].update(generation_progress(work))
             work=Workflow(saved,self.request,self.render,save,
                           lambda:self.stopped.is_set() or self.project_status(uid).get('pause'))
             generate=work.prepare(args)
@@ -138,7 +235,11 @@ class Recovery:
                     work.f.update(resumeFormat=work.skip,resumeHint=work.guidance,error='')
                 work.checkpoint(generate)
             if generate:
-                self.jobs[uid]=dict(id=uid,state='Python generation',pause=False)
+                if startup:
+                    preview = saved_output_preview(work)
+                    if preview:
+                        self.previews[uid] = dict(preview, revision=head)
+                self.jobs[uid]=dict(id=uid,state='Python generation',pause=False,**generation_progress(work))
                 self.worker=threading.Thread(target=self.execute,args=(uid,work),daemon=True)
                 self.workers[uid]=self.worker
                 self.worker.start()

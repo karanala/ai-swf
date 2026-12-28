@@ -24,7 +24,7 @@ scheduler = runpy.run_path(str(AGENTS/'recovery.py'))
 Recovery = scheduler['Recovery']
 FLOW = scheduler['FLOW']
 from agents.core.registry import WORKERS, format_for
-from agents.core.virtual_context import plan_payload, validate_response, InputOverflow
+from agents.core.virtual_context import plan_payload, validate_response, InputOverflow, OutputTruncated
 from agents.coding_config import resolve, check_compiler, pending_web_stack
 from agents.core.policy_engine import policy_for, policy_system
 from agents.workers.requirements_agent import BatchIssue
@@ -212,7 +212,7 @@ def monitored_infer(req, policy=None, project_id=None):
         name=''
     job=dict(start=time.time(),kind=kind if kind in rules else 'other',
              mode=mode if mode in ('generate','review','child','extract','ask','validateCode') else 'other',
-             target=name,model='',status='Preparing')
+             target=name,model='',status='Preparing',project=project_id)
     start=time.monotonic()
     with monitor_lock:
         current_job=job
@@ -300,6 +300,15 @@ def infer(req, policy=None, project_id=None):
     for attempt in range(attempts):
         try:
             return infer_once(req, feedback, policy, config)
+
+        except OutputTruncated:
+            if (not web_typescript or kind != 'code' or req.get('mode') != 'generate'
+                    or (feedback or {}).get('more_output') or attempt == attempts - 1):
+                raise
+            feedback = dict(attempt=attempt + 1, more_output=True,
+                            diagnostic='The response was incomplete. Return one compact, complete module. '
+                                       'Keep the approved interfaces and omit unnecessary commentary.')
+            job_update(status='Retrying with more output space', attempt=attempt + 1)
 
         except CodingRepair as exc:
             if attempt == attempts - 1:
@@ -506,7 +515,7 @@ def infer_once(req, feedback=None, policy=None, config=None):
         context=max(context,8192 if limit==4096 else 16384)
     if mode == 'child' or (kind == 'requirements' and mode == 'generate' and not extraction):
         limit=max(limit,4096)
-    if coding: limit=2048 if web_typescript else 8192
+    if coding: limit=(4096 if (feedback or {}).get('more_output') else 2048) if web_typescript else 8192
     payload=dict(model=model,system=system,prompt=prompt,stream=False,think=False,keep_alive=0,
         options=dict(num_ctx=context,num_predict=limit,temperature=0.15,seed=req.get('variant',0)))
     if coding:
@@ -734,6 +743,11 @@ class Handler(BaseHTTPRequestHandler):
         if self.path=='/agents':
             if self.headers.get('X-TN-Session')!=SESSION:return self.reply(403,{})
             return self.reply(200,agent_snapshot())
+        if self.path=='/activity':
+            if self.headers.get('X-TN-Session')!=SESSION:return self.reply(403,{})
+            with monitor_lock:
+                inference=dict(current_job) if current_job else None
+            return self.reply(200,dict(projects=recovery.activity(), inference=inference, outputs=recovery.activity_outputs()))
         if self.path=='/sync':
             return self.reply(200,dict(SYNC['status'](ROOT.parent),recovery=recovery.status))
         if self.path!='/': return self.reply(404,{})
@@ -795,6 +809,7 @@ class Handler(BaseHTTPRequestHandler):
                 if action in ('pauseRecovery','checkRecovery'):
                     return self.reply(200,recovery.control(action,request['id']))
                 result=vault.service(request)
+                if action=='trash':recovery.forget_output(uid)
                 if action=='load':
                     result['recovery']=recovery.project_status(uid)
                     if 'revision' not in request:

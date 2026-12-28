@@ -310,4 +310,20 @@ flowchart TB
 
 **Fact —** The README walkthrough describes the existing project dropdown, checkpoint pause during source editing, stale source protection and continuation after applying artifact impact decisions.
 
+### [F-0051](../features/F-0051.json) · Show live activity for each project in Guided Generation
+
+**Fact —** The scheduler exposes compact checkpoint progress for active projects through a local session-bound endpoint. The browser joins project names and the active model request by project ID, refreshes the cards independently of review forms, and places package synchronization below the guided workflow.
+
+### [F-0052](../features/F-0052.json) · Show saved agent output on each project card
+
+**Fact —** The scheduler builds a bounded session preview from validated, saved project checkpoints. The session-bound activity endpoint carries the preview by project ID. The UI preserves expanded output panels while polling and escapes displayed content.
+
+### [F-0053](../features/F-0053.json) · Show saved output inline in the selected project
+
+**Fact —** Guided Generation renders only the selected project activity and draft preview. It uses project-scoped live telemetry or the loaded Git checkpoint, with a high-contrast inline output area.
+
+### [F-0054](../features/F-0054.json) · Retry truncated Uber TypeScript output with a larger reservation
+
+**Fact —** The local inference loop retries one truncated web coding response with a larger bounded output reservation and the same approved input. The checkpoint never receives partial model output.
+
 <!-- end:features -->

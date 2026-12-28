@@ -1,0 +1,11 @@
+{
+  "id": "F-0054",
+  "title": "Retry truncated Uber TypeScript output with a larger reservation",
+  "architecture": "The local inference loop retries one truncated web coding response with a larger bounded output reservation and the same approved input. The checkpoint never receives partial model output.",
+  "story": "As an engineer I can recover a truncated TypeScript draft without reducing approved source context or regenerating saved drafts.",
+  "acceptance": "Retry Uber TypeScript generation from 2048 to 4096 output tokens, retain the context and retry limits, and pass only complete validated proposals to human review.",
+  "steps": ["Handle the typed truncation diagnostic inside the existing coding retry loop.","Keep the larger reservation for subsequent syntax repair.","Exercise the retry using a synthetic truncated model response."],
+  "cloud": "No service or infrastructure changes.",
+  "files": ["agents/runtime.py"],
+  "tests": ["tests/web_coding_policy.py"]
+}

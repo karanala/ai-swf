@@ -33,6 +33,29 @@ class WebCodingPolicy(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, 'rejected'):
                         finish(draft, 'code/unit/0042.ts', 'SWR-0042')
 
+    def test_truncated_typescript_retries_with_more_output_space(self):
+        runtime = runpy.run_path(str(ROOT / 'prototype/local.py'))
+        request = dict(kind='code', mode='generate', workspace=True, target=dict(id='C-01'),
+                       coding=dict(requirement_id='SWR-0042', number=42, requirement='Display status.'),
+                       sources=[dict(id='LLD-0042', text='Node.js status helper')])
+        model = runtime['WRITER']
+        limits = []
+        def api(route, payload=None, port=None):
+            if route in ('ps', 'tags'):
+                return dict(models=[dict(name=model, digest=runtime['PINS'][model])])
+            limits.append(payload['options']['num_predict'])
+            if len(limits) == 1:
+                return dict(done_reason='length', response='UNSAVED PARTIAL OUTPUT')
+            self.assertNotIn('UNSAVED PARTIAL OUTPUT', payload['prompt'])
+            return dict(done_reason='stop', prompt_eval_count=100, response=json.dumps(
+                dict(lines=['// @req SWR-0042', 'export const status: string = "ready";'])))
+        with patch.dict(runtime['infer'].__globals__, api=api):
+            proposal = runtime['infer'](request, policy_for(UBER), UBER)
+        self.assertEqual(limits, [2048, 4096])
+        self.assertEqual(proposal['language'], 'typescript')
+        self.assertIn('unified_diff', proposal['patch'])
+        self.assertNotIn('approved', proposal)
+
     def test_project_routing(self):
         policy = policy_for(UBER)
         self.assertEqual(policy.path.stem, 'uber-web-typescript')

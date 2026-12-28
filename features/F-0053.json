@@ -1,0 +1,11 @@
+{
+  "id": "F-0053",
+  "title": "Show saved output inline in the selected project",
+  "architecture": "Guided Generation renders only the selected project activity and draft preview. It uses project-scoped live telemetry or the loaded Git checkpoint, with a high-contrast inline output area.",
+  "story": "As an engineer I can read BCM, Uber or AAD output in its own project page without opening a preview card for another project.",
+  "acceptance": "Show only selected project text, render it inline in white on a dark background, fall back to the saved checkpoint when live output is unavailable and keep approval controls.",
+  "steps": ["Replace the multi-project cards with selected-project activity.","Render saved output inline with checkpoint fallback.","Verify filtering, escaping, fallback and layout ordering."],
+  "cloud": "No hosting changes. A future hosted endpoint still needs project-scoped authorization.",
+  "files": ["README.md", "prototype/index.html", "prototype/ui/generation_activity.js"],
+  "tests": ["tests/git_workspace.cjs"]
+}

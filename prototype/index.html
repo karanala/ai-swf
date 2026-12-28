@@ -86,6 +86,13 @@ aside{background:var(--paper);border-right:1px solid var(--edge);position:fixed;
 
 .projectSelect{max-width:min(26vw,260px);min-width:100px}
 .specificationEditor{min-height:220px;height:min(48vh,560px);resize:vertical;font-family:ui-monospace,monospace;line-height:1.5}
+.projectActivity{color:#fff;background:#162438;padding:16px 20px;margin-bottom:16px;border-radius:8px}
+.projectActivity h2,.projectActivity h3,.projectActivity p,.projectActivity small,.projectActivity strong,.projectActivity pre{color:inherit}
+.projectActivity h2{font-size:18px;margin:0 0 10px}
+.projectActivityBody{display:grid;gap:6px}
+.projectActivityBody h3,.projectActivityBody p{margin:0}
+.projectActivityBody progress{width:100%;accent-color:#61d9ca}
+.projectActivityBody pre{background:transparent;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:2px 0 8px;font-size:13px;line-height:1.55}
 </style><style>
 #chatPanel:not([hidden]){position:fixed;top:66px;right:12px;bottom:12px;width:min(380px,calc(100vw - 24px));background:var(--paper);border:1px solid var(--edge);box-shadow:0 16px 50px #10253533;z-index:40;border-radius:15px;display:flex;flex-direction:column;overflow:auto}
 #messages{flex:1;min-height:100px;overflow:auto;background:#7898ab0d}
@@ -525,6 +532,73 @@ async function pollAgents(){
  }catch{
   agentStats=null;agentTime='Telemetry disconnected';agentError='Local monitor unavailable. Check the workspace service.'
  }finally{agentPolling=false;drawAgents()}
+}
+
+// prototype/ui/generation_activity.js
+let generationActivity=null,activityRequest=false,activityUnavailable=false;
+function checkpointOutput(state){
+ const f=state?.pipeline;
+ if(!f)return null;
+ const doc=f.doc,batch=f.batch;
+ let output;
+ if(f.impact){
+  const row=[...f.impact.rows].reverse().find(r=>r.proposal);
+  if(row)output={id:row.id,worker:'Impact review',model:row.proposal.model,text:row.proposal.text};
+ }else if(doc&&!f.approved[0]&&doc.done){
+  const [first,end]=doc.batches[doc.done-1];
+  if(end>doc.rows.length)return null;
+  const lines=doc.rows.slice(first,end).flatMap((rows,k)=>rows.map(text=>segmentId(first+k)+' · '+text));
+  output={id:'Chunk '+doc.done,worker:'Requirements author',model:doc.model,
+   text:lines.join('\n')||'No requirements proposed for this chunk.'};
+ }else{
+  const row=batch?.rows.at(-1)||f.pending, stage=batch?.rows.length?batch.i:f.pending?.i;
+  if(row&&Number.isInteger(stage))output={id:row.id||shortStages[stage],worker:stageName(stage),model:row.model,text:row.text};
+ }
+ if(!output?.text)return null;
+ return {...output,revision:state.gitHead,truncated:output.text.length>2400,text:output.text.slice(0,2400)}
+}
+function projectActivity(info,state){
+ const selected=state?.project?.id;
+ if(!selected)return '';
+ const job=info?.projects?.find(row=>row.id===selected);
+ const inference=info?.inference?.project===selected?info.inference:null;
+ const output=info?.outputs?.[selected]||checkpointOutput(state);
+ const status=job?.pause?job.state:inference?.status||
+  (job?.state==='Python generation'?'Preparing or waiting for local inference':job?.state)||
+  (info?'No active generation':'Checking…');
+ const count=job?.total?'<progress aria-label="Saved milestone progress" max="'+job.total+'" value="'+job.completed+'"></progress><small>'+job.completed+' / '+job.total+' '+esc(job.unit)+' saved</small>':'';
+ const task=job?[job.stage,job.current,job.attempt?'Attempt '+job.attempt:''].filter(Boolean).join(' · '):'';
+ return '<div class="projectActivityBody"><div class="between"><strong>'+esc(state.project.name)+'</strong><span>'+esc(status)+'</span></div>'+
+  (task?'<p>'+esc(task)+'</p>':'')+(inference?.model?'<small>Local Ollama · '+esc(inference.model)+'</small>':'')+count+
+  (output?'<h3>Latest saved output · '+esc(output.id)+'</h3>'+
+    '<small>'+esc([output.worker,output.model,'Draft',output.revision?.slice(0,10)].filter(Boolean).join(' · '))+'</small>'+
+    '<pre>'+esc(output.text)+(output.truncated?'\n… Preview shortened. See the artifact stage for the full draft.':'')+'</pre>':
+    '<p>No saved draft output at this checkpoint.</p>')+'</div>'
+}
+function generationPanel(){
+ return '<section class="projectActivity" aria-label="Live project generation"><h2>Live project generation</h2>'+
+  '<div id="generationActivity">'+projectActivity(generationActivity,s)+'</div>'+
+  '<small id="generationActivityStatus" role="status">Refreshes about every 3 seconds · Outputs appear after a checkpoint is saved</small></section>'
+}
+function paintGenerationActivity(){
+ const box=$('generationActivity'),status=$('generationActivityStatus');
+ if(!box)return;
+ const html=projectActivity(generationActivity,s);
+ if(box.dataset.last!==html){box.innerHTML=html;box.dataset.last=html}
+ status.textContent=activityUnavailable?'Live status unavailable. Showing the last saved output.':'Refreshes about every 3 seconds · Outputs appear after a checkpoint is saved'
+}
+async function pollGenerationActivity(){
+ if(!$('generationActivity')||!gitEnabled||activityRequest)return;
+ activityRequest=true;
+ try{
+  const session=document.documentElement.dataset.session;
+  const response=await fetch('/activity',{headers:{'X-TN-Session':session},cache:'no-store',
+   credentials:'omit',mode:'same-origin',redirect:'error',signal:AbortSignal.timeout(5000)});
+  if(response.status===403)await renewGitSession(session);
+  if(!response.ok)throw Error('Activity unavailable');
+  generationActivity=await response.json();activityUnavailable=false
+ }catch(e){activityUnavailable=true}
+ finally{activityRequest=false;paintGenerationActivity()}
 }
 
 // prototype/ui/impact.js
@@ -1550,10 +1624,10 @@ function projectView(){
   const f=pipeline(),b=f.batch,d=f.doc;
   const label=b?stageName(b.i)+' · '+b.rows.length+' of '+f.approved[0].register.length+' drafts saved':
    d&&!f.approved[0]?'Source extraction · '+d.done+' chunks saved':'Resuming saved stage';
-  return heading('Background generation',esc(s.project.name))+
+  return heading('Guided generation',esc(s.project.name))+generationPanel()+
    section('Running locally','<div class="pad stack"><span id="liveCount">'+esc(label)+'</span><progress id="liveStage"></progress><small>Progress refreshes automatically. You can close this window.</small>'+'<div class="row">'+btn('go:requirements','Requirements','requirements','primary')+btn('go:design','Design','design','primary')+btn('go:trace','Traceability','trace')+btn('pauseRecovery','Pause after current draft')+'</div></div>')+syncCard()
  }
- if(s.view==='flow'||s.view==='overview')return webReviewLink()+gitCard()+syncCard()+specificationImpact(pipeline())+flowPanel();
+ if(s.view==='flow'||s.view==='overview')return generationPanel()+webReviewLink()+gitCard()+specificationImpact(pipeline())+flowPanel()+syncCard();
  if(s.background)return '<div class="assistBar" id="liveBrowse">'+tag('Read-only · Live')+'<span>New drafts appear automatically. Saving an edit pauses generation.</span>'+btn('go:flow','Live progress','spark')+btn('go:requirements','Requirements')+btn('go:design','Design')+'</div>'+artifactBrowser();
  return artifactBrowser()
 }
@@ -1625,7 +1699,7 @@ function render(){
  paintBoard();alignRail();
  const board=$('contentBoard'),active=board?.querySelector('.Selected');
  if(active&&board.scrollWidth>board.clientWidth)board.scrollLeft=active.parentNode.getBoundingClientRect().left-board.getBoundingClientRect().left;
- listProjects();if(s.view==='agents')pollAgents();if($('editor'))paint();refreshSync();showChat();document.title=screens[s.view]+' · kbuildbot';
+ listProjects();pollGenerationActivity();if(s.view==='agents')pollAgents();if($('editor'))paint();refreshSync();showChat();document.title=screens[s.view]+' · kbuildbot';
 }
 async function handle(a){
  if(a==='pauseRecovery'&&s.background){
@@ -1714,7 +1788,7 @@ document.addEventListener('input',e=>{if(e.target.id==='artifactSearch'){s.artSe
 window.matchMedia('(max-width:1320px)').addEventListener('change',()=>document.body.classList.remove('drawer','conceal'));
 $('pop').addEventListener('close',()=>{if(!$('pop').open)$('pop').replaceChildren()});
 document.addEventListener('click',e=>{let b=e.target.closest('[data-a]');if(!b||b.disabled)return;handle(b.dataset.a)});
-render();setInterval(pollLive,4000);setInterval(pollAgents,3000)
+render();setInterval(pollLive,4000);setInterval(pollAgents,3000);setInterval(pollGenerationActivity,3000)
 </script><script type="text/plain" id="engine">
 /* +=======================================================================
  * |

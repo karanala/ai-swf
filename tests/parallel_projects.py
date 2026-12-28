@@ -7,6 +7,39 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from python_scheduler import Memory, Recovery
 
+from types import SimpleNamespace
+from agents.core.scheduler import generation_progress, saved_output_preview
+
+
+class ActivityProgress(unittest.TestCase):
+    def test_checkpoint_progress_without_artifact_contents(self):
+        doc = dict(done=1, batches=[[0, 2], [2, 4]], tries=1, rows=['private source'])
+        work = SimpleNamespace(f={'doc': doc}, ap={})
+        summary = generation_progress(work)
+        self.assertEqual((summary['completed'], summary['total']), (1, 2))
+        self.assertEqual(summary['current'], 'Chunk 2 · S0003–S0004')
+        self.assertNotIn('private source', str(summary))
+        work.ap = {'0': {'register': [{'id': 'STK-0001'}, {'id': 'STK-0002'}]}}
+        work.f['batch'] = {'i': 6, 'rows': [{'id': 'C-0001', 'text': 'private draft'}]}
+        summary = generation_progress(work)
+        self.assertEqual(summary['current'], 'C-0002')
+        self.assertEqual(summary['latest'], 'C-0001')
+        self.assertNotIn('private draft', str(summary))
+
+    def test_output_preview_is_checkpoint_scoped_and_bounded(self):
+        doc = dict(done=1, batches=[[0, 2], [2, 3]], rows=[['First'], ['Second'], ['Unfinished']])
+        work = SimpleNamespace(f={'doc': doc}, ap={})
+        preview = saved_output_preview(work)
+        self.assertEqual(preview['text'], 'S0001 · First\nS0002 · Second')
+        self.assertEqual(preview['id'], 'Chunk 1')
+        work.ap = {'0': {}}
+        work.f['batch'] = dict(i=6, rows=[dict(id='C-0001', model='local', text='x' * 3000)])
+        preview = saved_output_preview(work)
+        self.assertTrue(preview['truncated'])
+        self.assertEqual((preview['id'], preview['model'], len(preview['text'])), ('C-0001', 'local', 2400))
+
+
+
 class MultiVault:
     def __init__(self):
         self.stores={uid:Memory() for uid in ('a','b','c','d')}

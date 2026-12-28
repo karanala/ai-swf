@@ -1,0 +1,11 @@
+{
+  "id": "F-0052",
+  "title": "Show saved agent output on each project card",
+  "architecture": "The scheduler builds a bounded session preview from validated, saved project checkpoints. The session-bound activity endpoint carries the preview by project ID. The UI preserves expanded output panels while polling and escapes displayed content.",
+  "story": "As an engineer I can read the latest saved agent result for each active project directly in Guided Generation.",
+  "acceptance": "Show the latest saved requirements chunk or generated artifact with stage, model and Git revision. Keep projects separate, distinguish draft output from approvals, and bound preview size.",
+  "steps": ["Capture each preview after a successful Git checkpoint.","Show expandable previews in the per-project cards without resetting open panels.","Verify checkpoint boundaries, escaping and project isolation."],
+  "cloud": "A hosted version would need authorization scoped to each project before exposing previews. No cloud services are added.",
+  "files": ["README.md", "agents/core/scheduler.py", "agents/runtime.py", "prototype/index.html", "prototype/ui/generation_activity.js"],
+  "tests": ["tests/git_workspace.cjs", "tests/parallel_projects.py"]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "F-0051",
+  "title": "Show live activity for each project in Guided Generation",
+  "architecture": "The scheduler exposes compact checkpoint progress for active projects through a local session-bound endpoint. The browser joins project names and the active model request by project ID, refreshes the cards independently of review forms, and places package synchronization below the guided workflow.",
+  "story": "As an engineer I can see what each project is generating from the guided page without opening a different project or losing my review input.",
+  "acceptance": "Display stage, current artifact or source chunk, saved counts and attributed model status. Exclude source and draft bodies from telemetry. Keep Feature synchronization at the bottom of the page.",
+  "steps": ["Capture stage progress after each saved checkpoint.","Expose project-scoped local telemetry and poll it independently of the review form.","Verify cross-project attribution, progress counts and page ordering."],
+  "cloud": "A future hosted endpoint would require tenant-scoped authorization and worker telemetry. The current endpoint is loopback only.",
+  "files": ["README.md", "agents/core/scheduler.py", "agents/runtime.py", "prototype/index.html", "prototype/ui/generation_activity.js"],
+  "tests": ["tests/git_workspace.cjs", "tests/parallel_projects.py"]
+}
