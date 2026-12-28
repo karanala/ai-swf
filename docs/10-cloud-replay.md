@@ -306,4 +306,12 @@ flowchart LR
 
 **Proposal —** No service or infrastructure changes.
 
+### [F-0055](../features/F-0055.json) · Cited Ollama proposals for missing coding inputs
+
+**Proposal —** The Git revision and approval contract are unchanged. A later deployment can use the same review workflow with its configured inference adapter. Local project content is excluded from the reproducible archive.
+
+### [F-0056](../features/F-0056.json) · Return missing-input proposals as structured text
+
+**Proposal —** The local response contract and transport stay the same.
+
 <!-- end:features -->

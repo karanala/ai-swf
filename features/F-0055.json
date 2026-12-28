@@ -1,0 +1,11 @@
+{
+  "id": "F-0055",
+  "title": "Cited Ollama proposals for missing coding inputs",
+  "architecture": "The coding hold UI queues a Python review-only command at the current Git revision. The supervisor passes the held unit's approved software requirement, ICD and LLD to the pinned local Ollama writer and validates its structured response. The existing impact review shows replacement text, host-supplied citations and open questions. Applying reviewed changes keeps coding paused for a separate resume.",
+  "story": "As an engineer facing an empty-source coding hold, I can ask Ollama for cited interface and detailed design changes and decide whether to apply them.",
+  "acceptance": "Show the proposal action on the empty-source coding hold, preserve saved code and approvals during proposal generation, reject malformed output, cap proposal attempts, and require a separate human resume after applying the reviewed changes.",
+  "steps": ["Add the hold action and show citations and open questions in the existing review UI.", "Resolve revision-scoped inputs in Python and request bounded local Ollama output.", "Save the proposal in the existing impact review and keep the stage paused after application.", "Exercise valid and rejected proposals with synthetic data."],
+  "cloud": "The Git revision and approval contract are unchanged. A later deployment can use the same review workflow with its configured inference adapter. Local project content is excluded from the reproducible archive.",
+  "files": ["agents/core/missing_inputs.py", "agents/core/scheduler.py", "agents/core/supervisor.py", "agents/runtime.py", "prototype/index.html"],
+  "tests": ["tests/missing_inputs.py"]
+}

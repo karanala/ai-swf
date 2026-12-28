@@ -3,6 +3,7 @@ import copy
 import re
 from .base_agent import check, DiagramError, Repair
 from .records import js,now,segment,itemkey,joined,norm,register,plan,segments,metadata
+from . import missing_inputs
 from .registry import WORKERS, STAGES, dispatch
 from .document_intelligence import semantic_plan
 from .structured_source import structured_plan, digest as structured_digest
@@ -254,6 +255,19 @@ class Workflow:
             check(cmd=='reviseSource' or '0' not in self.ap,'Use the web review workflow.')
         f=self.f
         why=args.get('why','').strip()
+        if cmd=='proposeMissingInputs':
+            b=f.get('batch') or {}
+            check(not f.get('impact') and not f.get('pending') and b.get('i')==6
+                  and self.next()==6 and f.get('error','').startswith('HOLD: Coding agent returned empty source.')
+                  and len(b['rows'])<len(self.ap['0']['register'])
+                  and all(str(i) in self.ap for i in (2,4,5)),
+                  'This action requires an empty-source coding hold.')
+            check(b.get('missingInputTries',0)<4,'Four proposal attempts reached. Review the inputs manually.')
+            b['missingInputTries']=b.get('missingInputTries',0)+1
+            b.pop('missingInputError',None)
+            f['draftMissingInputs']=True
+            return True
+        f.pop('draftMissingInputs',None)
         if cmd=='reviseSource':
             return self.revise_source(args,why)
         self.guidance=args.get('guidance','').strip()
@@ -351,6 +365,15 @@ class Workflow:
 
     def run(self):
         f=self.f
+        if f.pop('draftMissingInputs',False):
+            try:
+                if not self.paused():
+                    self.propose_missing_inputs()
+            except ValueError as exc:
+                f['batch']['missingInputError']=str(exc)[:420]
+            finally:
+                self.checkpoint(False)
+            return
         f['error']=''
         f.pop('continueAfterApproval',None)
         try:
@@ -454,6 +477,8 @@ class Workflow:
             b['rows'].append({'id':target['id'],'from':stake,'text':p['text'],'model':p['model'],
                               'guidance':b.get('guidance',''),'notes':notes,'links':self.links(i,k),**metadata(p)})
             b['tries']=0
+            b.pop('missingInputTries',None)
+            b.pop('missingInputError',None)
             f['resumeFormat']=self.skip=''
         self.validate_rows(i,b['rows'],True)
         f['pending']=dict(i=i,ctx=basis,text=joined(b['rows'],i),model=b['rows'][0]['model'],sources=self.sources(i))
@@ -518,6 +543,7 @@ class Workflow:
             return True
         check(c,'No change review.')
         if cmd=='propose':
+            check(not c.get('missingInputs'),'Review the proposed interfaces before continuing.')
             c['pause']=False
             return True
         if cmd=='dropChanges':
@@ -525,6 +551,11 @@ class Workflow:
             del f['impact']
         elif cmd=='applyChanges':
             self.apply(c)
+            if c.get('missingInputs'):
+                f['batch'].update(pause=True,tries=0)
+                f['batch'].pop('missingInputTries',None)
+                f['error']=''
+                return False
             stage = self.next()
             batch = f.get('batch')
             if stage in self.order() and not f.get('pending') and not f.get('error') and f['attempts'] < 4:
@@ -541,6 +572,32 @@ class Workflow:
             check(note and (t.get('proposal') if accept else t['i']!=c['i']),'Provide a decision and rationale.')
             t.update(choice='accept' if accept else 'keep',note=note)
         return False
+
+    def propose_missing_inputs(self):
+        f=self.f
+        k=len(f['batch']['rows'])
+        sources=[]
+        for i in (2,4,5):
+            record=self.ap[str(i)]
+            row=record['register'][k]
+            sources.append(dict(id=record['id']+'/'+row['id'],text=row['text']))
+        reply=self.ask(dict(kind='design',mode='missingInputs',workspace=True,sources=sources,
+                            target=dict(id=itemkey(6,self.ap['0']['register'][k]['id'])),
+                            instruction=missing_inputs.INSTRUCTION))
+        edits=missing_inputs.decode(reply['text'])
+        rows=self.impact_rows(4,k)
+        references=[source['id'] for source in sources]
+        for row in rows:
+            if row['i'] in (4,5):
+                key='icd' if row['i']==4 else 'lld'
+                row['proposal']=dict(text=edits[key].strip(),model=reply['model'],designFormat='text',
+                                     inputReferences=references,openQuestions=edits['questions'])
+            else:
+                row['manual']=True
+        f['impact']=dict(i=4,k=k,id=next(row['id'] for row in rows if row['i']==4),rows=rows,
+                         reason='Ollama proposed inputs for '+itemkey(6,self.ap['0']['register'][k]['id']),
+                         missingInputs=True,pause=True)
+        self.log(f['impact']['reason'],reply['model'])
 
     def propose(self):
         f=self.f

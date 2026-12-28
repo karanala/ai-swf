@@ -1,0 +1,11 @@
+{
+  "id": "F-0056",
+  "title": "Return missing-input proposals as structured text",
+  "architecture": "The local inference adapter returns validated missing-input response text to the supervisor before the writer-specific PlantUML handling.",
+  "story": "As an engineer, I can receive the two design replacements and open questions as a review proposal.",
+  "acceptance": "A schema-conforming Ollama response for the missing-input command reaches the review workflow without passing through diagram validation.",
+  "steps": ["Route missing-input output before the diagram-only branch.", "Exercise the production inference path with a synthetic structured model response."],
+  "cloud": "The local response contract and transport stay the same.",
+  "files": ["agents/runtime.py"],
+  "tests": ["tests/missing_inputs.py"]
+}

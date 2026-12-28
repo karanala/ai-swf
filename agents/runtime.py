@@ -211,7 +211,7 @@ def monitored_infer(req, policy=None, project_id=None):
     if not isinstance(name,str) or not re.fullmatch(r'[A-Z]{2,8}-[0-9]{1,7}',name):
         name=''
     job=dict(start=time.time(),kind=kind if kind in rules else 'other',
-             mode=mode if mode in ('generate','review','child','extract','ask','validateCode') else 'other',
+             mode=mode if mode in ('generate','review','child','extract','ask','validateCode','missingInputs') else 'other',
              target=name,model='',status='Preparing',project=project_id)
     start=time.monotonic()
     with monitor_lock:
@@ -366,7 +366,8 @@ def infer_once(req, feedback=None, policy=None, config=None):
         raw=json.dumps(dict(source=source,deviation_proposals=req.get('deviations',[])))
         return dict(CPP['finish'](raw,path,rid,req.get('previous',''),config),model='Local Clang')
     extraction=req.get('mode')=='extract'
-    kind,mode=req['kind'],'generate' if extraction else req['mode']
+    missing_inputs=req.get('mode')=='missingInputs'
+    kind,mode=req['kind'],'generate' if extraction else 'ask' if missing_inputs else req['mode']
     require(kind in rules and mode in ('generate','child','review','ask'),'Unknown operation.')
     model=WRITER if mode in ('generate','child') else REVIEWER
     task={'generate':'Improve the current artifact. Return only the complete replacement. Make a meaningful change.',
@@ -388,6 +389,10 @@ def infer_once(req, feedback=None, policy=None, config=None):
             system=WORKERS['chat'].invoke(dict(context=system))['system']
         else:
             system+='Generate a new artifact from approved inputs. If blocked reply HOLD and a question. '+format_rule
+    if missing_inputs:
+        from agents.core.missing_inputs import INSTRUCTION, SCHEMA
+        model=WRITER
+        system=INSTRUCTION
     prompt=json.dumps({k:req.get(k) for k in ('target','sources','instruction','previous')},ensure_ascii=False)
     if extraction:
         require(kind=='requirements','Only requirements support document extraction.')
@@ -515,9 +520,14 @@ def infer_once(req, feedback=None, policy=None, config=None):
         context=max(context,8192 if limit==4096 else 16384)
     if mode == 'child' or (kind == 'requirements' and mode == 'generate' and not extraction):
         limit=max(limit,4096)
+    if missing_inputs:
+        context=max(context,8192)
+        limit=3072
     if coding: limit=(4096 if (feedback or {}).get('more_output') else 2048) if web_typescript else 8192
     payload=dict(model=model,system=system,prompt=prompt,stream=False,think=False,keep_alive=0,
         options=dict(num_ctx=context,num_predict=limit,temperature=0.15,seed=req.get('variant',0)))
+    if missing_inputs:
+        payload['format']=SCHEMA
     if coding:
         if web_typescript:
             payload['format']={'type':'object','required':['lines'],'additionalProperties':False,
@@ -679,6 +689,8 @@ def infer_once(req, feedback=None, policy=None, config=None):
         except ValueError as exc:
             raise BatchIssue(str(exc)) from exc
         return {'rows':rows,'model':model,'digest':PINS[model]}
+    if missing_inputs:
+        return {'text':text,'model':model}
     if model==WRITER and text.upper().startswith('HOLD'): raise ValueError(text[:400])
     if model==WRITER:
         if kind=='design':

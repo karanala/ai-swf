@@ -532,4 +532,24 @@
 
 **Proposal — Acceptance.** Retry Uber TypeScript generation from 2048 to 4096 output tokens, retain the context and retry limits, and pass only complete validated proposals to human review.
 
+### [F-0055](../features/F-0055.json) · Cited Ollama proposals for missing coding inputs
+
+**Proposal —** Implementation sequence
+
+1. Add the hold action and show citations and open questions in the existing review UI.
+2. Resolve revision-scoped inputs in Python and request bounded local Ollama output.
+3. Save the proposal in the existing impact review and keep the stage paused after application.
+4. Exercise valid and rejected proposals with synthetic data.
+
+**Proposal — Acceptance.** Show the proposal action on the empty-source coding hold, preserve saved code and approvals during proposal generation, reject malformed output, cap proposal attempts, and require a separate human resume after applying the reviewed changes.
+
+### [F-0056](../features/F-0056.json) · Return missing-input proposals as structured text
+
+**Proposal —** Implementation sequence
+
+1. Route missing-input output before the diagram-only branch.
+2. Exercise the production inference path with a synthetic structured model response.
+
+**Proposal — Acceptance.** A schema-conforming Ollama response for the missing-input command reaches the review workflow without passing through diagram validation.
+
 <!-- end:features -->

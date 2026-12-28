@@ -1073,6 +1073,8 @@ function reviewChange(i){
  modal(esc(t.id)+' · '+t.direction,
   (t.error?note(esc(t.error)+(t.tries>=4?' · Four attempts reached. Manual review required.':''),'warn'):'')+
   '<div class="compare"><div>Current<pre>'+esc(t.before)+'</pre></div><div>Proposed<pre>'+esc(t.proposal?.text||'No replacement proposed')+'</pre></div></div>'+
+  (t.proposal?.inputReferences?.length?'<p>Local model · '+esc(t.proposal.model)+'</p><p>Approved inputs · '+esc(t.proposal.inputReferences.join(' · '))+'</p>':'')+
+  (t.proposal?.openQuestions?.length?'<p>Open decisions</p><ul>'+t.proposal.openQuestions.map(q=>'<li>'+esc(q)+'</li>').join('')+'</ul>':'')+
   codeReview(t.proposal)+'<label class="form">Review rationale<textarea id="decisionNote">'+esc(t.note||'')+'</textarea></label>'+
   (f.busy?'Wait for proposal generation to finish.':(t.proposal?btn('acceptChange:'+i,f.approved[i]?'Approve revision':'Use draft','','primary'):'')+
   (i!==f.impact.i?btn('keepChange:'+i,'Keep current'):'')+btn('amendChange:'+i,'Edit proposal')));
@@ -1194,6 +1196,10 @@ function stageSetGate(f,i,reason,action){
  if(i===6)html+=note('C++ patch agent · Each unit follows its approved software requirement and detailed design. Human review required.');
  if(f.busy)return html+'<span id="batchCount" role="status">Generating locally</span>'+btn('pauseSet','Pause after this requirement');
  if(f.error)html+=note(esc(f.error),'warn');
+ if(i===6&&b&&f.error?.startsWith('HOLD: Coding agent returned empty source.')){
+  if(b.missingInputError)html+=note(esc(b.missingInputError),'warn');
+  if((b.missingInputTries||0)<4)html+=action('proposeMissingInputs','Ask Ollama to propose missing inputs');
+ }
  if(designs.includes(i)&&!f.pending)html+='<small>Automatic repair is on · Up to four retries per diagram, then a text design for review.</small>';
  if(b?.rows.some(r=>r.diagramAudit?.outcome==='text fallback'))html+=note(b.rows.filter(r=>r.diagramAudit?.outcome==='text fallback').length+' text fallback drafts · Check before approval.','warn');
  html+=skipOptions(f,i);

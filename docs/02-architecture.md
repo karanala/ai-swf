@@ -326,4 +326,12 @@ flowchart TB
 
 **Fact —** The local inference loop retries one truncated web coding response with a larger bounded output reservation and the same approved input. The checkpoint never receives partial model output.
 
+### [F-0055](../features/F-0055.json) · Cited Ollama proposals for missing coding inputs
+
+**Fact —** The coding hold UI queues a Python review-only command at the current Git revision. The supervisor passes the held unit's approved software requirement, ICD and LLD to the pinned local Ollama writer and validates its structured response. The existing impact review shows replacement text, host-supplied citations and open questions. Applying reviewed changes keeps coding paused for a separate resume.
+
+### [F-0056](../features/F-0056.json) · Return missing-input proposals as structured text
+
+**Fact —** The local inference adapter returns validated missing-input response text to the supervisor before the writer-specific PlantUML handling.
+
 <!-- end:features -->
