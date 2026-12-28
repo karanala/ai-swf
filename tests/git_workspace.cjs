@@ -31,7 +31,7 @@ async function request(route,opts){
  const b=JSON.parse(opts.body);
  let result;
  if(route==='/artifacts'){
-  result=JSON.parse(cp.execFileSync('/usr/bin/python3',['-I','-B','-c',driver,tmp],{cwd:base,input:opts.body,encoding:'utf8'}))
+  result=JSON.parse(cp.execFileSync((process.env.TN_PYTHON || 'python3'),['-I','-B','-c',driver,tmp],{cwd:base,input:opts.body,encoding:'utf8'}))
  }else throw Error('Unexpected browser inference request');
  return {ok:true,json:async()=>result}
 }
@@ -75,6 +75,21 @@ return (async()=>{
   assert(contentBoard(pipeline(),0).includes('tone-'+kind));
   assert(railItems(pipeline()).includes('tone-'+kind));
  }
+ const priorHead=s.gitHead,priorDesign=pipeline().approved[11].id,priorSource=pipeline().item;
+ await submitWorkflow({cmd:'reviseSource',item:'The pump shall stop when disabled.',why:'Synthetic source revision'});
+ await loadProject(id);
+ assert.equal(pipeline().item,'The pump shall stop when disabled.');
+ assert.equal(pipeline().sourceChange.previousGit,priorHead);
+ assert.equal(pipeline().sourceChange.previous['11'].id,priorDesign);
+ assert(Object.keys(pipeline().approved).length===0);assert.equal(nextStage(),0);
+ assert(flowPanel().includes('Stakeholder register'));
+ assert(specificationImpact(pipeline()).includes('Needs revalidation'));
+ const historical=await gitCall('load',{id,revision:priorHead});
+ assert.equal(historical.saved.pipeline.item,priorSource);
+ assert.equal(historical.saved.pipeline.approved['11'],priorDesign);
+ await flowAction('approve');await loadProject(id);
+ assert.equal(nextStage(),1);assert.equal(pipeline().pending.i,1);
+ assert(specificationImpact(pipeline()).includes('Awaiting review'));
  fields.projectProfile={value:'web'};fields.projectText.value='';
  notify=m=>{throw Error(m)};
  await createProject();

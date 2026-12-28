@@ -34,6 +34,10 @@ class CodingConfig:
                 .replace('{cpp_compiler}', self.compiler))
 
 
+def pending_web_stack(project_id):
+    return json.loads(CONFIG_PATH.read_text()).get('pending_web_stacks', {}).get(project_id)
+
+
 def resolve(project_id=None, policy=None):
     data = json.loads(CONFIG_PATH.read_text())
     if policy is not None and policy.policy.get('profile', {}).get('platform') == 'AUTOSAR_CLASSIC':

@@ -23,7 +23,11 @@ def candidate(saved,base=ROOT.parent/'.tn-git/web',level='SYS.2'):
         check(not path.is_symlink() and not path.parent.is_symlink(),'Linked files blocked.')
         source=json.loads(path.read_text())
         if source['project']!=name or source['approval']!=approval:continue
-        if source['profile'].get('engineering_policy')!=metadata:continue
+        if source['profile'].get('engineering_policy')!=metadata:
+            historical = (policy and policy.policy['policy_id']=='uber-web-typescript'
+                          and source['profile'].get('engineering_policy') is None
+                          and (path.parent/(level+'.review.json')).is_file())
+            if not historical:continue
         basis=digest([approval,source['profile'],source['pin']])
         if path.parent.name==basis[:16] and (path.parent/'SYS.2.json').is_file():
             matches.append((path.parent,source,basis))

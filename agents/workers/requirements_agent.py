@@ -2,6 +2,7 @@
 import json
 import re
 from ..core.base_agent import DraftAgent, Repair, check, check as require, validate
+from ..core.document_intelligence import is_heading
 from ..core.records import norm, now, segment, segments
 
 def extraction_request(req,agent):
@@ -85,6 +86,16 @@ class RequirementsAgent(DraftAgent):
             a,b=d['batches'][d['done']]
             check(len(d['rows'])==a and a<b<=len(parts) and d['tries']<4)
             sources=[dict(id=segment(n),text=parts[n]) for n in range(a,b)]
+            headings={r['id'] for r in sources if is_heading(r['text'])}
+            active=[r for r in sources if r['id'] not in headings]
+            if not active:
+                d['rows'].extend([[] for r in sources])
+                d.update(done=d['done']+1,tries=0,feedback='')
+                if b>=d.get('commentEnd',b):
+                    d.pop('commentEnd',None)
+                    d['comment']=''
+                checkpoint()
+                continue
             comment,feedback=d.get('comment',''),d.get('feedback','')
             d['tries']+=1
             if comment or feedback:
@@ -92,7 +103,7 @@ class RequirementsAgent(DraftAgent):
                                                        attempt=d['tries'],comment=comment,feedback=feedback))
             checkpoint()
             try:
-                out=request(dict(mode='extract',kind='requirements',workspace=True,sources=sources,
+                out=request(dict(mode='extract',kind='requirements',workspace=True,sources=active,
                     context=dict(before=parts[a-1] if a else '',after=parts[b] if b<len(parts) else ''),
                     comment=comment,feedback=feedback,variant=d['tries']-1))
                 if not isinstance(out,dict):
@@ -118,7 +129,8 @@ class RequirementsAgent(DraftAgent):
                 # Revalidate the full batch at the checkpoint boundary. Never
                 # commit partial rows, even if an alternate caller supplied them.
                 try:
-                    rows=self.checked_rows(json.dumps(rows),[r['id'] for r in sources])
+                    rows=self.checked_rows(json.dumps(rows),[r['id'] for r in active])
+                    rows.update({key:[] for key in headings})
                 except (ValueError,TypeError) as e:
                     # checked_rows emits controlled, segment-specific validation errors.
                     raise Repair(str(e)[:400]) from None

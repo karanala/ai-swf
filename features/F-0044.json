@@ -1,0 +1,11 @@
+{
+  "id": "F-0044",
+  "title": "Conservative semantic segmentation and heading-aware extraction",
+  "architecture": "Preserve source offsets while merging obvious wrapped continuations for new documents and exclude recognized standalone headings from inference without changing existing checkpoint IDs.",
+  "story": "As an engineer I can resume extraction past recognized headings and retain original source evidence.",
+  "acceptance": "Wrapped source reconstruction and heading exclusion preserve exact source coverage and existing segment IDs in synthetic fixtures.",
+  "steps": ["Merge bounded wrapped continuations for new source plans.", "Classify recognized standalone headings before inference.", "Retain empty rows and existing checkpoint boundaries."],
+  "cloud": "Local only; Docling integration, original AUTOSAR identifier mapping and semantic qualification remain pending.",
+  "files": ["agents/core/document_intelligence.py", "agents/core/supervisor.py", "agents/workers/requirements_agent.py"],
+  "tests": ["tests/document_intelligence.py"]
+}

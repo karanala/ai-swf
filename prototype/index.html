@@ -270,7 +270,7 @@ function modal(title,content){$('pop').classList.remove('wide');focusBack=docume
 function nav(){
 const links=Object.entries(screens).filter(([k])=>s.project||k==='overview'||k==='agents').map(([k,v])=>`<button data-a="go:${k}" class="nav ${s.view===k?'chosen':''}">${ico(k==='flow'||k==='agents'?'spark':k,18)}${v}</button>`).join('');
 return `<div id="shade" data-a="menu"></div><aside><div class="brand"><svg aria-hidden="true" viewBox="0 0 36 36"><path fill="#079686" d="M1 6h34l-5 8H6z"/><path fill="#055e59" d="M9 17h10l-5 14z"/><path fill="#24c1a5" d="M20 17h8l-9 14h-5z"/></svg>kbuildbot</div><nav aria-label="Workspace">${links}</nav><div class="grow"></div><div class="user"><span class="avatar">PE</span><div><b>Pilot engineer</b><small>Single local profile</small></div></div></aside>`}
-function bar(){return `<header>${btn('menu','','panel','square','aria-label="Toggle navigation"')}<b class="kbWord">kbuildbot</b>${btn('projects',esc(s.project?.name||'Projects'),'','btn projectButton','title="Switch projects"')}${btn('newProject','New project','plus','link')}<span class="grow"></span>${btn('chat',liveOllama?'ask kbot':'Local only','spark','primary')}</header>`}
+function bar(){return `<header>${btn('menu','','panel','square','aria-label="Toggle navigation"')}<b class="kbWord">kbuildbot</b>${btn('projects',esc(s.project?.name||'Projects'),'','btn projectButton','title="Switch projects"')}${btn('newProject','New project','plus','link')}${s.project?btn('specification','Input specification','file','link'):''}<span class="grow"></span>${btn('chat',liveOllama?'ask kbot':'Local only','spark','primary')}</header>`}
 function heading(title,sub,actions=''){return `<div class="heading"><div><h1>${title}</h1><p class="row">${sub}</p></div><div class="row">${actions}</div></div>`}
 function data(headers,rows){return `<div class="scroll"><table class="data"><thead><tr>${headers.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${rows.map(row=>'<tr>'+row.map(cell=>'<td>'+cell+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`}
 function syncCard(){
@@ -586,6 +586,53 @@ function sourcePart(f,i){
 const assistantLabels={requirements:'requirement',design:'PlantUML',code:'C++',tests:'test'};
 const assistantRoles={requirements:'Requirements author',design:'Architect',code:'C++ coding agent',tests:'Test designer'};
 
+// prototype/ui/specification.js
+function specificationImpact(f){
+ const change=f.sourceChange;
+ if(!change)return '';
+ const rows=Object.entries(change.previous).map(([key,prior])=>{
+  const i=Number(key),current=f.approved[i],draft=f.pending?.i===i?f.pending:null;
+  const old=f.history.find(record=>record.id===prior.id);
+  let result='Needs revalidation';
+  if(current||draft){
+   const before=old?.register?.map(x=>x.text)||[old?.text];
+   const after=current?.register?.map(x=>x.text)||(draft&&f.batch?.i===i?f.batch.rows.map(x=>x.text):[(current||draft).text]);
+   const counts=new Map();
+   for(const text of before)counts.set(text,(counts.get(text)||0)+1);
+   let equal=0;
+   for(const text of after)if(counts.get(text)>0){equal++;counts.set(text,counts.get(text)-1)}
+   result=(current?'Approved for revised source':'Awaiting review')+' · '+equal+' exact matches, '+(after.length-equal)+' new or changed, '+(before.length-equal)+' previous without a match';
+  }
+  return [esc(stageName(i)),snapshotLink(prior.id),esc(prior.count),esc(result)]
+ });
+ return '<details><summary>Source change · Downstream revalidation</summary><p>'+esc(change.reason)+'</p>'+
+  (change.previousRoot?'<p>Previous source '+snapshotLink(change.previousRoot)+'</p>':'')+
+  '<small>Previous Git revision '+esc(change.previousGit||'')+' · Text matches do not establish consistency or equivalence.</small>'+
+  (rows.length?data(['Stage','Previous approval','Artifacts','Current review'],rows):'<p>No previous stage approvals.</p>')+
+  '</details>'
+}
+function openSpecification(){
+ if(!s.project)return;
+ const f=pipeline(),source=f.fullSource||f.item||'';
+ const editable=gitEnabled&&!s.background&&!f.busy&&!f.impact&&!gitSaving;
+ modal('Input specification · '+esc(s.project.name),
+  '<p>'+esc(s.project.origin||'Reviewed text')+' · '+esc(f.root||'Draft source')+'</p>'+
+  '<label class="form">Source text<textarea id="specificationText" rows="14" '+(editable?'':'readonly')+'>'+esc(source)+'</textarea></label>'+
+  (editable?'<label class="form">Change rationale<textarea id="specificationReason" rows="2" maxlength="800"></textarea></label>'+
+   '<small>Saving starts a new source revision. Previous approvals stay in Git history. Requirements, design, code and tests return through their review gates.</small>'+
+   btn('saveSpecification','Save revision and start revalidation','','primary'):
+   '<small>Pause generation or finish the open review before editing.</small>')+specificationImpact(f));
+}
+async function saveSpecification(){
+ const item=$('specificationText').value,why=$('specificationReason').value.trim();
+ if(!item.trim()||!why)return notify('Enter a source specification and change rationale.');
+ if(item.trim()===(pipeline().fullSource||pipeline().item||'').trim())return notify('The specification is unchanged.');
+ if(!confirm('Save a new source revision and send previous artifacts through review again?'))return;
+ if(await command('reviseSource',{item,why})){
+  $('pop').close();s.branch=0;s.selected=0;navigate('flow')
+ }
+}
+
 // prototype/ui/web_review.js
 const webReviews=new Map();
 function webReviewLink(){
@@ -747,7 +794,7 @@ function codeReview(r){
   '<p>Git revision <code>'+esc(m.revision)+'</code></p>'+
   (m.policy?'<p>Policy '+esc(m.policy.policy_id)+' · '+esc(m.policy.version)+'</p>':'')+
   m.sources.map(x=>'<div><b>'+esc(x.id)+'</b><pre class="projectText">'+esc(x.text)+'</pre></div>').join('')+'</details>':'';
- return '<div class="pad">'+tag((r.language==='c11'?'Classic AUTOSAR C11':'C++')+' · '+esc(r.requirement_id))+context+'<p>Clang syntax checked · Review behavior and MISRA rules manually.</p>'+
+ return '<div class="pad">'+tag((r.language==='typescript'?'TypeScript':r.language==='c11'?'Classic AUTOSAR C11':'C++')+' · '+esc(r.requirement_id))+context+(r.language==='typescript'?'<p>Node.js syntax checked · Review behavior, types and dependencies.</p>':'<p>Clang syntax checked · Review behavior and MISRA rules manually.</p>')+
  (ds.length?note('Proposed deviations · Review before deciding','warn')+'<pre class="projectText">'+esc(JSON.stringify(ds,null,2))+'</pre>':'<small>No deviations proposed</small>')+
  '<details><summary>Unified diff</summary><pre class="projectText">'+esc(r.patch.unified_diff)+'</pre></details></div>'
 }
@@ -1452,7 +1499,7 @@ function projectView(){
   return heading('Background generation',esc(s.project.name))+
    section('Running locally','<div class="pad stack"><span id="liveCount">'+esc(label)+'</span><progress id="liveStage"></progress><small>Progress refreshes automatically. You can close this window.</small>'+'<div class="row">'+btn('go:requirements','Requirements','requirements','primary')+btn('go:design','Design','design','primary')+btn('go:trace','Traceability','trace')+btn('pauseRecovery','Pause after current draft')+'</div></div>')+syncCard()
  }
- if(s.view==='flow'||s.view==='overview')return webReviewLink()+gitCard()+syncCard()+flowPanel();
+ if(s.view==='flow'||s.view==='overview')return webReviewLink()+gitCard()+syncCard()+specificationImpact(pipeline())+flowPanel();
  if(s.background)return '<div class="assistBar" id="liveBrowse">'+tag('Read-only · Live')+'<span>New drafts appear automatically. Saving an edit pauses generation.</span>'+btn('go:flow','Live progress','spark')+btn('go:requirements','Requirements')+btn('go:design','Design')+'</div>'+artifactBrowser();
  return artifactBrowser()
 }
@@ -1530,6 +1577,8 @@ async function handle(a){
  }
 let [cmd,id]=a.split(':'),i=Number(id);
 if(cmd==='agent')return agentCommand(id);
+if(cmd==='specification')return openSpecification();
+if(cmd==='saveSpecification')return saveSpecification();
 if(gitSaving&&cmd!=='docPause'&&cmd!=='pauseSet')return notify('Saving to local Git…');
 if(['revise','saveUnit','proposeChanges','inspectChange','acceptChange','keepChange','amendChange','dropChanges','applyChanges'].includes(cmd))return impactAction(cmd,i);
 if(s.pipeline?.impact&&['docSave','docResume','reopenSet','discardSet','upgradeSet','textDesign'].includes(cmd))return;

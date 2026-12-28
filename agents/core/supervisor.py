@@ -4,6 +4,8 @@ import re
 from .base_agent import check, DiagramError, Repair
 from .records import js,now,segment,itemkey,joined,norm,register,plan,segments,metadata
 from .registry import WORKERS, STAGES, dispatch
+from .document_intelligence import semantic_plan
+from .virtual_context import paged_draft, InputOverflow, OutputTruncated
 
 ORDER=list(STAGES)
 ROLES=dict(requirements='Requirements author',design='Architect',code='C++ coding agent',tests='Test designer')
@@ -139,8 +141,8 @@ class Workflow:
                   'Finish all chunks before approval.')
             rows=register(d)
             check(rows or cmd=='reject','No stakeholder requirements.')
-            extra.update(register=rows,digest=d['digest'],ends=d['ends'])
-            p=dict(text=joined(rows,0),model=d['model'],sources=self.sources(i))
+            extra.update(register=rows,digest=d.get('digest',''),ends=d['ends'])
+            p=dict(text=joined(rows,0),model=d.get('model','deterministic heading classification'),sources=self.sources(i))
         else:
             p=f.get('pending')
             check(p and p['i']==i,'No pending proposal for this stage.')
@@ -149,13 +151,16 @@ class Workflow:
                 check(b['i']==i and p['ctx']==b['basis']==self.basis(i) and p['text']==joined(b['rows'],i))
                 self.validate_rows(i,b['rows'],True)
                 extra.update(register=b['rows'],guidance=b.get('guidance',''))
-                del f['batch']
             else:
                 check(p['ctx']==js([self.stamp(i),self.sources(i)]))
+        if cmd=='approve' and (p.get('virtualContextReview') or any(r.get('virtualContextReview') for r in extra.get('register',[]))):
+            check('reconciled' in why.lower(), 'Review all paged proposals and record reconciliation in approval rationale.')
         check(p['sources']==self.sources(i))
         rid=STAGES[i]['id']+'@G'+str(len(self.history)+1)
         a=dict(cmd=cmd,id=rid,actor='Pilot engineer',at=now(),why=why,root=f['root'],parents=self.parents(i),
                sources=p['sources'],model=p['model'],text=p['text'],**extra,**metadata(p))
+        if d and i!=0:
+            del f['batch']
         f['pending']=None
         if cmd=='reject':
             self.history.append(a)
@@ -183,7 +188,7 @@ class Workflow:
         entry=dict(id=root,text=item,validation=f['validation'],cmd='start',why=why,actor='Pilot engineer',at=now())
         if project.get('factoryProfile') or args.get('allNeeds') or len(item.encode('utf-16-le'))>900 or re.search(r'\n|[.!?;]\s+\S|\b(and|also)\b',item,re.I):
             entry['origin']=project.get('origin','Reviewed text')
-            f['doc']=dict(plan(item,root),origin=entry['origin'])
+            f['doc']=dict(semantic_plan(item,root),origin=entry['origin'])
         elif project['type']=='Stakeholder requirement':
             root='NEED-01@G'+str(len(self.history)+1)
             f['root']=root
@@ -194,14 +199,46 @@ class Workflow:
         self.history.append(entry)
         self.log('Approved source · '+root)
 
+    def revise_source(self, args, why):
+        f = self.f
+        item = args['item'].strip()
+        check(item and why and len(why) <= 800, 'Enter revised source and a change rationale.')
+        current = f.get('fullSource') or f['item']
+        check(item != current, 'The specification is unchanged.')
+        check(not f.get('impact'), 'Finish the open artifact change review first.')
+        previous = {}
+        for stage, record in self.ap.items():
+            previous[stage] = dict(id=record['id'], count=len(record.get('register') or [record]))
+        # The previous Git revision retains all approvals, partial drafts and citations.
+        change = dict(previousRoot=f.get('root'), previousGit=args.get('expected'),
+                      previous=previous, reason=why)
+        validation = f.get('validation', False)
+        self.ap.clear()
+        self.s['changes'].clear()
+        for req in self.s['req']:
+            req.update(history=[], requests=[])
+            for key in ('body', 'status', 'source', 'rationale'):
+                req.pop(key, None)
+        for key in ('doc', 'batch', 'legacySet', 'diagramAudit', 'fullSource',
+                    'resumeFormat', 'resumeHint', 'continueAfterApproval'):
+            f.pop(key, None)
+        self.start(dict(item=item, validation=validation, allNeeds=True), why)
+        change['root'] = f['root']
+        f['sourceChange'] = change
+        self.history[-1]['sourceChange'] = change
+        self.log('Source revised · Revalidate previously approved stages')
+        return True
+
     def prepare(self,args):
         cmd=args['cmd']
         if self.s['project'].get('factoryProfile'):
             from .project_profile import profile
             check(self.s['project']['factoryProfile']==profile(),'Agent configuration changed. Review before continuing.')
-            check('0' not in self.ap,'Use the web review workflow.')
+            check(cmd=='reviseSource' or '0' not in self.ap,'Use the web review workflow.')
         f=self.f
         why=args.get('why','').strip()
+        if cmd=='reviseSource':
+            return self.revise_source(args,why)
         self.guidance=args.get('guidance','').strip()
         self.skip=args.get('skip','')
         check(self.skip in ('','one','rest','diagrams') and len(self.guidance)<=800)
@@ -329,19 +366,26 @@ class Workflow:
         check(p.get('model') and p.get('text','').strip() and not p['text'].upper().startswith('HOLD'),
               'Local response held. Review this artifact.')
         if 'coding' in payload:
-            check(p.get('language') in ('cpp17','cpp20','cpp23','c11') and p.get('requirement_id')==payload['coding']['requirement_id']
+            check(p.get('language') in ('cpp17','cpp20','cpp23','c11','typescript') and p.get('requirement_id')==payload['coding']['requirement_id']
                   and p.get('patch',{}).get('unified_diff') and isinstance(p['patch'].get('deviation_proposals'),list),
                   'Missing language-specific code patch.')
         return p
 
     def fit(self,sources,target):
-        return WORKERS['decomposition'].fit(sources,target,self.ask)
+        return WORKERS['decomposition'].fit_legacy(sources,target,self.ask)
 
     def coding(self,k):
         return WORKERS['coding'].context(self.ap,k,bool(self.f.get('doc')),self.unit(6,k))
 
     def draft(self,i,payload,state,text_only=False):
-        return dispatch(i,payload,state,text_only,self.guidance,self.ask,self.render,self.checkpoint)
+        try:
+            if len(js(payload['sources']).encode())>WORKERS['decomposition'].config['source_budget']:
+                raise InputOverflow('Source interface budget exceeded.')
+            return dispatch(i,payload,state,text_only,self.guidance,self.ask,self.render,self.checkpoint)
+        except (InputOverflow, OutputTruncated):
+            if payload['kind'] not in ('requirements','tests'):
+                raise
+            return paged_draft(payload,state,self.ask,self.checkpoint,self.paused)
 
     def single(self,i):
         f=self.f
@@ -350,7 +394,6 @@ class Workflow:
         ctx=js([self.stamp(i),sources])
         f.update(attempts=f['attempts']+1,resumeFormat=self.skip,resumeHint=self.guidance)
         self.checkpoint()
-        check(len(js(sources).encode())<=13500,'Approved set exceeds model budget.')
         target=dict(id=st['id'],type=st['type'],title=st['name'],text='')
         instruction='Generate a new '+st['name']+' for the approved item. Use only approved sources. Respect the selected abstraction level. '+self.guidance
         payload=dict(kind=st['kind'],workspace=True,mode='generate',target=target,sources=sources,

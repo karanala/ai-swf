@@ -10,6 +10,11 @@ class DecompositionAgent(DraftAgent):
         return infer(payload)
 
     def fit(self,sources,target,ask):
+        """Preserve authoritative inputs for virtual-context callers."""
+        return sources,[]
+
+    def fit_legacy(self,sources,target,ask):
+        """Explicit compatibility path; notes are not lossless context."""
         if len(js(sources).encode())<=self.config['source_budget']:
             return sources,[]
         bounded,notes=[],[]

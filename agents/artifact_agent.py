@@ -168,7 +168,7 @@ def main(args):
         state.update(failures=0,head=None,status='Starting')
         write(status,state)
     check(MAC['HELPER'].is_file())
-    job=dict(Label=LABEL,ProgramArguments=[str(MAC['HELPER']),'/usr/bin/python3','-I','-B',
+    job=dict(Label=LABEL,ProgramArguments=[str(MAC['HELPER']),__import__('os').environ.get('TN_PYTHON', __import__('sys').executable),'-I','-B',
              str(ROOT/'tools/artifact_agent.py'),'--watch'],RunAtLoad=True)
     PLIST.write_bytes(plistlib.dumps(job))
     subprocess.run(['/bin/launchctl','bootstrap',MAC['DOMAIN'],str(PLIST)],check=True)

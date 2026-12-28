@@ -258,4 +258,32 @@ flowchart TB
 
 **Fact —** Checkpoint saves reuse successful credential scans for identical strings within one transaction and reuse Git reads for workspace and project metadata. Snapshot verification and Git journal transitions remain intact.
 
+### [F-0038](../features/F-0038.json) · Align Uber coding with its approved web architecture
+
+**Fact —** Uber uses its existing approved web architecture without a MISRA C++ policy mapping. The coding entry point holds generation and validation while its web implementation stack is undecided. Other project policy mappings and compiler settings are preserved.
+
+### [F-0039](../features/F-0039.json) · Uber React and Node.js TypeScript proposals
+
+**Fact —** Uber selects a TypeScript proposal path with React for frontend components and Node.js for backend components. Local Node checks syntax before showing the diff at the existing human gate. Historical approved web architecture receipts remain readable.
+
+### [F-0040](../features/F-0040.json) · Return validated TypeScript patches from live generation
+
+**Fact —** Run source validation for every configured coding language even when language-specific diagnostics are disabled.
+
+### [F-0041](../features/F-0041.json) · Editable project source with downstream revalidation
+
+**Fact —** The project header opens the saved specification. An explicit source revision command saves the new text and rationale in local Git, records the previous Git revision and approval inventory, and starts source extraction. Previous approval records remain accessible. A stage comparison shows exact text matches and differences while human gates control new approvals.
+
+### [F-0042](../features/F-0042.json) · Virtual context budget and checkpointed page drafts
+
+**Fact —** Central physical budget preflight; lossless source pages and adaptive splits for oversized requirement and test drafts, with existing workspace checkpoints and explicit human reconciliation.
+
+### [F-0043](../features/F-0043.json) · Configurable Python runtime and Python 3.12 compatibility
+
+**Fact —** Configurable Python interpreter selection through TN_PYTHON across artifact agents, replay workers and regression tests.
+
+### [F-0044](../features/F-0044.json) · Conservative semantic segmentation and heading-aware extraction
+
+**Fact —** Preserve source offsets while merging obvious wrapped continuations for new documents and exclude recognized standalone headings from inference without changing existing checkpoint IDs.
+
 <!-- end:features -->

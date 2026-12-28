@@ -1,0 +1,11 @@
+{
+  "id": "F-0038",
+  "title": "Align Uber coding with its approved web architecture",
+  "architecture": "Uber uses its existing approved web architecture without a MISRA C++ policy mapping. The coding entry point holds generation and validation while its web implementation stack is undecided. Other project policy mappings and compiler settings are preserved.",
+  "story": "As the Uber project owner I can keep the approved web architecture visible and prevent generation in a language the project has not approved.",
+  "acceptance": "Remove the Uber C++ override and policy mapping, reject coding before inference with a clear stack decision hold, and retain the existing BCM and AAD routes.",
+  "steps": ["Inspect Uber architecture and its review record.","Remove the stale C++ routing and record the pending web stack decision.","Exercise project isolation and the coding hold."],
+  "cloud": "The project-specific coding decision remains configuration. No external service is added.",
+  "files": ["agents/coding_config.py", "agents/config/coding.json", "agents/policies/project_policies.json", "agents/runtime.py"],
+  "tests": ["tests/web_coding_policy.py"]
+}

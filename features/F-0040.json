@@ -1,0 +1,11 @@
+{
+  "id": "F-0040",
+  "title": "Return validated TypeScript patches from live generation",
+  "architecture": "Run source validation for every configured coding language even when language-specific diagnostics are disabled.",
+  "story": "As the Uber engineer I can review a typed patch returned by the local coding worker.",
+  "acceptance": "A structured TypeScript model response returns a syntax-checked patch without any approval result.",
+  "steps": ["Separate diagnostic logging from required code validation.","Run the TypeScript generation regression with a synthetic model response."],
+  "cloud": "No infrastructure or external service changes.",
+  "files": ["agents/runtime.py"],
+  "tests": ["tests/web_coding_policy.py"]
+}

@@ -280,4 +280,46 @@
 
 **Proposal — Acceptance.** Restore exact saved rows and source offsets after reopening the repository, preserve earlier revisions and approval state, and reject credential-like content before publication.
 
+### [F-0038](../features/F-0038.json) · Align Uber coding with its approved web architecture
+
+**Fact —** Executable checks · [tests/web_coding_policy.py](../tests/web_coding_policy.py)
+
+**Proposal — Acceptance.** Remove the Uber C++ override and policy mapping, reject coding before inference with a clear stack decision hold, and retain the existing BCM and AAD routes.
+
+### [F-0039](../features/F-0039.json) · Uber React and Node.js TypeScript proposals
+
+**Fact —** Executable checks · [tests/web_coding_policy.py](../tests/web_coding_policy.py)
+
+**Proposal — Acceptance.** Route only Uber to TypeScript, reject invalid syntax, keep the existing human gate and preserve historical architecture decisions.
+
+### [F-0040](../features/F-0040.json) · Return validated TypeScript patches from live generation
+
+**Fact —** Executable checks · [tests/web_coding_policy.py](../tests/web_coding_policy.py)
+
+**Proposal — Acceptance.** A structured TypeScript model response returns a syntax-checked patch without any approval result.
+
+### [F-0041](../features/F-0041.json) · Editable project source with downstream revalidation
+
+**Fact —** Executable checks · [tests/git_workspace.cjs](../tests/git_workspace.cjs)
+
+**Proposal — Acceptance.** Open the exact saved source, reject unchanged or unreviewed edits, regenerate through existing approval gates and reopen the previous Git revision with its original source and approvals.
+
+### [F-0042](../features/F-0042.json) · Virtual context budget and checkpointed page drafts
+
+**Fact —** Executable checks · [tests/virtual_context.py](../tests/virtual_context.py)
+
+**Proposal — Acceptance.** Unicode reconstruction, typed overflow, adaptive splitting and cached page resumption exercised with synthetic fixtures.
+
+### [F-0043](../features/F-0043.json) · Configurable Python runtime and Python 3.12 compatibility
+
+**Fact —** Executable checks · [tests/python_runtime.py](../tests/python_runtime.py)
+
+**Proposal — Acceptance.** Configured interpreter validation, workflow execution, project recovery and full offline regression checks pass.
+
+### [F-0044](../features/F-0044.json) · Conservative semantic segmentation and heading-aware extraction
+
+**Fact —** Executable checks · [tests/document_intelligence.py](../tests/document_intelligence.py)
+
+**Proposal — Acceptance.** Wrapped source reconstruction and heading exclusion preserve exact source coverage and existing segment IDs in synthetic fixtures.
+
 <!-- end:features -->

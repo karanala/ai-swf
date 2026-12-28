@@ -1,0 +1,24 @@
+{
+  "id": "F-0042",
+  "title": "Virtual context budget and checkpointed page drafts",
+  "architecture": "Central physical budget preflight; lossless source pages and adaptive splits for oversized requirement and test drafts, with existing workspace checkpoints and explicit human reconciliation.",
+  "story": "As an engineer I can process large source specifications through existing extraction checkpoints without silent downstream source condensation.",
+  "acceptance": "Unicode reconstruction, typed overflow, adaptive splitting and cached page resumption exercised with synthetic fixtures.",
+  "steps": [
+    "Preserve authoritative source text.",
+    "Plan final payload budget.",
+    "Checkpoint page proposals and require reconciliation rationale."
+  ],
+  "cloud": "Local only; automatic dependency resolution, global semantic reconciliation and full provider integration remain unimplemented.",
+  "files": [
+    "agents/core/virtual_context.py",
+    "agents/runtime.py",
+    "agents/workers/decomposition_agent.py",
+    "agents/core/supervisor.py",
+    "agents/core/records.py",
+    "docs/18-virtual-context-manager.md"
+  ],
+  "tests": [
+    "tests/virtual_context.py"
+  ]
+}

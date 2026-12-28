@@ -1,0 +1,23 @@
+{
+  "id": "F-0043",
+  "title": "Configurable Python runtime and Python 3.12 compatibility",
+  "architecture": "Configurable Python interpreter selection through TN_PYTHON across artifact agents, replay workers and regression tests.",
+  "story": "As an engineer I can run Teamingneers with Python 3.12 without replacing the operating system Python.",
+  "acceptance": "Configured interpreter validation, workflow execution, project recovery and full offline regression checks pass.",
+  "steps": [
+    "Configure Python 3.12 runtime.",
+    "Remove hardcoded system Python references.",
+    "Validate configurable interpreter selection.",
+    "Execute complete regression checks."
+  ],
+  "cloud": "Local runtime compatibility only; cloud and installed background service qualification remain pending.",
+  "files": [
+    "agents/artifact_agent.py",
+    "replay/ui_fixture.cjs",
+    "tests/git_workspace.cjs",
+    "tests/resume.cjs"
+  ],
+  "tests": [
+    "tests/python_runtime.py"
+  ]
+}

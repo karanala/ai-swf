@@ -1,0 +1,20 @@
+{
+  "policy_id": "uber-web-typescript",
+  "version": "1.0.0",
+  "language": "TypeScript",
+  "coding_standard": "Uber web project policy",
+  "profile": {
+    "platform": "WEB_TYPESCRIPT",
+    "frontend": "React with TypeScript",
+    "backend": "Node.js with TypeScript"
+  },
+  "agent_rules": {
+    "architecture": ["Preserve approved rider and driver views, REST commands, and WebSocket updates."],
+    "design": ["Identify the intended frontend or backend component and preserve approved interfaces."],
+    "code": ["Use React for frontend modules and Node.js for backend modules. Propose source for human review."]
+  },
+  "verification": {
+    "syntax_check": "Local Node.js without execution",
+    "human_signoff_required": true
+  }
+}

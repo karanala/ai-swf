@@ -361,4 +361,74 @@
 
 **Proposal — Acceptance.** Restore exact saved rows and source offsets after reopening the repository, preserve earlier revisions and approval state, and reject credential-like content before publication.
 
+### [F-0038](../features/F-0038.json) · Align Uber coding with its approved web architecture
+
+**Proposal —** Implementation sequence
+
+1. Inspect Uber architecture and its review record.
+2. Remove the stale C++ routing and record the pending web stack decision.
+3. Exercise project isolation and the coding hold.
+
+**Proposal — Acceptance.** Remove the Uber C++ override and policy mapping, reject coding before inference with a clear stack decision hold, and retain the existing BCM and AAD routes.
+
+### [F-0039](../features/F-0039.json) · Uber React and Node.js TypeScript proposals
+
+**Proposal —** Implementation sequence
+
+1. Map Uber to the approved TypeScript stack.
+2. Generate a TypeScript module and validate syntax without running it.
+3. Show the diff for human review and exercise the three project policy routes.
+
+**Proposal — Acceptance.** Route only Uber to TypeScript, reject invalid syntax, keep the existing human gate and preserve historical architecture decisions.
+
+### [F-0040](../features/F-0040.json) · Return validated TypeScript patches from live generation
+
+**Proposal —** Implementation sequence
+
+1. Separate diagnostic logging from required code validation.
+2. Run the TypeScript generation regression with a synthetic model response.
+
+**Proposal — Acceptance.** A structured TypeScript model response returns a syntax-checked patch without any approval result.
+
+### [F-0041](../features/F-0041.json) · Editable project source with downstream revalidation
+
+**Proposal —** Implementation sequence
+
+1. Add the project specification viewer and editor.
+2. Record the prior source and stage approvals and regenerate from a new source revision.
+3. Show stage-level comparison and exercise saved revision history through the local workflow.
+
+**Proposal — Acceptance.** Open the exact saved source, reject unchanged or unreviewed edits, regenerate through existing approval gates and reopen the previous Git revision with its original source and approvals.
+
+### [F-0042](../features/F-0042.json) · Virtual context budget and checkpointed page drafts
+
+**Proposal —** Implementation sequence
+
+1. Preserve authoritative source text.
+2. Plan final payload budget.
+3. Checkpoint page proposals and require reconciliation rationale.
+
+**Proposal — Acceptance.** Unicode reconstruction, typed overflow, adaptive splitting and cached page resumption exercised with synthetic fixtures.
+
+### [F-0043](../features/F-0043.json) · Configurable Python runtime and Python 3.12 compatibility
+
+**Proposal —** Implementation sequence
+
+1. Configure Python 3.12 runtime.
+2. Remove hardcoded system Python references.
+3. Validate configurable interpreter selection.
+4. Execute complete regression checks.
+
+**Proposal — Acceptance.** Configured interpreter validation, workflow execution, project recovery and full offline regression checks pass.
+
+### [F-0044](../features/F-0044.json) · Conservative semantic segmentation and heading-aware extraction
+
+**Proposal —** Implementation sequence
+
+1. Merge bounded wrapped continuations for new source plans.
+2. Classify recognized standalone headings before inference.
+3. Retain empty rows and existing checkpoint boundaries.
+
+**Proposal — Acceptance.** Wrapped source reconstruction and heading exclusion preserve exact source coverage and existing segment IDs in synthetic fixtures.
+
 <!-- end:features -->

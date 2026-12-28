@@ -238,4 +238,32 @@ flowchart LR
 
 **Proposal —** The optimization uses per-request state only and requires no cloud storage changes.
 
+### [F-0038](../features/F-0038.json) · Align Uber coding with its approved web architecture
+
+**Proposal —** The project-specific coding decision remains configuration. No external service is added.
+
+### [F-0039](../features/F-0039.json) · Uber React and Node.js TypeScript proposals
+
+**Proposal —** Use the same pinned project policy and a local or isolated Node validation worker. No cloud calls are required.
+
+### [F-0040](../features/F-0040.json) · Return validated TypeScript patches from live generation
+
+**Proposal —** No infrastructure or external service changes.
+
+### [F-0041](../features/F-0041.json) · Editable project source with downstream revalidation
+
+**Proposal —** Keep the same project-scoped Git revisions and human approval commands. No cloud inference or external storage is introduced.
+
+### [F-0042](../features/F-0042.json) · Virtual context budget and checkpointed page drafts
+
+**Proposal —** Local only; automatic dependency resolution, global semantic reconciliation and full provider integration remain unimplemented.
+
+### [F-0043](../features/F-0043.json) · Configurable Python runtime and Python 3.12 compatibility
+
+**Proposal —** Local runtime compatibility only; cloud and installed background service qualification remain pending.
+
+### [F-0044](../features/F-0044.json) · Conservative semantic segmentation and heading-aware extraction
+
+**Proposal —** Local only; Docling integration, original AUTOSAR identifier mapping and semantic qualification remain pending.
+
 <!-- end:features -->

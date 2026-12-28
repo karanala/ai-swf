@@ -1,0 +1,28 @@
+{
+  "id": "F-0039",
+  "title": "Uber React and Node.js TypeScript proposals",
+  "architecture": "Uber selects a TypeScript proposal path with React for frontend components and Node.js for backend components. Local Node checks syntax before showing the diff at the existing human gate. Historical approved web architecture receipts remain readable.",
+  "story": "As the Uber engineer I can review local TypeScript proposals against the approved web architecture.",
+  "acceptance": "Route only Uber to TypeScript, reject invalid syntax, keep the existing human gate and preserve historical architecture decisions.",
+  "steps": [
+    "Map Uber to the approved TypeScript stack.",
+    "Generate a TypeScript module and validate syntax without running it.",
+    "Show the diff for human review and exercise the three project policy routes."
+  ],
+  "cloud": "Use the same pinned project policy and a local or isolated Node validation worker. No cloud calls are required.",
+  "files": [
+    "agents/config/coding.json",
+    "agents/core/browser_review.py",
+    "agents/core/supervisor.py",
+    "agents/policies/project_policies.json",
+    "agents/policies/uber-web-typescript.json",
+    "agents/runtime.py",
+    "agents/web_typescript.py",
+    "agents/workers/coding_agent.py",
+    "prototype/index.html",
+    "prototype/vault.py"
+  ],
+  "tests": [
+    "tests/web_coding_policy.py"
+  ]
+}

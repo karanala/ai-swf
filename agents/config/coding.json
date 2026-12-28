@@ -13,10 +13,6 @@
   "default_cpp_standard": 23,
   "compiler": "/usr/bin/clang++",
   "project_overrides": {
-    "9a7e96d5-f41e-4387-8935-25c0eb28552f": {
-      "standard": 23,
-      "allow_policy_extensions": true
-    },
     "a6e1f535-f0ce-4dd9-86b9-2d0e72b7bba2": {
       "standard": 23,
       "allow_policy_extensions": true
@@ -30,5 +26,6 @@
     "compiler": "/usr/bin/clang",
     "require_human_approval": true,
     "static_analysis_required": true
-  }
+  },
+  "pending_web_stacks": {}
 }

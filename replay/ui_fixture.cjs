@@ -1,7 +1,7 @@
 // Test-only dependency injection. No service, real repositories or models required.
 const cp=require('child_process'),readline=require('readline'),path=require('path');
 async function invoke(state,args,fetch,render,paused,checkpoint){
- const proc=cp.spawn('/usr/bin/python3',['-I','-B',path.join(__dirname,'worker_fixture.py')],{stdio:['pipe','pipe','inherit']});
+ const proc=cp.spawn((process.env.TN_PYTHON || 'python3'),['-I','-B',path.join(__dirname,'worker_fixture.py')],{stdio:['pipe','pipe','inherit']});
  const send=x=>proc.stdin.write(JSON.stringify(x)+'\n');
  const stream=readline.createInterface({input:proc.stdout});
  send({state,args,observe:args.observe});

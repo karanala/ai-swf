@@ -1,0 +1,11 @@
+{
+  "id": "F-0041",
+  "title": "Editable project source with downstream revalidation",
+  "architecture": "The project header opens the saved specification. An explicit source revision command saves the new text and rationale in local Git, records the previous Git revision and approval inventory, and starts source extraction. Previous approval records remain accessible. A stage comparison shows exact text matches and differences while human gates control new approvals.",
+  "story": "As an engineer I can edit a project specification and review requirements, design, code and tests against the revised input.",
+  "acceptance": "Open the exact saved source, reject unchanged or unreviewed edits, regenerate through existing approval gates and reopen the previous Git revision with its original source and approvals.",
+  "steps": ["Add the project specification viewer and editor.","Record the prior source and stage approvals and regenerate from a new source revision.","Show stage-level comparison and exercise saved revision history through the local workflow."],
+  "cloud": "Keep the same project-scoped Git revisions and human approval commands. No cloud inference or external storage is introduced.",
+  "files": ["agents/core/supervisor.py", "prototype/index.html", "prototype/ui/specification.js"],
+  "tests": ["tests/git_workspace.cjs"]
+}
