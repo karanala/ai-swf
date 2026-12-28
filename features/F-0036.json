@@ -1,0 +1,20 @@
+{
+  "id": "F-0036",
+  "title": "Cited approved context for Classic AUTOSAR C coding",
+  "architecture": "The local coding worker reads one verified project Git revision and resolves linked artifacts through a disposable SQLite index of approved records. The proposal stores the Git revision, policy and exact cited text, which the code review panel displays. Human decisions remain in the existing workflow.",
+  "story": "As an engineer I can inspect the approved context used by the Classic AUTOSAR C coding agent before deciding on its proposal.",
+  "acceptance": "Use exact approved Git text for linked coding inputs, reject missing or foreign context, show citations with the proposal and preserve the existing approval gate.",
+  "steps": [
+    "Resolve linked inputs against a verified local Git revision.",
+    "Send approved text to local inference and persist the citation record with the proposal.",
+    "Show citations in the existing code review panel and exercise isolation with synthetic Git data."
+  ],
+  "cloud": "A hosted implementation would use a verified tenant-scoped artifact reader and preserve revision and policy identifiers in each proposal. The disposable SQLite index needs no migration.",
+  "files": [
+    "agents/core/coding_memory.py",
+    "agents/core/records.py",
+    "agents/runtime.py",
+    "prototype/index.html"
+  ],
+  "tests": ["tests/coding_memory.py"]
+}

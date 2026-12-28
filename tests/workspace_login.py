@@ -1,6 +1,6 @@
 """Local-only login recovery policy with synthetic checkpoints."""
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 import runpy,unittest,plistlib
 
 root=Path(__file__).resolve().parents[1]
@@ -37,20 +37,26 @@ class LoginRecovery(unittest.TestCase):
         old['pipeline']['batch']['tries']=0
         self.assertFalse(runtime['eligible'](old))
 
-    def test_serial_recovery(self):
+    def test_startup_recovery(self):
         v=Mock()
-        v.service.side_effect=[dict(projects=[dict(project=dict(id=i)) for i in ['paused','ok','held','next']]),
-            dict(saved=checkpoint(resume=False)),dict(saved=checkpoint()),dict(saved=checkpoint(resume=False)),
-            ValueError('Journal hold'),dict(saved=checkpoint()),dict(saved=checkpoint(resume=False))]
+        v.service.side_effect=[
+            dict(projects=[dict(project=dict(id=i)) for i in ['paused','ok','held','next']]),
+            dict(head='paused',saved=checkpoint(resume=False)),
+            dict(head='ok',saved=checkpoint()),
+            ValueError('Journal hold'),
+            dict(head='next',saved=checkpoint()),
+        ]
         r=Recovery(v,'http://127.0.0.1:19552')
-        r.launch=Mock()
-        r.run()
-        self.assertEqual([c.args[0] for c in r.launch.call_args_list],['ok','next'])
+        workflow=Mock()
+        workflow.return_value.prepare.return_value=False
+        with patch.dict(r.command.__globals__, Workflow=workflow):
+            r.run()
+        self.assertEqual([c.args[0]['id'] for c in workflow.return_value.prepare.call_args_list],['ok','next'])
         self.assertIn('held',r.status['state'])
 
     def test_pause_only(self):
         r=Recovery(None,'http://127.0.0.1:19552')
-        r.status={'id':'test'}
+        r.jobs['test']={'state':'Running'}
         self.assertFalse(hasattr(r,'claim'))
         with self.assertRaises(ValueError):r.control('pauseRecovery','other')
         self.assertTrue(r.control('pauseRecovery','test')['pause'])

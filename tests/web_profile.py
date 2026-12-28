@@ -30,7 +30,7 @@ class Web(unittest.TestCase):
         a=dict(register=[dict(id='P',text='Reader can search.',refs=[2])])
         source=dict(approval=a,project='Demo',profile=profile,pin='fake')
         basis=digest([a,profile,'fake'])
-        with tempfile.TemporaryDirectory() as tmp,patch.dict(m['work'].__globals__,approved=lambda n:('head',a),api=lambda *a:self.fail('No inference before approval')):
+        with tempfile.TemporaryDirectory() as tmp,patch.dict(m['work'].__globals__,approved=lambda n:('head',a),git=lambda *args:json.dumps(dict(id='demo')),api=lambda *a:self.fail('No inference before approval')):
             f=Path(tmp)/'Demo'/basis[:16]
             f.mkdir(parents=True)
             m['save'](f/'source.json',source)

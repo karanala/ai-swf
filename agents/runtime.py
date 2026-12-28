@@ -643,7 +643,16 @@ def infer_once(req, feedback=None, policy=None, config=None):
 def worker_request(payload, *, project_id=None):
     with lease:
         try:
-            return monitored_infer(payload, policy_for(project_id), project_id)
+            policy = policy_for(project_id)
+            if (payload.get('kind') == 'code' and payload.get('mode') == 'generate'
+                    and policy and policy.policy.get('profile', {}).get('platform') == 'AUTOSAR_CLASSIC'):
+                from agents.core.coding_memory import approved_context
+                snapshot = vault.service(dict(action='load', id=project_id))
+                payload, evidence = approved_context(snapshot, project_id, payload)
+                evidence['policy'] = policy.get_metadata()
+                result = monitored_infer(payload, policy, project_id)
+                return dict(result, approved_context=evidence)
+            return monitored_infer(payload, policy, project_id)
         except DiagramIssue as exc:
             raise FLOW['DiagramError'](str(exc)) from exc
         except BatchIssue as exc:

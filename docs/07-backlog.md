@@ -322,4 +322,22 @@
 
 **Proposal — Acceptance.** A fresh web project retains its agent settings and stops after stakeholder approval. Duplicate names have independent keys. Require confirmation and a current revision before moving to Trash. Restore the same Git revision. Show distinct type colors in the rail and board.
 
+### [F-0035](../features/F-0035.json) · Classic AUTOSAR C coding path with preserved C++ support
+
+**Proposal —** As an engineer I can use the existing coding stage for a project mapped to Classic AUTOSAR C while keeping the existing C++ workflow and local approval gates.
+
+**Proposal — Acceptance.** Route the mapped C project to C11 policy and structured source/diff output. Reject invalid, cross-layer, generated, read-only and escaping paths. Check requirement tags, forbidden C constructs and local C11 syntax. Record NOT_VERIFIED for MISRA. Preserve the existing C++ contract and test. Ignore .bak files without changing them.
+
+### [F-0036](../features/F-0036.json) · Cited approved context for Classic AUTOSAR C coding
+
+**Proposal —** As an engineer I can inspect the approved context used by the Classic AUTOSAR C coding agent before deciding on its proposal.
+
+**Proposal — Acceptance.** Use exact approved Git text for linked coding inputs, reject missing or foreign context, show citations with the proposal and preserve the existing approval gate.
+
+### [F-0037](../features/F-0037.json) · Reduce repeated work in local Git checkpoint saves
+
+**Proposal —** As an engineer I can save extraction checkpoints with less overhead and resume from the same ordered source positions.
+
+**Proposal — Acceptance.** Restore exact saved rows and source offsets after reopening the repository, preserve earlier revisions and approval state, and reject credential-like content before publication.
+
 <!-- end:features -->

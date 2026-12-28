@@ -1,0 +1,11 @@
+{
+  "id": "F-0037",
+  "title": "Reduce repeated work in local Git checkpoint saves",
+  "architecture": "Checkpoint saves reuse successful credential scans for identical strings within one transaction and reuse Git reads for workspace and project metadata. Snapshot verification and Git journal transitions remain intact.",
+  "story": "As an engineer I can save extraction checkpoints with less overhead and resume from the same ordered source positions.",
+  "acceptance": "Restore exact saved rows and source offsets after reopening the repository, preserve earlier revisions and approval state, and reject credential-like content before publication.",
+  "steps": ["Profile a synthetic large checkpoint on disposable local Git.","Reuse string scans and Git reads within one save.","Exercise a restart, replay and rejected write."],
+  "cloud": "The optimization uses per-request state only and requires no cloud storage changes.",
+  "files": ["prototype/vault.py"],
+  "tests": ["tests/checkpoint_writes.py"]
+}

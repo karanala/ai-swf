@@ -246,4 +246,16 @@ flowchart TB
 
 **Fact —** New web projects save the twelve local agent configurations and code fingerprints in Git. Project IDs separate web checkpoints. A local worker processes a reviewed register and groups system rows by stakeholder links for architecture review. Git ref transactions move workspaces to reversible Trash. Type colors supplement trace labels.
 
+### [F-0035](../features/F-0035.json) · Classic AUTOSAR C coding path with preserved C++ support
+
+**Fact —** Classic AUTOSAR C projects mapped to the C policy use a separate C11 prompt contract, layer and path checks, source validation, compiler syntax checks, diff output and structured deviation proposals. The existing C++ generator and validators remain selected for C++ projects. The feature inventory ignores .bak files without reading or changing them. This package also captures workspace source edits pending from F-0034 because F-0034 could not synchronize while the watcher treated backup files as source.
+
+### [F-0036](../features/F-0036.json) · Cited approved context for Classic AUTOSAR C coding
+
+**Fact —** The local coding worker reads one verified project Git revision and resolves linked artifacts through a disposable SQLite index of approved records. The proposal stores the Git revision, policy and exact cited text, which the code review panel displays. Human decisions remain in the existing workflow.
+
+### [F-0037](../features/F-0037.json) · Reduce repeated work in local Git checkpoint saves
+
+**Fact —** Checkpoint saves reuse successful credential scans for identical strings within one transaction and reuse Git reads for workspace and project metadata. Snapshot verification and Git journal transitions remain intact.
+
 <!-- end:features -->

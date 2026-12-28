@@ -262,4 +262,22 @@
 
 **Proposal — Acceptance.** A fresh web project retains its agent settings and stops after stakeholder approval. Duplicate names have independent keys. Require confirmation and a current revision before moving to Trash. Restore the same Git revision. Show distinct type colors in the rail and board.
 
+### [F-0035](../features/F-0035.json) · Classic AUTOSAR C coding path with preserved C++ support
+
+**Fact —** Executable checks · [tests/autosar_c.py](../tests/autosar_c.py), [tests/coding_configuration.py](../tests/coding_configuration.py), [tests/extraction_recovery.py](../tests/extraction_recovery.py), [tests/parallel_projects.py](../tests/parallel_projects.py), [tests/long_source.cjs](../tests/long_source.cjs), [tests/web_profile.py](../tests/web_profile.py), [tests/workspace_login.py](../tests/workspace_login.py)
+
+**Proposal — Acceptance.** Route the mapped C project to C11 policy and structured source/diff output. Reject invalid, cross-layer, generated, read-only and escaping paths. Check requirement tags, forbidden C constructs and local C11 syntax. Record NOT_VERIFIED for MISRA. Preserve the existing C++ contract and test. Ignore .bak files without changing them.
+
+### [F-0036](../features/F-0036.json) · Cited approved context for Classic AUTOSAR C coding
+
+**Fact —** Executable checks · [tests/coding_memory.py](../tests/coding_memory.py)
+
+**Proposal — Acceptance.** Use exact approved Git text for linked coding inputs, reject missing or foreign context, show citations with the proposal and preserve the existing approval gate.
+
+### [F-0037](../features/F-0037.json) · Reduce repeated work in local Git checkpoint saves
+
+**Fact —** Executable checks · [tests/checkpoint_writes.py](../tests/checkpoint_writes.py)
+
+**Proposal — Acceptance.** Restore exact saved rows and source offsets after reopening the repository, preserve earlier revisions and approval state, and reject credential-like content before publication.
+
 <!-- end:features -->

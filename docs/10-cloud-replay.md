@@ -226,4 +226,16 @@ flowchart LR
 
 **Proposal —** Hosted migration requires tenant-scoped checkpoints, an authenticated retention policy, a single-worker lease and a versioned agent bundle. No remote storage enabled.
 
+### [F-0035](../features/F-0035.json) · Classic AUTOSAR C coding path with preserved C++ support
+
+**Proposal —** C toolchain, policy, source check and licensed static-analysis adapters need versioned deployment and tenant-scoped paths. No cloud services are used.
+
+### [F-0036](../features/F-0036.json) · Cited approved context for Classic AUTOSAR C coding
+
+**Proposal —** A hosted implementation would use a verified tenant-scoped artifact reader and preserve revision and policy identifiers in each proposal. The disposable SQLite index needs no migration.
+
+### [F-0037](../features/F-0037.json) · Reduce repeated work in local Git checkpoint saves
+
+**Proposal —** The optimization uses per-request state only and requires no cloud storage changes.
+
 <!-- end:features -->

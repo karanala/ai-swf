@@ -742,8 +742,12 @@ function validBatch(f,i,batch,complete){
 }
 function codeReview(r){
  if(!r?.patch)return '';
- const ds=r.patch.deviation_proposals;
- return '<div class="pad">'+tag('C++ · '+esc(r.requirement_id))+'<p>Clang syntax checked · Review behavior and MISRA rules manually.</p>'+
+ const ds=r.patch.deviation_proposals,m=r.approved_context;
+ const context=m?'<details><summary>Approved context used · '+m.sources.length+' citations</summary>'+
+  '<p>Git revision <code>'+esc(m.revision)+'</code></p>'+
+  (m.policy?'<p>Policy '+esc(m.policy.policy_id)+' · '+esc(m.policy.version)+'</p>':'')+
+  m.sources.map(x=>'<div><b>'+esc(x.id)+'</b><pre class="projectText">'+esc(x.text)+'</pre></div>').join('')+'</details>':'';
+ return '<div class="pad">'+tag((r.language==='c11'?'Classic AUTOSAR C11':'C++')+' · '+esc(r.requirement_id))+context+'<p>Clang syntax checked · Review behavior and MISRA rules manually.</p>'+
  (ds.length?note('Proposed deviations · Review before deciding','warn')+'<pre class="projectText">'+esc(JSON.stringify(ds,null,2))+'</pre>':'<small>No deviations proposed</small>')+
  '<details><summary>Unified diff</summary><pre class="projectText">'+esc(r.patch.unified_diff)+'</pre></details></div>'
 }

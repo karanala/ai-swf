@@ -328,4 +328,37 @@
 
 **Proposal — Acceptance.** A fresh web project retains its agent settings and stops after stakeholder approval. Duplicate names have independent keys. Require confirmation and a current revision before moving to Trash. Restore the same Git revision. Show distinct type colors in the rail and board.
 
+### [F-0035](../features/F-0035.json) · Classic AUTOSAR C coding path with preserved C++ support
+
+**Proposal —** Implementation sequence
+
+1. Resolve project policy and choose the C or C++ path.
+2. Use a separate Classic AUTOSAR C contract and skill with layer-aware output.
+3. Check C paths and source then run the local C11 syntax compiler.
+4. Keep manual approval and report MISRA status as not verified.
+5. Exercise synthetic C policy and C++ preservation regressions.
+6. Exercise automatic extraction repair exhaustion before manual resume and batch splitting.
+
+**Proposal — Acceptance.** Route the mapped C project to C11 policy and structured source/diff output. Reject invalid, cross-layer, generated, read-only and escaping paths. Check requirement tags, forbidden C constructs and local C11 syntax. Record NOT_VERIFIED for MISRA. Preserve the existing C++ contract and test. Ignore .bak files without changing them.
+
+### [F-0036](../features/F-0036.json) · Cited approved context for Classic AUTOSAR C coding
+
+**Proposal —** Implementation sequence
+
+1. Resolve linked inputs against a verified local Git revision.
+2. Send approved text to local inference and persist the citation record with the proposal.
+3. Show citations in the existing code review panel and exercise isolation with synthetic Git data.
+
+**Proposal — Acceptance.** Use exact approved Git text for linked coding inputs, reject missing or foreign context, show citations with the proposal and preserve the existing approval gate.
+
+### [F-0037](../features/F-0037.json) · Reduce repeated work in local Git checkpoint saves
+
+**Proposal —** Implementation sequence
+
+1. Profile a synthetic large checkpoint on disposable local Git.
+2. Reuse string scans and Git reads within one save.
+3. Exercise a restart, replay and rejected write.
+
+**Proposal — Acceptance.** Restore exact saved rows and source offsets after reopening the repository, preserve earlier revisions and approval state, and reject credential-like content before publication.
+
 <!-- end:features -->

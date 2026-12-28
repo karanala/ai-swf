@@ -95,8 +95,9 @@ class Vault:
 
     def verify(self,oid):
         manifest = json.loads(self.read(oid,'manifest.json'))
-        check(sha(self.read(oid,'workspace.json'))==manifest['files']['workspace.json'],'Workspace digest mismatch.')
-        saved=json.loads(self.read(oid,'workspace.json'))
+        workspace = self.read(oid,'workspace.json')
+        check(sha(workspace)==manifest['files']['workspace.json'],'Workspace digest mismatch.')
+        saved=json.loads(workspace)
         expected=project_files(saved)
         check(manifest['files']=={name:sha(data) for name,data in expected.items()},'Invalid project manifest.')
         actual={}
@@ -110,17 +111,21 @@ class Vault:
         check(actual=={name:blob(data) for name,data in expected.items()},'Tracked artifacts differ from the saved workspace.')
         return saved
 
-    def clean(self,value):
+    def clean(self,value,checked=None):
+        if checked is None:
+            checked = set()
         if isinstance(value,dict):
             for k,v in value.items():
                 check(not (v and re.fullmatch(r'(?i)(password|api[_-]?key|secret|access[_-]?token|authorization|private[_-]?key)',k)),
                       'Possible credential. Git write blocked.')
-                self.clean(v)
+                self.clean(v,checked)
         elif isinstance(value,list):
-            for v in value: self.clean(v)
-        elif isinstance(value,str):
-            check(not self.secret.search(value) and not re.search(r'(?i)https?://[^\s/]+@',value),
+            for v in value: self.clean(v,checked)
+        elif isinstance(value,str) and value not in checked:
+            check(not self.secret.search(value) and (
+                '://' not in value or '@' not in value or not re.search(r'(?i)https?://[^\s/]+@',value)),
                   'Possible credential. Git write blocked.')
+            checked.add(value)
 
     def db(self):
         db=sqlite3.connect(self.root.parent/'journal.sqlite')
@@ -154,10 +159,10 @@ class Vault:
         check((row[0] if row else '')==head,'Git and journal disagree. Inspection required.')
         return head
 
-    def publish(self,ref,old,files,subject,cmd=None,recover=False,interrupt=None):
+    def publish(self,ref,old,files,subject,cmd=None,recover=False,interrupt=None,checked=None):
         with LOCK,closing(self.db()) as db:
             check(not self.git('remote'),'Remote configuration forbidden.')
-            self.clean(files)
+            self.clean(files,checked)
             payload=encode([ref,old,files,subject])
             digest=sha(payload)
             cmd=cmd or digest
@@ -251,11 +256,13 @@ class Vault:
             head = self.published(ref)
             if action in ('save','import'):
                 saved = req['saved']
-                self.clean(saved)
+                checked=set()
+                self.clean(saved,checked)
                 p = saved['project']
                 check(p['id']==uid and type(p['version']) is int and p['version']>0 and p['name'].strip())
+                previous_project=json.loads(self.read(head,'project.json')) if head else {}
                 if p.get('factoryProfile') or head:
-                    prior=json.loads(self.read(head,'project.json')).get('factoryProfile') if head else None
+                    prior=previous_project.get('factoryProfile')
                     if not head:
                         from agents.core.project_profile import profile
                         prior=profile()
@@ -266,10 +273,10 @@ class Vault:
                 if action=='import':
                     check(not head,'Project already exists in Git.')
                 else:
-                    version = json.loads(self.read(head,'project.json'))['version'] if head else 0
+                    version = previous_project.get('version',0)
                     check(p['version']==version+1,'Project version conflict.')
                 files = project_files(saved)
-                oid = self.publish(ref,head,files,'Workspace revision '+str(p['version']))
+                oid = self.publish(ref,head,files,'Workspace revision '+str(p['version']),checked=checked)
                 return dict(head=oid)
             check(head,'No saved Git project.')
             if action=='history':

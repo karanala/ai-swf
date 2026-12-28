@@ -50,6 +50,8 @@
     "tests/coding_configuration.py",
     "tests/extraction_recovery.py",
     "tests/parallel_projects.py",
-    "tests/long_source.cjs"
+    "tests/long_source.cjs",
+    "tests/web_profile.py",
+    "tests/workspace_login.py"
   ]
 }
