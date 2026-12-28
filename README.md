@@ -347,7 +347,11 @@ Approve a test specification once its inputs, expected outcomes and upstream lin
 
 ### 5. Change the source and check the impact
 
-With the example project idle, open **Input specification** and replace **10** with **12** in both sentences. Enter the rationale “Increase the full threshold to 12 to match the revised operating definition,” then choose **Save revision and start revalidation**.
+Use the header **project dropdown** to reopen the example, then open **Input specification** from any artifact view. The editor is resizable and remains editable during background generation. Replace **10** with **12** in both sentences and enter the rationale “Increase the full threshold to 12 to match the revised operating definition.”
+
+- If the project is idle, choose **Save revision and start revalidation**.
+- If generation is active, choose **Pause and save revision**. The workspace waits for the active draft to finish and save, then reloads the checkpoint before submitting your edit. The typed text remains in the dialog while you wait.
+- If another action changed the source or opened an impact review, the workspace holds the save. Copy the text from the dialog and reopen the latest specification before applying your revision.
 
 1. The [supervisor](agents/core/supervisor.py) records the revised source, rationale, earlier Git revision and prior stage approvals. Current approvals are cleared for the new source lineage. Earlier artifacts and decisions remain in Git history.
 2. Stakeholder extraction restarts from the revised input. Verify the new source citations and approve the SYS.1 register before the next stage runs.
@@ -357,17 +361,23 @@ With the example project idle, open **Input specification** and replace **10** w
 
 The current implementation deliberately revalidates all downstream stages after a source edit. The example shows where to reuse engineering judgment when diagrams or interfaces still look the same.
 
+### 6. Edit an intermediate artifact and continue
+
+To refine the design without changing the source, select the detailed design unit and choose **Edit**. For example, clarify that the comparison uses an inclusive threshold of 12 and returns a Boolean to the display adapter. Save with a rationale to open **Impact review**. If generation is active, the artifact editor waits for a saved checkpoint before submitting.
+
+Review the affected code and test proposals by following their trace links. Accept the proposed revision or record why the current artifact can be kept. Applying the reviewed set saves new artifact revisions and updates affected links. An unfinished eligible milestone resumes generation. A complete draft awaiting approval stays at its gate. A held stage or exhausted retry budget still requires review before work continues.
+
 ## Feature guide
 
 | Feature | How to use it | What the system does |
 |---|---|---|
-| Project management | Open **Projects** to create, switch or reopen a project. | Saves state under its project ID. The project list and recovery read the local vault. Trash and restore use separate Git refs so a project can be restored without losing its history. |
-| Source specification | Open **Input specification** to read the saved text. When generation is idle, enter revised text and a rationale to start revalidation. | Saves a new source revision, preserves prior approval records in Git, starts extraction, and shows a stage-by-stage comparison as outputs are regenerated. |
+| Project management | Use the project dropdown to switch projects. Open **Manage projects** for project maintenance. | Saves state under its project ID. The project list and recovery read the local vault. Trash and restore use separate Git refs so a project can be restored without losing its history. |
+| Source specification | Open **Input specification** from the header to read or edit the saved text in a resizable window. Enter a rationale. If generation is active, saving waits for a paused checkpoint. | Saves a new source revision, preserves prior approval records in Git, starts extraction, and shows a stage-by-stage comparison as outputs are regenerated. |
 | Long and structured intake | Choose plain text, file input, or a prepared Docling JSON file. Review any parsing warnings. | Stores a reviewed projection with source offsets and, where available, document element references and provenance. Extraction keeps a resumable cursor. |
 | Requirements and design | Start the workflow, inspect proposed requirements and open diagrams from the Design view. | Workers draft artifacts from approved parents. PlantUML renders locally. Bounded repair and a text design fallback keep diagram failures reviewable. |
 | Code proposals | At the coding stage, inspect the source and diff before taking a decision. | Resolves the project policy and validates source locally. The proposal records its requirement link, and supported Classic AUTOSAR C proposals retain cited approved context. |
 | Test specifications | Open **Tests** after the relevant design and code approvals. | Drafts case specifications and upstream links. Actual build, test execution, coverage and release evidence depend on separate product tooling. |
-| Traceability and impact | Select an artifact in the workspace and follow its source and downstream links. Inspect the review when revising a unit. | Maintains typed parent links and proposes changes for affected artifacts. The review gate controls whether those proposed changes become current. |
+| Traceability and impact | Select an artifact in the workspace and follow its source and downstream links. Inspect the review when revising a unit. | Maintains typed parent links and proposes changes for affected artifacts. Review each proposed change before applying it. Applying the review starts the next eligible unfinished milestone or returns to an existing proposal awaiting approval. |
 | Contextual assistant | Use **ask kbot** from the current project page. | Sends bounded page context through local inference. Chat is advisory and follows a separate action from editing or approval. |
 | Generation control | Observe progress in the Agent Control Center. Pause at a checkpoint, then resume from the project. | Runs the accepted job in Python independently of the page. Startup recovery checks saved state and preserves deliberate holds and approval gates. |
 | Specialized web and OEM workflows | Use the supported project workflow and its corresponding review or CLI path. | Builds structured decomposition or architecture candidates. The web review presents SYS.2 and SYS.3 graphs and verifies the candidate and prior decision before recording approval. See [web](agents/Web.md) and [OEM](agents/OEM.md). |

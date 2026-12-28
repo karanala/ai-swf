@@ -1,3 +1,8 @@
+function projectOptions(rows,current){
+ return '<option value="">Choose project</option>'+rows
+  .filter(({project})=>/^[a-f0-9-]+$/.test(project.id))
+  .map(({project})=>'<option value="'+esc(project.id)+'" '+(project.id===current?'selected':'')+'>'+esc(project.name)+'</option>').join('')
+}
 function projectRow({project:p,head},deleted){
  const title='<span>'+esc(p.name)+'<small>'+esc(p.factoryProfile?.name||p.type)+' · v'+p.version+' · '+esc(head.slice(0,10))+'</small></span>';
  return '<div class="projectActions">'+(deleted?'<div class="item">'+title+'</div>':btn('loadProject:'+p.id,title,'folder','item'))+

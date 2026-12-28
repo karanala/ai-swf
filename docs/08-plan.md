@@ -472,4 +472,24 @@
 
 **Proposal — Acceptance.** Show named workers, representative saved paths, explicit approval checks, linked artifacts and observable expected changes after editing the source.
 
+### [F-0049](../features/F-0049.json) · Edit specifications during generation and continue reviewed changes
+
+**Proposal —** Implementation sequence
+
+1. Add the project dropdown and resizable editor.
+2. Use the existing checkpoint pause and source revision commands.
+3. Resume eligible generation after applying impact decisions and verify pending approval boundaries.
+
+**Proposal — Acceptance.** List projects in a keyboard-accessible select, retain source edits while waiting for pause, reject stale source edits, preserve historical approvals, and resume eligible generation only after impact review.
+
+### [F-0050](../features/F-0050.json) · Document the v50 project switch and review workflows
+
+**Proposal —** Implementation sequence
+
+1. Update the source revision walkthrough.
+2. Add the intermediate artifact review walkthrough.
+3. Verify the guide and package the documentation locally.
+
+**Proposal — Acceptance.** Document the idle and active save actions, retained draft text, source conflict handling, and downstream milestone and approval behavior.
+
 <!-- end:features -->

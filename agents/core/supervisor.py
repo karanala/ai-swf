@@ -525,6 +525,15 @@ class Workflow:
             del f['impact']
         elif cmd=='applyChanges':
             self.apply(c)
+            stage = self.next()
+            batch = f.get('batch')
+            if stage in self.order() and not f.get('pending') and not f.get('error') and f['attempts'] < 4:
+                if batch and batch.get('tries', 0) >= 4:
+                    return False
+                if batch:
+                    batch['pause'] = False
+                return True
+            return False
         else:
             note=args['note'].strip()
             t=next(t for t in c['rows'] if t['i']==args['i'])

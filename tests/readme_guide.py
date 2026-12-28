@@ -37,7 +37,9 @@ class ReadmeGuide(unittest.TestCase):
             self.assertIn(artifact, example)
         self.assertIn('fullThreshold{10U}', example)
         self.assertIn('fullThreshold{12U}', example)
-        self.assertIn('Downstream revalidation', example)
+        for label in ('Downstream revalidation', 'project dropdown', 'Pause and save revision',
+                      'Edit an intermediate artifact and continue', 'draft awaiting approval'):
+            self.assertIn(label, example)
 
     def test_documented_commands(self):
         guide = (ROOT / 'README.md').read_text()

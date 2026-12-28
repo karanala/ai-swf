@@ -1,0 +1,11 @@
+{
+  "id": "F-0049",
+  "title": "Edit specifications during generation and continue reviewed changes",
+  "architecture": "A project dropdown opens saved workspaces. The resizable source editor keeps the unsaved text in the browser, pauses the selected project at a checkpoint on save and checks that the opened source revision is still current. Applying reviewed artifact changes resumes an eligible unfinished milestone while retaining pending approval and retry gates.",
+  "story": "As an engineer I can switch projects, edit a specification during generation and continue the workflow after reviewing the effects of a source or intermediate artifact change.",
+  "acceptance": "List projects in a keyboard-accessible select, retain source edits while waiting for pause, reject stale source edits, preserve historical approvals, and resume eligible generation only after impact review.",
+  "steps": ["Add the project dropdown and resizable editor.","Use the existing checkpoint pause and source revision commands.","Resume eligible generation after applying impact decisions and verify pending approval boundaries."],
+  "cloud": "Retain revision checks and checkpoint pause semantics in any later hosted implementation.",
+  "files": ["README.md", "agents/core/supervisor.py", "prototype/index.html", "prototype/ui/project_profiles.js", "prototype/ui/specification.js"],
+  "tests": ["tests/git_workspace.cjs", "tests/impact_continue.py"]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "F-0050",
+  "title": "Document the v50 project switch and review workflows",
+  "architecture": "The README walkthrough describes the existing project dropdown, checkpoint pause during source editing, stale source protection and continuation after applying artifact impact decisions.",
+  "story": "As an engineer I can follow the current workspace controls to revise source or artifacts and understand when work resumes.",
+  "acceptance": "Document the idle and active save actions, retained draft text, source conflict handling, and downstream milestone and approval behavior.",
+  "steps": ["Update the source revision walkthrough.","Add the intermediate artifact review walkthrough.","Verify the guide and package the documentation locally."],
+  "cloud": "Documentation only. No runtime or deployment changes.",
+  "files": ["README.md", "prototype/README.md"],
+  "tests": ["tests/readme_guide.py"]
+}

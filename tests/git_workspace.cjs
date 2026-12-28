@@ -76,7 +76,33 @@ return (async()=>{
   assert(railItems(pipeline()).includes('tone-'+kind));
  }
  const priorHead=s.gitHead,priorDesign=pipeline().approved[11].id,priorSource=pipeline().item;
- await submitWorkflow({cmd:'reviseSource',item:'The pump shall stop when disabled.',why:'Synthetic source revision'});
+ assert(projectOptions((await gitCall('list')).projects,id).includes('selected'));
+ assert(projectOptions([{project:{id:'bad markup',name:'Discard'}}],id).includes('Choose project'));
+ const originalModal=modal;
+ let specMarkup='';
+ modal=(_,markup)=>{specMarkup=markup};
+ fields.pop.classList={add(){}};
+ s.background=true;
+ openSpecification();
+ assert(specMarkup.includes('Pause and save revision'));
+ assert(!specMarkup.includes('readonly'));
+ modal=originalModal;
+ fields.specificationText={value:'The pump shall stop when disabled.'};
+ fields.specificationReason={value:'Synthetic source revision'};
+ fields.saveSpecification={disabled:false,isConnected:true};
+ fields.specificationStatus={};
+ const actualGitCall=gitCall;
+ let active=true,paused=false;
+ gitCall=async (action,args)=>{
+  if(action==='pauseRecovery'){active=false;paused=true;return {}}
+  const result=await actualGitCall(action,args);
+  if(action==='load'&&active)result.recovery={id};
+  return result
+ };
+ const originalConfirm=globalThis.confirm;globalThis.confirm=()=>true;
+ try{await saveSpecification()}finally{gitCall=actualGitCall;globalThis.confirm=originalConfirm}
+ assert(paused);assert.equal(fields.specificationStatus.textContent,'Waiting for the current draft to finish and save…');
+
  await loadProject(id);
  assert.equal(pipeline().item,'The pump shall stop when disabled.');
  assert.equal(pipeline().sourceChange.previousGit,priorHead);

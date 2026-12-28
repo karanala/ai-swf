@@ -302,4 +302,12 @@ flowchart TB
 
 **Fact —** The README traces a synthetic threshold specification through the existing Standard V-cycle workers, Git artifacts, approval gates and downstream source revision review.
 
+### [F-0049](../features/F-0049.json) · Edit specifications during generation and continue reviewed changes
+
+**Fact —** A project dropdown opens saved workspaces. The resizable source editor keeps the unsaved text in the browser, pauses the selected project at a checkpoint on save and checks that the opened source revision is still current. Applying reviewed artifact changes resumes an eligible unfinished milestone while retaining pending approval and retry gates.
+
+### [F-0050](../features/F-0050.json) · Document the v50 project switch and review workflows
+
+**Fact —** The README walkthrough describes the existing project dropdown, checkpoint pause during source editing, stale source protection and continuation after applying artifact impact decisions.
+
 <!-- end:features -->

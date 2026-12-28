@@ -83,6 +83,9 @@ aside{background:var(--paper);border-right:1px solid var(--edge);position:fixed;
 #kbItems .kbItem,.kbBoard .kbNode,#contentBoard .unitCard,.kbHeads .kbHead{border-left:4px solid var(--ink)}
 #contentBoard .unitTitle:before,.kbNode b:before{content:"";display:inline-block;width:7px;height:7px;background:var(--ink);border-radius:50%;margin-right:5px}
 .projectActions{display:flex;align-items:center;gap:8px}.projectActions .item{flex:1;min-width:0;overflow-wrap:anywhere}
+
+.projectSelect{max-width:min(26vw,260px);min-width:100px}
+.specificationEditor{min-height:220px;height:min(48vh,560px);resize:vertical;font-family:ui-monospace,monospace;line-height:1.5}
 </style><style>
 #chatPanel:not([hidden]){position:fixed;top:66px;right:12px;bottom:12px;width:min(380px,calc(100vw - 24px));background:var(--paper);border:1px solid var(--edge);box-shadow:0 16px 50px #10253533;z-index:40;border-radius:15px;display:flex;flex-direction:column;overflow:auto}
 #messages{flex:1;min-height:100px;overflow:auto;background:#7898ab0d}
@@ -270,7 +273,7 @@ function modal(title,content){$('pop').classList.remove('wide');focusBack=docume
 function nav(){
 const links=Object.entries(screens).filter(([k])=>s.project||k==='overview'||k==='agents').map(([k,v])=>`<button data-a="go:${k}" class="nav ${s.view===k?'chosen':''}">${ico(k==='flow'||k==='agents'?'spark':k,18)}${v}</button>`).join('');
 return `<div id="shade" data-a="menu"></div><aside><div class="brand"><svg aria-hidden="true" viewBox="0 0 36 36"><path fill="#079686" d="M1 6h34l-5 8H6z"/><path fill="#055e59" d="M9 17h10l-5 14z"/><path fill="#24c1a5" d="M20 17h8l-9 14h-5z"/></svg>kbuildbot</div><nav aria-label="Workspace">${links}</nav><div class="grow"></div><div class="user"><span class="avatar">PE</span><div><b>Pilot engineer</b><small>Single local profile</small></div></div></aside>`}
-function bar(){return `<header>${btn('menu','','panel','square','aria-label="Toggle navigation"')}<b class="kbWord">kbuildbot</b>${btn('projects',esc(s.project?.name||'Projects'),'','btn projectButton','title="Switch projects"')}${btn('newProject','New project','plus','link')}${s.project?btn('specification','Input specification','file','link'):''}<span class="grow"></span>${btn('chat',liveOllama?'ask kbot':'Local only','spark','primary')}</header>`}
+function bar(){return `<header>${btn('menu','','panel','square','aria-label="Toggle navigation"')}<b class="kbWord">kbuildbot</b><select id="projectSelect" aria-label="Switch project" class="projectSelect"><option value="">${esc(s.project?.name||'Choose project')}</option></select>${btn('projects','Manage projects','','link')}${btn('newProject','New project','plus','link')}${s.project?btn('specification','Input specification','file','link'):''}<span class="grow"></span>${btn('chat',liveOllama?'ask kbot':'Local only','spark','primary')}</header>`}
 function heading(title,sub,actions=''){return `<div class="heading"><div><h1>${title}</h1><p class="row">${sub}</p></div><div class="row">${actions}</div></div>`}
 function data(headers,rows){return `<div class="scroll"><table class="data"><thead><tr>${headers.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${rows.map(row=>'<tr>'+row.map(cell=>'<td>'+cell+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`}
 function syncCard(){
@@ -536,6 +539,11 @@ function reach(links,i){
 }
 
 // prototype/ui/project_profiles.js
+function projectOptions(rows,current){
+ return '<option value="">Choose project</option>'+rows
+  .filter(({project})=>/^[a-f0-9-]+$/.test(project.id))
+  .map(({project})=>'<option value="'+esc(project.id)+'" '+(project.id===current?'selected':'')+'>'+esc(project.name)+'</option>').join('')
+}
 function projectRow({project:p,head},deleted){
  const title='<span>'+esc(p.name)+'<small>'+esc(p.factoryProfile?.name||p.type)+' · v'+p.version+' · '+esc(head.slice(0,10))+'</small></span>';
  return '<div class="projectActions">'+(deleted?'<div class="item">'+title+'</div>':btn('loadProject:'+p.id,title,'folder','item'))+
@@ -613,26 +621,54 @@ function specificationImpact(f){
   (rows.length?data(['Stage','Previous approval','Artifacts','Current review'],rows):'<p>No previous stage approvals.</p>')+
   '</details>'
 }
+let specificationEdit=null;
 function openSpecification(){
  if(!s.project)return;
  const f=pipeline(),source=f.fullSource||f.item||'';
- const editable=gitEnabled&&!s.background&&!f.busy&&!f.impact&&!gitSaving;
+ const editable=gitEnabled&&!f.impact&&!gitSaving;
+ specificationEdit={owner:s,root:f.root,source};
  modal('Input specification · '+esc(s.project.name),
   '<p>'+esc(s.project.origin||'Reviewed text')+' · '+esc(f.root||'Draft source')+'</p>'+
-  '<label class="form">Source text<textarea id="specificationText" rows="14" '+(editable?'':'readonly')+'>'+esc(source)+'</textarea></label>'+
+  '<label class="form">Source text<textarea id="specificationText" class="specificationEditor" spellcheck="false" rows="18" '+(editable?'':'readonly')+'>'+esc(source)+'</textarea></label>'+
   (editable?'<label class="form">Change rationale<textarea id="specificationReason" rows="2" maxlength="800"></textarea></label>'+
    '<small>Saving starts a new source revision. Previous approvals stay in Git history. Requirements, design, code and tests return through their review gates.</small>'+
-   btn('saveSpecification','Save revision and start revalidation','','primary'):
-   '<small>Pause generation or finish the open review before editing.</small>')+specificationImpact(f));
+   '<p id="specificationStatus" role="status"></p>'+btn('saveSpecification',s.background?'Pause and save revision':'Save revision and start revalidation','','primary','id="saveSpecification"'):
+   '<small>Finish the open review or open the local workspace before editing.</small>')+specificationImpact(f));
+ $('pop').classList.add('wide');
 }
 async function saveSpecification(){
+ const {owner,root,source}=specificationEdit;
  const item=$('specificationText').value,why=$('specificationReason').value.trim();
+ const button=$('saveSpecification'),status=$('specificationStatus');
+ if(button.disabled)return;
  if(!item.trim()||!why)return notify('Enter a source specification and change rationale.');
- if(item.trim()===(pipeline().fullSource||pipeline().item||'').trim())return notify('The specification is unchanged.');
+ if(item.trim()===source.trim())return notify('The specification is unchanged.');
  if(!confirm('Save a new source revision and send previous artifacts through review again?'))return;
- if(await command('reviseSource',{item,why})){
+ button.disabled=true;
+ try{
+  const id=owner.project.id;
+  let loaded=await gitCall('load',{id});
+  if(loaded.recovery?.id===id){
+   try{await gitCall('pauseRecovery',{id})}
+   catch(e){
+    loaded=await gitCall('load',{id});
+    if(loaded.recovery?.id===id)throw e
+   }
+   status.textContent='Waiting for the current draft to finish and save…';
+   for(let n=0;n<120&&loaded.recovery?.id===id;n++){
+    await new Promise(resolve=>setTimeout(resolve,1000));
+    if(!button.isConnected||s!==owner)return;
+    loaded=await gitCall('load',{id})
+   }
+  }
+  if(!button.isConnected||s!==owner)return;
+  if(loaded.recovery?.id===id)throw Error('The current draft is still running. Your edit is here. Retry once it is paused.');
+  const f=loaded.saved.pipeline;
+  if(f.root!==root||(f.fullSource||f.item||'')!==source||f.impact)throw Error('The source or review state changed. Copy your edit and reopen the latest specification.');
+  if(!acceptCheckpoint(owner,owner.gitHead,owner.project.version,loaded))throw Error('Reopen the latest checkpoint before saving.');
+  await submitWorkflow({cmd:'reviseSource',item,why});
   $('pop').close();s.branch=0;s.selected=0;navigate('flow')
- }
+ }catch(e){status.textContent=e.message}finally{button.disabled=false}
 }
 
 // prototype/ui/web_review.js
@@ -1014,7 +1050,7 @@ async function impactAction(cmd,i){
  if(cmd==='proposeChanges')return proposeChanges();
  if(cmd==='amendChange'){$('pop').close();return editUnit(i,true)}
  if(cmd==='applyChanges'){
-  if(await command(cmd))notify('Reviewed revisions saved. Recheck affected tests.');
+  if(await command(cmd))notify('Reviewed revisions saved. Check the next milestone and affected tests.');
   return
  }
  if(cmd==='dropChanges'){
@@ -1573,11 +1609,13 @@ function workspace(){
  section('Engineering workflow','<div class="pad stack"><div class="row">'+['Requirements','Design','Code','Tests'].map(x=>'<strong class="typeKey tone-'+x.toLowerCase()+'">'+x+'</strong>').join(' → ')+'</div><p>Review local Ollama drafts against approved inputs. Follow each revision through its trace links and decision history.</p></div>')+syncCard()+'</div>'
 }
 async function listProjects(){
- const box=$('projectList');if(!box)return;
+ const box=$('projectList'),select=$('projectSelect'),owner=s;if(!box&&!select)return;
  try{
   const rows=gitEnabled?(await gitCall('list')).projects:Object.keys(localStorage).filter(k=>k.startsWith(projectPrefix)).map(k=>JSON.parse(localStorage.getItem(k)));
-  box.innerHTML=rows.filter(({project:p})=>/^[a-f0-9-]+$/.test(p.id)).map(({project:p,head})=>gitEnabled?projectRow({project:p,head},false):btn('loadProject:'+p.id,'<span>'+esc(p.name)+'<small>'+esc(p.type)+' · v'+esc(p.version)+'</small></span>','folder','item')).join('')||'<small>No projects yet</small>'
- }catch(e){box.textContent='Project list unavailable · '+e.message}
+  if(s!==owner)return;
+  if(select&&$('projectSelect')===select)select.innerHTML=projectOptions(rows,s.project?.id);
+  if(box)box.innerHTML=rows.filter(({project:p})=>/^[a-f0-9-]+$/.test(p.id)).map(({project:p,head})=>gitEnabled?projectRow({project:p,head},false):btn('loadProject:'+p.id,'<span>'+esc(p.name)+'<small>'+esc(p.type)+' · v'+esc(p.version)+'</small></span>','folder','item')).join('')||'<small>No projects yet</small>'
+ }catch(e){if(box)box.textContent='Project list unavailable · '+e.message}
 }
 function render(){
  clearRender();
@@ -1658,6 +1696,12 @@ case 'zoom':$('zoom').innerHTML=ico('search',16)+($('drawing').classList.toggle(
 case 'svgOut':if(lastSVG)downloadText(artifact(s.selected)[0]+'.svg',lastSVG,'image/svg+xml');break;
 case 'pumlOut':downloadText(artifact(s.selected)[0]+'.puml',$('editor').value);break;
 }}
+document.addEventListener('change',e=>{
+ if(e.target.id!=='projectSelect'||!e.target.value||e.target.value===s.project?.id)return;
+ const id=e.target.value;
+ e.target.value=s.project?.id||'';
+ handle('loadProject:'+id)
+});
 document.addEventListener('change',e=>{if(e.target.id==='projectFile'&&e.target.files[0])readProject(e.target.files[0])});
 document.addEventListener('input',e=>{if(['flowItem','allNeeds'].includes(e.target.id)){
  const full=$('flowItem').value;

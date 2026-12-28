@@ -282,4 +282,12 @@ flowchart LR
 
 **Proposal —** Documentation only. The example uses the existing local workflow.
 
+### [F-0049](../features/F-0049.json) · Edit specifications during generation and continue reviewed changes
+
+**Proposal —** Retain revision checks and checkpoint pause semantics in any later hosted implementation.
+
+### [F-0050](../features/F-0050.json) · Document the v50 project switch and review workflows
+
+**Proposal —** Documentation only. No runtime or deployment changes.
+
 <!-- end:features -->

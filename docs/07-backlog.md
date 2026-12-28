@@ -406,4 +406,16 @@
 
 **Proposal — Acceptance.** Show named workers, representative saved paths, explicit approval checks, linked artifacts and observable expected changes after editing the source.
 
+### [F-0049](../features/F-0049.json) · Edit specifications during generation and continue reviewed changes
+
+**Proposal —** As an engineer I can switch projects, edit a specification during generation and continue the workflow after reviewing the effects of a source or intermediate artifact change.
+
+**Proposal — Acceptance.** List projects in a keyboard-accessible select, retain source edits while waiting for pause, reject stale source edits, preserve historical approvals, and resume eligible generation only after impact review.
+
+### [F-0050](../features/F-0050.json) · Document the v50 project switch and review workflows
+
+**Proposal —** As an engineer I can follow the current workspace controls to revise source or artifacts and understand when work resumes.
+
+**Proposal — Acceptance.** Document the idle and active save actions, retained draft text, source conflict handling, and downstream milestone and approval behavior.
+
 <!-- end:features -->
