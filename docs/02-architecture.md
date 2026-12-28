@@ -290,4 +290,16 @@ flowchart TB
 
 **Fact —** Local structured JSON intake projects Docling reading order and table cells into bounded immutable UTF-16 source segments, records group hierarchy, definition candidates and references, and binds evidence to existing requirements extraction and Git review checkpoints.
 
+### [F-0046](../features/F-0046.json) · Document Teamingneers architecture and local setup
+
+**Fact —** The root README documents the existing browser, Python scheduler, Ollama, Git vault, SQLite journal, renderer and replay boundaries. Runtime architecture is unchanged.
+
+### [F-0047](../features/F-0047.json) · Expand the factory architecture and supported feature guide
+
+**Fact —** The README documents repository ownership and traces command dispatch, local inference, artifact lineage, journal writes and restart recovery with separate diagrams.
+
+### [F-0048](../features/F-0048.json) · Document a worked source-to-test example
+
+**Fact —** The README traces a synthetic threshold specification through the existing Standard V-cycle workers, Git artifacts, approval gates and downstream source revision review.
+
 <!-- end:features -->

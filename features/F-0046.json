@@ -1,0 +1,11 @@
+{
+  "id": "F-0046",
+  "title": "Document Teamingneers architecture and local setup",
+  "architecture": "The root README documents the existing browser, Python scheduler, Ollama, Git vault, SQLite journal, renderer and replay boundaries. Runtime architecture is unchanged.",
+  "story": "As an engineer I can set up, operate and verify a local checkout using the main README.",
+  "acceptance": "Document prerequisites, startup, component and data flow, recovery, coding policies and verification. Check local references and setup command entry points.",
+  "steps": ["Compare the current architecture and launcher scripts with the design documents.","Write the root setup and architecture guide and link it from the prototype guide.","Check documentation links and publish the verified local source archive."],
+  "cloud": "No deployment or service change. The guide links to the existing migration design.",
+  "files": ["README.md", "prototype/README.md"],
+  "tests": ["tests/readme_guide.py"]
+}

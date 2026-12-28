@@ -1,0 +1,11 @@
+{
+  "id": "F-0047",
+  "title": "Expand the factory architecture and supported feature guide",
+  "architecture": "The README documents repository ownership and traces command dispatch, local inference, artifact lineage, journal writes and restart recovery with separate diagrams.",
+  "story": "As an engineer I can locate the relevant module and understand what each workspace feature does before operating or changing it.",
+  "acceptance": "Include a folder and file map, command sequence, source trace flow, recovery flow and feature guide with local references.",
+  "steps": ["Map runtime and repository responsibilities from the current source.","Describe how the features work and where engineering verification remains manual.","Verify documentation links and publish the local replay archive."],
+  "cloud": "Documentation only. No deployment changes.",
+  "files": ["README.md", "prototype/README.md"],
+  "tests": ["tests/readme_guide.py"]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "F-0048",
+  "title": "Document a worked source-to-test example",
+  "architecture": "The README traces a synthetic threshold specification through the existing Standard V-cycle workers, Git artifacts, approval gates and downstream source revision review.",
+  "story": "As an engineer I can follow one example from project intake through requirements, design, code and test specifications and see how an input edit affects each stage.",
+  "acceptance": "Show named workers, representative saved paths, explicit approval checks, linked artifacts and observable expected changes after editing the source.",
+  "steps": ["Check the current stage order and vault paths.","Write the synthetic source-to-test example and its revised threshold.","Verify example navigation, references and replay."],
+  "cloud": "Documentation only. The example uses the existing local workflow.",
+  "files": ["README.md", "prototype/README.md"],
+  "tests": ["tests/readme_guide.py"]
+}

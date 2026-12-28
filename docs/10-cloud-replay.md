@@ -270,4 +270,16 @@ flowchart LR
 
 **Proposal —** Local only. No cloud transfer, automatic approval, or LangExtract integration. Original documents remain separate; migration needs explicit review.
 
+### [F-0046](../features/F-0046.json) · Document Teamingneers architecture and local setup
+
+**Proposal —** No deployment or service change. The guide links to the existing migration design.
+
+### [F-0047](../features/F-0047.json) · Expand the factory architecture and supported feature guide
+
+**Proposal —** Documentation only. No deployment changes.
+
+### [F-0048](../features/F-0048.json) · Document a worked source-to-test example
+
+**Proposal —** Documentation only. The example uses the existing local workflow.
+
 <!-- end:features -->

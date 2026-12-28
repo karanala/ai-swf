@@ -328,4 +328,22 @@
 
 **Proposal — Acceptance.** Synthetic tests demonstrate source coverage, original ID distinction, table evidence, local intake, pause and resume, rejection, approval, Git restoration and stale evidence rejection; live semantic quality and native document conversion require separate validation.
 
+### [F-0046](../features/F-0046.json) · Document Teamingneers architecture and local setup
+
+**Fact —** Executable checks · [tests/readme_guide.py](../tests/readme_guide.py)
+
+**Proposal — Acceptance.** Document prerequisites, startup, component and data flow, recovery, coding policies and verification. Check local references and setup command entry points.
+
+### [F-0047](../features/F-0047.json) · Expand the factory architecture and supported feature guide
+
+**Fact —** Executable checks · [tests/readme_guide.py](../tests/readme_guide.py)
+
+**Proposal — Acceptance.** Include a folder and file map, command sequence, source trace flow, recovery flow and feature guide with local references.
+
+### [F-0048](../features/F-0048.json) · Document a worked source-to-test example
+
+**Fact —** Executable checks · [tests/readme_guide.py](../tests/readme_guide.py)
+
+**Proposal — Acceptance.** Show named workers, representative saved paths, explicit approval checks, linked artifacts and observable expected changes after editing the source.
+
 <!-- end:features -->

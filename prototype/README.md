@@ -1,6 +1,6 @@
 # Local workspace
 
-**Proposal —** Start with [the factory guide](../README.md). Run Start.command from this directory for Git persistence, assistant and synchronization status. A standalone HTML file uses browser storage without model access.
+**Proposal —** Start with [the architecture and setup guide](../README.md#local-setup). See the [repository file map](../README.md#repository-structure), [worked example](../README.md#worked-example-storage-bin-indicator) and [feature guide](../README.md#feature-guide) for the browser and Python responsibilities. Run Start.command from this directory for Git persistence, assistant and synchronization status. A standalone HTML file uses browser storage without model access.
 
 **Fact —** Project input and human decisions are isolated by project ID. Local diagram rendering uses the bundled PlantUML engine. Only an explicit URL import requests a remote source. Use files or paste text to stay offline.
 

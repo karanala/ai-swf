@@ -442,4 +442,34 @@
 
 **Proposal — Acceptance.** Synthetic tests demonstrate source coverage, original ID distinction, table evidence, local intake, pause and resume, rejection, approval, Git restoration and stale evidence rejection; live semantic quality and native document conversion require separate validation.
 
+### [F-0046](../features/F-0046.json) · Document Teamingneers architecture and local setup
+
+**Proposal —** Implementation sequence
+
+1. Compare the current architecture and launcher scripts with the design documents.
+2. Write the root setup and architecture guide and link it from the prototype guide.
+3. Check documentation links and publish the verified local source archive.
+
+**Proposal — Acceptance.** Document prerequisites, startup, component and data flow, recovery, coding policies and verification. Check local references and setup command entry points.
+
+### [F-0047](../features/F-0047.json) · Expand the factory architecture and supported feature guide
+
+**Proposal —** Implementation sequence
+
+1. Map runtime and repository responsibilities from the current source.
+2. Describe how the features work and where engineering verification remains manual.
+3. Verify documentation links and publish the local replay archive.
+
+**Proposal — Acceptance.** Include a folder and file map, command sequence, source trace flow, recovery flow and feature guide with local references.
+
+### [F-0048](../features/F-0048.json) · Document a worked source-to-test example
+
+**Proposal —** Implementation sequence
+
+1. Check the current stage order and vault paths.
+2. Write the synthetic source-to-test example and its revised threshold.
+3. Verify example navigation, references and replay.
+
+**Proposal — Acceptance.** Show named workers, representative saved paths, explicit approval checks, linked artifacts and observable expected changes after editing the source.
+
 <!-- end:features -->

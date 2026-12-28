@@ -388,4 +388,22 @@
 
 **Proposal — Acceptance.** Synthetic tests demonstrate source coverage, original ID distinction, table evidence, local intake, pause and resume, rejection, approval, Git restoration and stale evidence rejection; live semantic quality and native document conversion require separate validation.
 
+### [F-0046](../features/F-0046.json) · Document Teamingneers architecture and local setup
+
+**Proposal —** As an engineer I can set up, operate and verify a local checkout using the main README.
+
+**Proposal — Acceptance.** Document prerequisites, startup, component and data flow, recovery, coding policies and verification. Check local references and setup command entry points.
+
+### [F-0047](../features/F-0047.json) · Expand the factory architecture and supported feature guide
+
+**Proposal —** As an engineer I can locate the relevant module and understand what each workspace feature does before operating or changing it.
+
+**Proposal — Acceptance.** Include a folder and file map, command sequence, source trace flow, recovery flow and feature guide with local references.
+
+### [F-0048](../features/F-0048.json) · Document a worked source-to-test example
+
+**Proposal —** As an engineer I can follow one example from project intake through requirements, design, code and test specifications and see how an input edit affects each stage.
+
+**Proposal — Acceptance.** Show named workers, representative saved paths, explicit approval checks, linked artifacts and observable expected changes after editing the source.
+
 <!-- end:features -->
