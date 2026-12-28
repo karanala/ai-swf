@@ -79,6 +79,7 @@ class RequirementsAgent(DraftAgent):
         d=f['doc']
         check(d['root']==f['root'])
         parts=segments(f['item'],d)
+        skipped=set(d.get('skipped',[]))
         while d['done']<len(d['batches']):
             if paused():
                 d['pause']=True
@@ -86,7 +87,7 @@ class RequirementsAgent(DraftAgent):
             a,b=d['batches'][d['done']]
             check(len(d['rows'])==a and a<b<=len(parts) and d['tries']<4)
             sources=[dict(id=segment(n),text=parts[n]) for n in range(a,b)]
-            headings={r['id'] for r in sources if is_heading(r['text'])}
+            headings={r['id'] for n,r in enumerate(sources,a) if n in skipped or is_heading(r['text'])}
             active=[r for r in sources if r['id'] not in headings]
             if not active:
                 d['rows'].extend([[] for r in sources])

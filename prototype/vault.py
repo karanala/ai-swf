@@ -51,6 +51,8 @@ def project_files(saved):
             target = record.get('id','draft')+('/'+row['id'] if 'register' in record else '')
             for link in row.get('links',record.get('sources',[])):
                 links.append(dict(upstream=link['id'],downstream=target,relation=link.get('relation','input')))
+            if row.get('originalId') and stage==0:
+                links.append(dict(upstream=f['root']+'/'+row['originalId'],downstream=target,relation='definition-candidate'))
             for part in row.get('refs',[]):
                 links.append(dict(upstream=f['root']+'/S%04d'%(part+1),downstream=target,relation='source'))
     for stage,a in f['approved'].items():
@@ -60,6 +62,8 @@ def project_files(saved):
     batch = f.get('batch')
     if batch and batch['rows']:
         write(batch['i'],dict(register=batch['rows']),'drafts/')
+    if f.get('structuredSource'):
+        files['source/docling-evidence.json'] = encode(f['structuredSource'])
     if f.get('doc'):
         files['source/extraction.json'] = encode(f['doc'])
     files['trace/links.json'] = encode(links)
@@ -225,6 +229,14 @@ class Vault:
                 row=next((r for r in self.held().values() if r['cmd']==req['command']),None)
                 check(row and row['ref'].startswith(('refs/heads/projects/','refs/heads/evidence/')))
                 return dict(head=self.recover(row['ref'],row['cmd']))
+            if action=='doclingPreview':
+                from agents.core.structured_source import prepare_structured
+                raw=req.get('document')
+                check(isinstance(raw,str),'Expected Docling JSON text.')
+                self.clean(raw)
+                result=prepare_structured(raw)
+                self.clean(result)
+                return result
             if action=='profile':
                 from agents.core.project_profile import profile
                 return dict(profile=profile())
@@ -258,6 +270,9 @@ class Vault:
                 saved = req['saved']
                 checked=set()
                 self.clean(saved,checked)
+                if saved['pipeline'].get('structuredSource') and not head:
+                    from agents.core.structured_source import structured_plan
+                    structured_plan(saved['pipeline']['item'], saved['pipeline']['structuredSource'], 'intake')
                 p = saved['project']
                 check(p['id']==uid and type(p['version']) is int and p['version']>0 and p['name'].strip())
                 previous_project=json.loads(self.read(head,'project.json')) if head else {}

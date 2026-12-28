@@ -5,6 +5,7 @@ from .base_agent import check, DiagramError, Repair
 from .records import js,now,segment,itemkey,joined,norm,register,plan,segments,metadata
 from .registry import WORKERS, STAGES, dispatch
 from .document_intelligence import semantic_plan
+from .structured_source import structured_plan, digest as structured_digest
 from .virtual_context import paged_draft, InputOverflow, OutputTruncated
 
 ORDER=list(STAGES)
@@ -67,6 +68,13 @@ class Workflow:
         if not f.get('root'):
             return -1
         check(any(a['id']==f['root'] and a.get('text')==f['item'] for a in self.history),'Source changed.')
+        if f.get('structuredSource'):
+            d=f.get('doc',{})
+            check(d.get('structuredDigest')==structured_digest(js(f['structuredSource'])) and
+                  any(a.get('structuredDigest')==d['structuredDigest'] for a in self.history if a['id']==f['root']) and
+                  d.get('ends')==f['structuredSource']['ends'] and
+                  f['structuredSource']['textSha256']==structured_digest(f['item']),
+                  'Structured source evidence changed. Reopen the original revision.')
         records={a['id']:a for a in self.history}
         for i in self.order():
             a=self.ap.get(str(i))
@@ -165,7 +173,8 @@ class Workflow:
         if cmd=='reject':
             self.history.append(a)
             if d and i==0:
-                f['doc']=dict(plan(f['item'],f['root']),origin=d.get('origin'))
+                f['doc']=dict(structured_plan(f['item'],f['structuredSource'],f['root']) if f.get('structuredSource')
+                              else plan(f['item'],f['root']),origin=d.get('origin'))
             elif d:
                 f['attempts']+=1
             f['error']='Rejected · '+why
@@ -180,13 +189,21 @@ class Workflow:
 
     def start(self,args,why):
         f=self.f
-        item=args['item'].strip()
+        structured=f.get('structuredSource')
+        item=args['item'] if structured else args['item'].strip()
         check(item and why)
+        if structured:
+            check(item==f['item'], 'Structured source is read-only. Import a new document to change it.')
         project=self.s['project']
         root='ITEM@'+str(len(self.history)+1)
         f.update(root=root,item=item,validation=bool(args.get('validation')),attempts=0,error='',pending=None)
         entry=dict(id=root,text=item,validation=f['validation'],cmd='start',why=why,actor='Pilot engineer',at=now())
-        if project.get('factoryProfile') or args.get('allNeeds') or len(item.encode('utf-16-le'))>900 or re.search(r'\n|[.!?;]\s+\S|\b(and|also)\b',item,re.I):
+        if structured:
+            entry['origin']=project.get('origin','Docling JSON')
+            entry['structuredDigest']=structured_digest(js(structured))
+            entry['inputSha256']=structured['inputSha256']
+            f['doc']=dict(structured_plan(item,structured,root),origin=entry['origin'])
+        elif project.get('factoryProfile') or args.get('allNeeds') or len(item.encode('utf-16-le'))>900 or re.search(r'\n|[.!?;]\s+\S|\b(and|also)\b',item,re.I):
             entry['origin']=project.get('origin','Reviewed text')
             f['doc']=dict(semantic_plan(item,root),origin=entry['origin'])
         elif project['type']=='Stakeholder requirement':
@@ -220,7 +237,7 @@ class Workflow:
             for key in ('body', 'status', 'source', 'rationale'):
                 req.pop(key, None)
         for key in ('doc', 'batch', 'legacySet', 'diagramAudit', 'fullSource',
-                    'resumeFormat', 'resumeHint', 'continueAfterApproval'):
+                    'resumeFormat', 'resumeHint', 'continueAfterApproval', 'structuredSource'):
             f.pop(key, None)
         self.start(dict(item=item, validation=validation, allNeeds=True), why)
         change['root'] = f['root']

@@ -27,7 +27,11 @@ def register(d):
     merged={}
     for i,raw in enumerate(d['rows']):
         for text in d['edits'].get(str(i),raw):
-            r=merged.setdefault(norm(text),dict(id=f'STK-{len(merged)+1:04d}',text=text.strip(),refs=[]))
+            original=d.get('originalIds',{}).get(str(i))
+            key=(norm(text),original) if 'originalIds' in d else norm(text)
+            r=merged.setdefault(key,dict(id=f'STK-{len(merged)+1:04d}',text=text.strip(),refs=[]))
+            if original:
+                r['originalId']=original
             if i not in r['refs']:
                 r['refs'].append(i)
     return list(merged.values())

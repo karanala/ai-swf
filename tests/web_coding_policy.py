@@ -17,6 +17,22 @@ BCM = '7102f2ba-31f7-47c2-ae9d-add565c1e7c5'
 
 
 class WebCodingPolicy(unittest.TestCase):
+    def test_native_erasable_syntax(self):
+        from agents.web_typescript import finish
+        cases = [('export const x: number = 1;', True),
+                 ('enum X { A }', False), ('const x = <div/>;', False),
+                 ('class X { constructor(public x: number) {} }', False),
+                 ('export const x: number = ;', False),
+                 ('throw new Error("must not execute");', True)]
+        for code, valid in cases:
+            with self.subTest(code=code):
+                draft = dict(source='// @req SWR-0042\n' + code, deviation_proposals=[])
+                if valid:
+                    self.assertEqual(finish(draft, 'code/unit/0042.ts', 'SWR-0042')['language'], 'typescript')
+                else:
+                    with self.assertRaisesRegex(ValueError, 'rejected'):
+                        finish(draft, 'code/unit/0042.ts', 'SWR-0042')
+
     def test_project_routing(self):
         policy = policy_for(UBER)
         self.assertEqual(policy.path.stem, 'uber-web-typescript')

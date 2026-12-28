@@ -322,4 +322,10 @@
 
 **Proposal — Acceptance.** Wrapped source reconstruction and heading exclusion preserve exact source coverage and existing segment IDs in synthetic fixtures.
 
+### [F-0045](../features/F-0045.json) · Docling structured source integration
+
+**Fact —** Executable checks · [tests/docling_integration.py](../tests/docling_integration.py), [tests/docling_ui.cjs](../tests/docling_ui.cjs), [tests/web_coding_policy.py](../tests/web_coding_policy.py)
+
+**Proposal — Acceptance.** Synthetic tests demonstrate source coverage, original ID distinction, table evidence, local intake, pause and resume, rejection, approval, Git restoration and stale evidence rejection; live semantic quality and native document conversion require separate validation.
+
 <!-- end:features -->

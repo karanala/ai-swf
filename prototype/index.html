@@ -411,7 +411,7 @@ async function command(cmd,fields={}){
 async function flowAction(cmd){
  if(cmd==='export')return downloadText('pilot-decisions.json',JSON.stringify(pipeline().history,null,2),'application/json');
  const args={why:$('flowReason')?.value.trim()||'',guidance:$('flowHint')?.value||''};
- if(cmd==='start')Object.assign(args,{item:$('flowItem').value,allNeeds:!!$('allNeeds')?.checked,validation:$('flowVal').checked});
+ if(cmd==='start')Object.assign(args,{item:pipeline().structuredSource?pipeline().item:$('flowItem').value,allNeeds:!!$('allNeeds')?.checked,validation:$('flowVal').checked});
  return command(cmd,args)
 }
 function generateStage(skip=''){
@@ -579,7 +579,9 @@ async function runWeb(){
 // prototype/ui/requirements.js
 function sourcePart(f,i){
  const d=f.doc,start=d.ends[i-1]||0,end=d.ends[i];
- return {id:segmentId(i),start,end,text:f.item.slice(start,end)}
+ const m=f.structuredSource,link=m?.segments[i];
+ const evidence=link?{elements:link.elements.map(j=>m.elements[j]),definition:link.definition===null?null:m.definitions[link.definition],skipped:link.skip}:undefined;
+ return {id:segmentId(i),start,end,text:f.item.slice(start,end),...(evidence?{evidence}:{})}
 }
 
 // prototype/ui/roles.js
@@ -690,8 +692,9 @@ function documentRows(f){
   const list=d.edits[i]??d.rows[i];
   reverse.push([]);
   for(const t of list){
-   const key=t.trim().replace(/\s+/g,' ');
-   if(!merged.has(key))merged.set(key,{id:'STK-'+String(merged.size+1).padStart(4,'0'),text:t.trim(),refs:[]});
+   const originalId=d.originalIds?.[i],normalized=t.trim().replace(/\s+/g,' ');
+   const key=d.originalIds?JSON.stringify([normalized,originalId||null]):normalized;
+   if(!merged.has(key))merged.set(key,{id:'STK-'+String(merged.size+1).padStart(4,'0'),text:t.trim(),refs:[],...(originalId?{originalId}:{})});
    const entry=merged.get(key);
    if(!entry.refs.includes(i)){entry.refs.push(i);reverse[i].push(entry.id)}
   }
@@ -701,7 +704,7 @@ function documentRows(f){
 function docExport(f){
  const d=f.doc,{items,reverse}=documentRows(f);
  return {project:s.project?.id,sourceRevision:f.root,source:f.item,origin:d.origin,model:d.model,digest:d.digest,
-   completedChunks:d.done,totalChunks:d.batches.length,repairs:d.repairs||[],approved:f.approved[0]?.id||null,
+   structuredSource:f.structuredSource||undefined,completedChunks:d.done,totalChunks:d.batches.length,repairs:d.repairs||[],approved:f.approved[0]?.id||null,
    requirements:items.map(r=>({...r,refs:r.refs.map(segmentId)})),
    offsets:'UTF-16, zero-based, end exclusive',segments:d.ends.map((_,i)=>({...sourcePart(f,i),links:reverse[i]??null,
     proposed:d.rows[i]??null,reviewed:d.edits[i]??null}))}
@@ -710,9 +713,9 @@ function docTable(f){
  const d=f.doc,{items,reverse}=documentRows(f),empty=reverse.filter(a=>!a.length).length;
  const sourceLink=i=>btn('sourcePart:'+i,segmentId(i),'','link mono');
  const done=d.done===d.batches.length;
- const rows=items.map(r=>['<b tabindex="-1" id="need-'+r.id+'">'+r.id+'</b>',esc(r.text),r.refs.map(sourceLink).join(' ')]);
+ const rows=items.map(r=>['<b tabindex="-1" id="need-'+r.id+'">'+r.id+'</b>',esc(r.text),r.refs.map(sourceLink).join(' ')+(r.originalId?' · '+esc(r.originalId):'')]);
  const back=d.ends.map((_,i)=>[sourceLink(i),esc(sourcePart(f,i).text.slice(0,110)),reverse[i]?.map(id=>btn('findNeed:'+id,id,'','link mono')).join(' ')|| (reverse[i]?'No draft · check':'Pending')]);
- return '<div class="stack"><small>'+esc(d.origin)+' · '+esc(d.model||'Local Ollama')+'</small><div class="between"><b>Stakeholder register · '+items.length+' requirements</b>'+btn('docExport','Export source links','download')+'</div><small>'+esc(f.root)+' · '+d.done+' / '+d.batches.length+' chunks · '+d.rows.length+' / '+d.ends.length+' segments processed · '+empty+' without drafts</small>'+
+ return '<div class="stack">'+(f.structuredSource?'<small>Docling · '+f.structuredSource.definitions.length+' definition candidates · '+esc(f.structuredSource.warnings.join(' '))+'</small>':'')+'<small>'+esc(d.origin)+' · '+esc(d.model||'Local Ollama')+'</small><div class="between"><b>Stakeholder register · '+items.length+' requirements</b>'+btn('docExport','Export source links','download')+'</div><small>'+esc(f.root)+' · '+d.done+' / '+d.batches.length+' chunks · '+d.rows.length+' / '+d.ends.length+' segments processed · '+empty+' without drafts</small>'+
  '<progress style="width:100%" value="'+d.done+'" max="'+d.batches.length+'"></progress>'+
  (done?'<small>Review coverage and consistency. Select a source ID to inspect its exact text and correct draft requirements before approval.</small>':'<small>Partial results · Approval unavailable</small>')+
  (empty?'<details><summary>Check segments without drafts · '+empty+'</summary>'+data(['Source','Excerpt','Review'],back.filter((_,i)=>reverse[i]?.length===0))+'</details>':'')+
@@ -732,7 +735,7 @@ async function docAction(cmd,i){
   return
  }
  const values=d.edits[i]??d.rows[i]??[];
- modal(f.root+' · '+part.id,'<small>Source offsets '+part.start+'–'+part.end+' · end exclusive</small><pre class="projectText">'+esc(part.text)+'</pre><b>Linked requirements · '+(documentRows(f).reverse[i]?.join(', ')||'None')+'</b>'+
+ modal(f.root+' · '+part.id,'<small>Source offsets '+part.start+'–'+part.end+' · end exclusive</small><pre class="projectText">'+esc(part.text)+'</pre>'+(part.evidence?'<details open><summary>Docling evidence'+(part.evidence.definition?' · '+esc(part.evidence.definition.id)+(part.evidence.definition.complete?' (closed candidate)':' (incomplete candidate)'):'')+'</summary><pre class="projectText">'+esc(JSON.stringify(part.evidence,null,2))+'</pre></details>':'')+'<b>Linked requirements · '+(documentRows(f).reverse[i]?.join(', ')||'None')+'</b>'+
  (canEdit?'<label class="form">One draft per line · clear to mark as background<textarea rows="7" id="docValues">'+esc(values.join('\n'))+'</textarea></label>'+btn('docSave:'+i,'Update drafts','','primary'):'<pre class="projectText">'+esc(values.join('\n'))+'</pre>'))
 }
 function batchReview(f){
@@ -1104,7 +1107,7 @@ function flowPanel(){
  const action=(key,label,style='btn')=>btn('flow:'+key,label,'',style);
  const reason='<label class="form">Decision rationale<textarea id="flowReason" rows="2" maxlength="400" placeholder="Explain the decision and any consistency checks"></textarea></label>';
  let body='';
- if(i===-1)body='<label class="form">'+esc(s.project?.type||'Item definition')+'<textarea id="flowItem" rows="9">'+esc(f.fullSource||f.item)+'</textarea></label><small id="scopeInfo" role="status">'+sourceHint(f.fullSource||f.item)+'</small><label><input type="checkbox" id="allNeeds" ' +(s.project?.factoryProfile?'checked disabled':'')+'> Extract a stakeholder set even for a single short statement</label><label><input type="checkbox" id="flowVal" '+(f.validation?'checked':'')+'> Include VAL.1 validation planning</label>'+reason+'<div>'+action('start',startLabel(f.fullSource||f.item),'primary')+'</div>';
+ if(i===-1)body='<label class="form">'+esc(s.project?.type||'Item definition')+'<textarea id="flowItem" rows="9" '+(f.structuredSource?'readonly':'')+'>'+esc(f.fullSource||f.item)+'</textarea></label><small id="scopeInfo" role="status">'+sourceHint(f.fullSource||f.item)+'</small><label><input type="checkbox" id="allNeeds" ' +(s.project?.factoryProfile?'checked disabled':'')+'> Extract a stakeholder set even for a single short statement</label><label><input type="checkbox" id="flowVal" '+(f.validation?'checked':'')+'> Include VAL.1 validation planning</label>'+reason+'<div>'+action('start',startLabel(f.fullSource||f.item),'primary')+'</div>';
  else if(f.legacySet)body=note('This project contains older aggregate drafts. Keep the approved stakeholder register and archive downstream decisions before starting per-requirement generation.','warn')+btn('upgradeSet','Archive downstream work & restart SYS.2','','primary');
  else if(f.doc&&i===0)body=documentGate(f,reason,action);
  else if(i===null)body=note('All selected stage drafts approved. Execution and release require a configured project harness.','good')+btn('go:tests','Inspect tests','tests','primary')+(f.doc?traceSet(f):'');
@@ -1282,7 +1285,7 @@ function newProject(title='',text='',stake=false){
  modal('New project',`<label class="form">Project name<input id="projectName" maxlength="90" value="${esc(title)}" placeholder="Name the product or feature"></label>
  ${gitEnabled?'<label class="form">Workflow<select id="projectProfile"><option value="web">Web Application · v1</option><option value="">Standard V-cycle</option></select></label><small>Web saves a local snapshot of agent settings and uses separate stakeholder, system and architecture reviews. You can add the source later.</small>':''}
  <fieldset class="row"><legend>Starting point</legend><label><input type="radio" name="startType" value="Item definition" ${stake?'':'checked'}> Item definition</label><label><input type="radio" name="startType" value="Stakeholder requirement" ${stake?'checked':''}> Stakeholder requirement</label></fieldset><input id="projectType" type="hidden" value="${stake?'Stakeholder requirement':'Item definition'}">
- <div class="row"><label class="btn">Choose file<input hidden type="file" id="projectFile" accept=".txt,.md,.csv,.json,.rst"></label><small>UTF-8 · TXT, Markdown, CSV, JSON or RST · 500 KiB max</small></div>
+ <div class="row"><label class="btn">Choose file<input hidden type="file" id="projectFile" accept=".txt,.md,.csv,.json,.rst"></label><small>UTF-8 · TXT, Markdown, CSV, JSON or RST · Docling JSON supported locally (32 MiB)</small></div>
  <div class="row"><label class="form grow">Public HTTPS URL<input id="projectUrl" type="url" placeholder="https://example.org/spec.txt"></label>${btn('fetchProject','Fetch URL','link')}</div>
  <small>Fetch contacts the specified site once. No cookies, private hosts, redirects or query parameters. Skip for offline use.</small>
  <label class="form">Source text · paste or review the full document<textarea rows="7" id="projectText" placeholder="What does the stakeholder need?">${esc(text)}</textarea></label>
@@ -1297,7 +1300,21 @@ async function readProject(file){
   let text;
   if(file){
    
-   text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
+   if(file.size>32*1024*1024)throw Error('Source file exceeds 32 MiB.');
+   text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+   if(/\.json$/i.test(file.name)){
+    let doc;try{doc=JSON.parse(text)}catch(e){}
+    if(doc?.schema_name==='DoclingDocument'){
+     if(!gitEnabled)throw Error('Open the local Python workspace for structured intake.');
+     const preview=await gitCall('doclingPreview',{document:text});
+     if(!box.isConnected||box.value!==original)throw Error('Source changed while importing. Retry.');
+     box.structuredPreview=preview;box.value=preview.item;box.readOnly=true;
+     box.dataset.origin=file.name;
+     const m=preview.structuredSource;
+     status.textContent='Docling · '+m.elements.length+' elements · '+m.definitions.length+' definition candidates · '+m.definitions.filter(d=>d.complete).length+' closed · '+m.references.length+' references. '+m.warnings.join(' ');
+     return
+    }
+   }
   }else{
    const url=$('projectUrl').value.trim();
    if(!/^https:\/\//i.test(url)||privateData(url)||/[?#@]/.test(url))throw Error('Use a clean public HTTPS URL.');
@@ -1307,11 +1324,12 @@ async function readProject(file){
   if(!box.isConnected)return;
   if(!text?.trim()||text.includes('\0')||privateData(text))throw Error('Empty, binary or possibly sensitive source. Paste a clean excerpt.');
   if(box.value!==original)throw Error('Text changed while importing. Retry to replace it.');
-  box.value=text.trim();box.dataset&&(box.dataset.origin=file?file.name:$('projectUrl').value.trim());status.textContent=sourceHint(box.value)
+  box.structuredPreview=null;box.readOnly=false;box.value=text.trim();box.dataset&&(box.dataset.origin=file?file.name:$('projectUrl').value.trim());status.textContent=sourceHint(box.value)
  }catch(e){status.textContent='Import held';error.textContent=e.message}
 }
 async function createProject(){
- const name=$('projectName').value.trim(),item=$('projectText').value.trim(),type=$('projectType').value;
+ const box=$('projectText'),preview=box.structuredPreview;
+ const name=$('projectName').value.trim(),item=preview?preview.item:box.value.trim(),type=$('projectType').value;
  const fail=t=>$('projectError').textContent=t;
  const web=gitEnabled&&$('projectProfile')?.value==='web';
  if(!name||(!item&&!web))return fail('Enter a project name and source text.');
@@ -1319,7 +1337,7 @@ async function createProject(){
  let preset={};
  if(web)try{preset.factoryProfile=(await gitCall('profile')).profile}catch(e){return fail(e.message)}
  const prev=s;
- s={...initial(),project:{...preset,id:crypto.randomUUID(),name,type,origin:$('projectText').dataset?.origin||'Reviewed text',version:0},pipeline:{item,approved:{},history:[],attempts:0}};
+ s={...initial(),project:{...preset,id:crypto.randomUUID(),name,type,origin:$('projectText').dataset?.origin||'Reviewed text',version:0},pipeline:{item,approved:{},history:[],attempts:0,...(preview?{structuredSource:preview.structuredSource}:{})}};
  s.req=s.req.map(()=>({history:[],requests:[],priority:'Normal',category:'Functional'}));
  if(!(gitEnabled?await saveProject():saveProject())){const message=s.saveError;s=prev;return fail(message)}
  enterWorkspace(s)

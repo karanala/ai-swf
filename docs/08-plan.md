@@ -431,4 +431,15 @@
 
 **Proposal — Acceptance.** Wrapped source reconstruction and heading exclusion preserve exact source coverage and existing segment IDs in synthetic fixtures.
 
+### [F-0045](../features/F-0045.json) · Docling structured source integration
+
+**Proposal —** Implementation sequence
+
+1. Prepare a local Docling JSON document and recognize its schema at new project intake.
+2. Preserve ordered text, cell coordinates, identifiers, references, provenance and digests with bounded segment plans.
+3. Reuse checkpointed requirements extraction and manual review; export structured trace evidence.
+4. Validate erasable TypeScript syntax without executing generated code.
+
+**Proposal — Acceptance.** Synthetic tests demonstrate source coverage, original ID distinction, table evidence, local intake, pause and resume, rejection, approval, Git restoration and stale evidence rejection; live semantic quality and native document conversion require separate validation.
+
 <!-- end:features -->

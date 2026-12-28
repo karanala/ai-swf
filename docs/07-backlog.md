@@ -382,4 +382,10 @@
 
 **Proposal — Acceptance.** Wrapped source reconstruction and heading exclusion preserve exact source coverage and existing segment IDs in synthetic fixtures.
 
+### [F-0045](../features/F-0045.json) · Docling structured source integration
+
+**Proposal —** As an engineer I can import a Docling document directly into a new software factory project and review generated stakeholder requirements against original identifier candidates, structured evidence and exact source offsets without modifying saved legacy projects.
+
+**Proposal — Acceptance.** Synthetic tests demonstrate source coverage, original ID distinction, table evidence, local intake, pause and resume, rejection, approval, Git restoration and stale evidence rejection; live semantic quality and native document conversion require separate validation.
+
 <!-- end:features -->

@@ -58,8 +58,14 @@ def main():
     parser.add_argument('source')
     parser.add_argument('output')
     parser.add_argument('--pattern', default=DEFAULT_PROFILE)
+    parser.add_argument('--docling-json', action='store_true', help='Export Docling JSON for project intake instead of the preview index.')
     args = parser.parse_args()
     doc, digest = load_document(args.source)
+    if args.docling_json:
+        with open(args.output, 'x', encoding='utf-8') as stream:
+            json.dump(doc, stream, ensure_ascii=False)
+        print('Docling JSON ready for project intake.')
+        return
     index = evidence_index(doc, args.pattern)
     index['input_sha256'] = digest
     with open(args.output, 'x', encoding='utf-8') as stream:

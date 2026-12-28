@@ -1,0 +1,32 @@
+{
+  "id": "F-0045",
+  "title": "Docling structured source integration",
+  "architecture": "Local structured JSON intake projects Docling reading order and table cells into bounded immutable UTF-16 source segments, records group hierarchy, definition candidates and references, and binds evidence to existing requirements extraction and Git review checkpoints.",
+  "story": "As an engineer I can import a Docling document directly into a new software factory project and review generated stakeholder requirements against original identifier candidates, structured evidence and exact source offsets without modifying saved legacy projects.",
+  "acceptance": "Synthetic tests demonstrate source coverage, original ID distinction, table evidence, local intake, pause and resume, rejection, approval, Git restoration and stale evidence rejection; live semantic quality and native document conversion require separate validation.",
+  "steps": [
+    "Prepare a local Docling JSON document and recognize its schema at new project intake.",
+    "Preserve ordered text, cell coordinates, identifiers, references, provenance and digests with bounded segment plans.",
+    "Reuse checkpointed requirements extraction and manual review; export structured trace evidence.",
+    "Validate erasable TypeScript syntax without executing generated code."
+  ],
+  "cloud": "Local only. No cloud transfer, automatic approval, or LangExtract integration. Original documents remain separate; migration needs explicit review.",
+  "files": [
+    "agents/core/docling_adapter.py",
+    "agents/core/structured_source.py",
+    "agents/core/records.py",
+    "agents/core/supervisor.py",
+    "agents/workers/requirements_agent.py",
+    "prototype/index.html",
+    "prototype/ui/commands.js",
+    "prototype/ui/requirements.js",
+    "prototype/vault.py",
+    "docs/19-docling-integration.md",
+    "agents/web_typescript.py"
+  ],
+  "tests": [
+    "tests/docling_integration.py",
+    "tests/docling_ui.cjs",
+    "tests/web_coding_policy.py"
+  ]
+}

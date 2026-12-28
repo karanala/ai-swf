@@ -266,4 +266,8 @@ flowchart LR
 
 **Proposal —** Local only; Docling integration, original AUTOSAR identifier mapping and semantic qualification remain pending.
 
+### [F-0045](../features/F-0045.json) · Docling structured source integration
+
+**Proposal —** Local only. No cloud transfer, automatic approval, or LangExtract integration. Original documents remain separate; migration needs explicit review.
+
 <!-- end:features -->

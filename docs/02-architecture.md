@@ -286,4 +286,8 @@ flowchart TB
 
 **Fact —** Preserve source offsets while merging obvious wrapped continuations for new documents and exclude recognized standalone headings from inference without changing existing checkpoint IDs.
 
+### [F-0045](../features/F-0045.json) · Docling structured source integration
+
+**Fact —** Local structured JSON intake projects Docling reading order and table cells into bounded immutable UTF-16 source segments, records group hierarchy, definition candidates and references, and binds evidence to existing requirements extraction and Git review checkpoints.
+
 <!-- end:features -->
