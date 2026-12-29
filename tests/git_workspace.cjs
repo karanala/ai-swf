@@ -24,6 +24,9 @@ if q['action']=='workflow':
     if runner.worker:
         runner.worker.join()
         assert 'held' not in runner.status['state'].lower(), runner.status
+elif q['action']=='readPolicyIndex':
+    head=v.service(dict(action='load',id=q['id']))['head']
+    result=json.loads(v.read(head,'project_policies.json'))
 else:
     result=v.service(q)
 print(json.dumps(result))`;
@@ -115,6 +118,9 @@ return (async()=>{
  fields.specificationReason={value:'Synthetic source revision'};
  fields.saveSpecification={disabled:false,isConnected:true};
  fields.specificationStatus={};
+ fields.codingPolicyChoice={value:'uber-web-typescript'};
+ let specificationClosed=false;
+ fields.pop.close=()=>{specificationClosed=true};
  const actualGitCall=gitCall;
  let active=true,paused=false;
  gitCall=async (action,args)=>{
@@ -125,6 +131,9 @@ return (async()=>{
  };
  const originalConfirm=globalThis.confirm;globalThis.confirm=()=>true;
  try{await saveSpecification()}finally{gitCall=actualGitCall;globalThis.confirm=originalConfirm}
+ assert(specificationClosed);
+ assert.equal(s.project.codingPolicy,'uber-web-typescript');
+ assert.equal((await gitCall('readPolicyIndex',{id}))[id],'uber-web-typescript');
  assert(paused);assert.equal(fields.specificationStatus.textContent,'Waiting for the current draft to finish and save…');
 
  await loadProject(id);

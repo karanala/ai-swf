@@ -47,7 +47,9 @@ def resolve(project_id=None, policy=None):
             raise ValueError('Invalid Classic AUTOSAR C compiler configuration.')
         return CodingConfig(11, compiler, dialect='c')
     override = data.get('project_overrides', {}).get(project_id, {})
-    standard = override.get('standard', data['default_cpp_standard'])
+    baseline = policy.policy.get('language') if policy is not None else None
+    default = int(baseline[3:]) if baseline in ('C++17', 'C++20', 'C++23') else data['default_cpp_standard']
+    standard = override.get('standard', default)
     compiler = data['compiler']
     extensions = override.get('allow_policy_extensions', False)
     if type(standard) is not int or standard not in SUPPORTED:
@@ -58,7 +60,6 @@ def resolve(project_id=None, policy=None):
         raise ValueError('allow_policy_extensions must be boolean.')
     config = CodingConfig(standard, compiler, extensions)
     if policy is not None:
-        baseline = policy.policy.get('language')
         if baseline != config.language and not extensions:
             raise ValueError(f'Policy language {baseline} differs from {config.language}. Configure an explicit project extension or select the policy baseline.')
     return config

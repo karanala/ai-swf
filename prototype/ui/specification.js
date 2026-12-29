@@ -23,28 +23,45 @@ function specificationImpact(f){
   '</details>'
 }
 let specificationEdit=null;
-function openSpecification(){
+async function openSpecification(){
  if(!s.project)return;
  const f=pipeline(),source=f.fullSource||f.item||'';
  const editable=gitEnabled&&!f.impact&&!gitSaving;
  specificationEdit={owner:s,root:f.root,source};
  modal('Input specification · '+esc(s.project.name),
   '<p>'+esc(s.project.origin||'Reviewed text')+' · '+esc(f.root||'Draft source')+'</p>'+
+  (gitEnabled?'<div id="specificationPolicy" role="status">Loading installed coding policies…</div>':'')+
   '<label class="form">Source text<textarea id="specificationText" class="specificationEditor" spellcheck="false" rows="18" '+(editable?'':'readonly')+'>'+esc(source)+'</textarea></label>'+
   (editable?'<label class="form">Change rationale<textarea id="specificationReason" rows="2" maxlength="800"></textarea></label>'+
-   '<small>Saving starts a new source revision. Previous approvals stay in Git history. Requirements, design, code and tests return through their review gates.</small>'+
+   '<small>Change the source to start revalidation, or choose a coding policy to save that choice alone. Previous decisions remain in local Git.</small>'+
    '<p id="specificationStatus" role="status"></p>'+btn('saveSpecification',s.background?'Pause and save revision':'Save revision and start revalidation','','primary','id="saveSpecification"'):
    '<small>Finish the open review or open the local workspace before editing.</small>')+specificationImpact(f));
  $('pop').classList.add('wide');
+ if(!gitEnabled)return;
+ const edit=specificationEdit, slot=$('specificationPolicy');
+ if(!slot)return;
+ try{
+  const result=await gitCall('codingPolicies',{id:edit.owner.project.id});
+  if(!slot.isConnected||specificationEdit!==edit)return;
+  edit.currentPolicy=result.current;
+  const blocked=f.impact||gitSaving;
+  slot.innerHTML='<label class="form">Coding policy<select id="codingPolicyChoice" '+(blocked?'disabled':'')+'>'+
+   '<option value="">'+(result.current?'Select a policy':'Project default · C++')+'</option>'+
+   result.policies.map(p=>'<option value="'+esc(p.name)+'" '+(p.name===result.current?'selected':'')+'>'+esc(p.name+' · '+p.language+' · '+p.version)+'</option>').join('')+
+   '</select></label>';
+ }catch(e){if(slot.isConnected)slot.textContent=e.message}
 }
 async function saveSpecification(){
- const {owner,root,source}=specificationEdit;
+ const {owner,root,source,currentPolicy}=specificationEdit;
  const item=$('specificationText').value,why=$('specificationReason').value.trim();
  const button=$('saveSpecification'),status=$('specificationStatus');
  if(button.disabled)return;
- if(!item.trim()||!why)return notify('Enter a source specification and change rationale.');
- if(item.trim()===source.trim())return notify('The specification is unchanged.');
- if(!confirm('Save a new source revision and send previous artifacts through review again?'))return;
+ const textChanged=item.trim()!==source.trim(),selected=$('codingPolicyChoice')?.value;
+ const policy=selected&&selected!==currentPolicy?selected:'';
+ if(!textChanged&&!policy)return notify('Change the specification or select a different coding policy.');
+ if(textChanged&&(!item.trim()||!why))return notify('Enter a source specification and change rationale.');
+ if(textChanged&&!confirm('Save a new source revision and send previous artifacts through review again?'))return;
+ if(!textChanged&&owner.pipeline?.batch?.i===6&&!confirm('Save this policy and start the next coding run with a new batch? Earlier drafts remain in Git history.'))return;
  button.disabled=true;
  try{
   const id=owner.project.id;
@@ -67,7 +84,9 @@ async function saveSpecification(){
   const f=loaded.saved.pipeline;
   if(f.root!==root||(f.fullSource||f.item||'')!==source||f.impact)throw Error('The source or review state changed. Copy your edit and reopen the latest specification.');
   if(!acceptCheckpoint(owner,owner.gitHead,owner.project.version,loaded))throw Error('Reopen the latest checkpoint before saving.');
-  await submitWorkflow({cmd:'reviseSource',item,why});
-  $('pop').close();s.branch=0;s.selected=0;navigate('flow')
+  await submitWorkflow(textChanged?{cmd:'reviseSource',item,why,...(policy?{policy}:{})}:{cmd:'setCodingPolicy',policy});
+  $('pop').close();
+  if(textChanged){s.branch=0;s.selected=0;navigate('flow')}
+  else notify('Coding policy saved.');
  }catch(e){status.textContent=e.message}finally{button.disabled=false}
 }

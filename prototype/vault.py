@@ -34,6 +34,9 @@ def project_files(saved):
     files = {'workspace.json':encode(saved),'project.json':encode(saved['project']),
              'source/item.txt':f['item'],'reviews/decisions.json':encode(f['history']),
              'reviews/activity.json':encode(saved.get('event',[]))}
+    project=saved['project']
+    if project.get('codingPolicyIndex'):
+        files['project_policies.json']=encode({project['id']:project['codingPolicy']})
     history = {h['id']:h for h in f['history'] if 'id' in h}
     links = []
     def write(stage, record, prefix):
@@ -221,6 +224,35 @@ class Vault:
             commit = self.git('commit-tree',treeid,*parents,'-m',subject)
             return commit
 
+    def load_checkpoint(self,req):
+        """Read an immutable published project revision without holding the writer lock."""
+        uid=req['id']
+        check(ID.fullmatch(uid),'Invalid project ID.')
+        ref='refs/heads/projects/'+uid
+        journal=(self.root.parent/'journal.sqlite').as_uri()+'?mode=ro'
+        for _ in range(3):
+            head=self.head(ref)
+            check(head,'No saved Git project.')
+            with closing(sqlite3.connect(journal,uri=True)) as db:
+                db.execute('BEGIN')
+                row=db.execute(
+                    "SELECT oid,seq FROM events WHERE ref=? AND phase='complete' ORDER BY seq DESC LIMIT 1",
+                    (ref,)).fetchone()
+                # Only this project's outstanding intents block its read.
+                pending=db.execute("""
+                    SELECT 1 FROM events AS intent WHERE intent.ref=? AND intent.phase='intent'
+                      AND NOT EXISTS (SELECT 1 FROM events AS done
+                                     WHERE done.cmd=intent.cmd AND done.phase='complete')
+                    LIMIT 1
+                    """,(ref,)).fetchone()
+            if row and row[0]==head and not pending and self.head(ref)==head:
+                oid=req.get('revision',head)
+                check(OID.fullmatch(oid),'Invalid artifact revision.')
+                if oid!=head:self.git('merge-base','--is-ancestor',oid,head)
+                return dict(saved=self.verify(oid),head=oid)
+        # Preserve the existing reconciliation error for a genuinely held project.
+        return self.service(req)
+
     def service(self,req):
         with LOCK:
             action = req['action']
@@ -294,6 +326,13 @@ class Vault:
                 oid = self.publish(ref,head,files,'Workspace revision '+str(p['version']),checked=checked)
                 return dict(head=oid)
             check(head,'No saved Git project.')
+            if action=='codingPolicyProject':
+                body=self.read(head,'project.json')
+                manifest=json.loads(self.read(head,'manifest.json'))
+                check(sha(body)==manifest['files']['project.json'],'Project metadata digest mismatch.')
+                project=json.loads(body)
+                check(project['id']==uid,'Project metadata scope mismatch.')
+                return dict(project=project,head=head)
             if action=='history':
                 rows = self.git('log','-50','--format=%H %cI %s',head).splitlines()
                 return dict(history=[line.split(' ',2) for line in rows],head=head,

@@ -21,7 +21,7 @@ async function command(cmd,fields={}){
 }
 async function flowAction(cmd){
  if(cmd==='export')return downloadText('pilot-decisions.json',JSON.stringify(pipeline().history,null,2),'application/json');
- const args={why:$('flowReason')?.value.trim()||'',guidance:$('flowHint')?.value||''};
+ const args={why:(['approveHoldGuidance','rejectHoldGuidance'].includes(cmd)?$('holdReason'):$('flowReason'))?.value.trim()||'',guidance:$('flowHint')?.value||''};
  if(cmd==='start')Object.assign(args,{item:pipeline().structuredSource?pipeline().item:$('flowItem').value,allNeeds:!!$('allNeeds')?.checked,validation:$('flowVal').checked});
  return command(cmd,args)
 }

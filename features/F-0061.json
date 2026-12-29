@@ -1,0 +1,11 @@
+{
+  "id": "F-0061",
+  "title": "Save coding policy and source revision together",
+  "architecture": "Input Specification submits one revision-aware command for the edited source and selected policy, or a policy-only command when the source is unchanged. The policy is recorded in project.json and projected into project_policies.json in the same local Git revision. The dialog closes after the saved revision is confirmed.",
+  "story": "As an engineer I can save changes to the specification and coding policy from one dialog and verify both were recorded.",
+  "acceptance": "Save a policy with or without a source edit, retain prior approved records, and close the dialog after the save succeeds. Historical Git snapshots remain readable.",
+  "steps": ["Unify the specification and coding policy save flow.", "Persist a project-scoped policy index in the checked Git revision.", "Verify the dialog closes and the saved policy and source are both visible after reload."],
+  "cloud": "Both files travel together within the project artifact store. The platform-level fallback mapping is unchanged.",
+  "files": ["agents/core/supervisor.py", "prototype/index.html", "prototype/ui/specification.js", "prototype/vault.py"],
+  "tests": ["tests/git_workspace.cjs", "tests/project_coding_policy.py"]
+}

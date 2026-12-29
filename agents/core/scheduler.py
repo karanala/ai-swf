@@ -12,7 +12,7 @@ def eligible(saved):
     batch=f.get('batch') or {}
     extracting=bool(doc and '0' not in f['approved'])
     work=doc if extracting else batch
-    if f.get('draftMissingInputs'):
+    if f.get('draftMissingInputs') or f.get('draftHoldGuidance'):
         return False
     if f.get('impact'):
         return f.get('resume') is True and not f['impact'].get('pause')
@@ -233,7 +233,7 @@ class Recovery:
                           lambda:self.stopped.is_set() or self.project_status(uid).get('pause'))
             generate=work.prepare(args)
             if not startup:
-                if generate and not work.f.get('draftMissingInputs'):
+                if generate and not (work.f.get('draftMissingInputs') or work.f.get('draftHoldGuidance')):
                     work.f.update(resumeFormat=work.skip,resumeHint=work.guidance,error='')
                 work.checkpoint(generate)
             if generate:

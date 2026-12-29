@@ -1,0 +1,11 @@
+{
+  "id": "F-0062",
+  "title": "Use approved Ollama guidance on Resume",
+  "architecture": "The supervisor resolves the approved guidance tied to the held unit and current revision before generation. Reopening the hold preserves that binding. Guided Generation previews the exact approved text in a read-only field, and successful batch generation clears unit-scoped approved guidance before moving to the next draft.",
+  "story": "As an engineer I can see which approved instructions Resume will send and trust that stale text cannot replace them.",
+  "acceptance": "Approved guidance survives reopen, takes precedence over old field text, and applies only to the selected unit. Saved drafts and stage approvals remain intact.",
+  "steps": ["Preserve a held unit's approved guidance during reopen.", "Make matched approved guidance authoritative and show its exact text.", "Verify that a retry ignores stale manual guidance."],
+  "cloud": "Reuse the same versioned workspace and approval contract with the configured inference adapter.",
+  "files": ["agents/core/supervisor.py", "prototype/index.html"],
+  "tests": ["tests/hold_diagnostic.py"]
+}

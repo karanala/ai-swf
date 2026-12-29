@@ -400,4 +400,40 @@
 
 **Proposal — Acceptance.** Retrieve only project-scoped approved evidence, preserve the existing coding gate and saved drafts, and show the Git revision plus specification, requirement, ICD and LLD citations on the new draft. Reject stale or missing trace evidence.
 
+### [F-0058](../features/F-0058.json) · Show full local model hold details
+
+**Fact —** Executable checks · [tests/hold_diagnostic.py](../tests/hold_diagnostic.py), [tests/web_coding_policy.py](../tests/web_coding_policy.py)
+
+**Proposal — Acceptance.** Keep hold messages beyond 420 characters, preserve line breaks and signal truncation for messages above the bound. Preserve identical approved requirement and design inputs across retries. Reject a response that remains truncated and return only a complete validated proposal.
+
+### [F-0059](../features/F-0059.json) · Cited local guidance for generation holds
+
+**Fact —** Executable checks · [tests/hold_diagnostic.py](../tests/hold_diagnostic.py)
+
+**Proposal — Acceptance.** Preserve the original hold, record cited guidance separately from artifacts, require an engineer decision before retrying with it, and never accept a proposal from an obsolete context automatically.
+
+### [F-0060](../features/F-0060.json) · Project coding policy selection and model conflict diagnostics
+
+**Fact —** Executable checks · [tests/project_coding_policy.py](../tests/project_coding_policy.py)
+
+**Proposal — Acceptance.** List installed policies, persist an individual project selection, use it for model and language routing, guard approved code, and give actionable model conflict diagnostics.
+
+### [F-0061](../features/F-0061.json) · Save coding policy and source revision together
+
+**Fact —** Executable checks · [tests/git_workspace.cjs](../tests/git_workspace.cjs), [tests/project_coding_policy.py](../tests/project_coding_policy.py)
+
+**Proposal — Acceptance.** Save a policy with or without a source edit, retain prior approved records, and close the dialog after the save succeeds. Historical Git snapshots remain readable.
+
+### [F-0062](../features/F-0062.json) · Use approved Ollama guidance on Resume
+
+**Fact —** Executable checks · [tests/hold_diagnostic.py](../tests/hold_diagnostic.py)
+
+**Proposal — Acceptance.** Approved guidance survives reopen, takes precedence over old field text, and applies only to the selected unit. Saved drafts and stage approvals remain intact.
+
+### [F-0063](../features/F-0063.json) · Load projects independently of checkpoint writers
+
+**Fact —** Executable checks · [tests/project_checkpoint_load.py](../tests/project_checkpoint_load.py)
+
+**Proposal — Acceptance.** Load the published snapshot while write gates are held or a different project has an incomplete intent. Reject the project with an unresolved write and retain all existing Git integrity and approval checks.
+
 <!-- end:features -->

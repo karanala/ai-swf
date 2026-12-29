@@ -1,0 +1,24 @@
+{
+  "id": "F-0058",
+  "title": "Show full local model hold details",
+  "architecture": "Preserve bounded multiline Ollama hold diagnostics from local inference through the Git checkpoint. The workspace escapes and wraps the message for review. The local Uber TypeScript truncation regression verifies the existing 4,096 to 8,192 retry and the final bounded 16,384 attempt without reusing partial output.",
+  "story": "As an engineer I can read the missing inputs listed on a generation hold.",
+  "acceptance": "Keep hold messages beyond 420 characters, preserve line breaks and signal truncation for messages above the bound. Preserve identical approved requirement and design inputs across retries. Reject a response that remains truncated and return only a complete validated proposal.",
+  "steps": [
+    "Preserve hold details in inference and checkpoint errors.",
+    "Wrap escaped text in guided generation.",
+    "Verify a synthetic multiline hold and the upper bound.",
+    "Exercise the existing TypeScript output reservations, context preservation, and rejection of partial drafts with synthetic responses."
+  ],
+  "cloud": "No infrastructure or approval changes. The checkpoint uses the existing error field.",
+  "files": [
+    "agents/core/base_agent.py",
+    "agents/core/supervisor.py",
+    "agents/runtime.py",
+    "prototype/index.html"
+  ],
+  "tests": [
+    "tests/hold_diagnostic.py",
+    "tests/web_coding_policy.py"
+  ]
+}

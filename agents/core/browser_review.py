@@ -16,7 +16,7 @@ def candidate(saved,base=ROOT.parent/'.tn-git/web',level='SYS.2'):
     approval=next((r for r in pipeline['history'] if r['id']==pipeline['approved'].get('0')),None)
     check(approval and approval['cmd']=='approve','Stakeholder approval required.')
     from .policy_engine import policy_for
-    policy=policy_for(saved['project']['id'])
+    policy=policy_for(saved['project'])
     metadata=policy.get_metadata() if policy else None
     matches=[]
     for path in (base/name).glob('*/source.json'):

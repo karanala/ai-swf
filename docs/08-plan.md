@@ -563,4 +563,67 @@
 
 **Proposal — Acceptance.** Retrieve only project-scoped approved evidence, preserve the existing coding gate and saved drafts, and show the Git revision plus specification, requirement, ICD and LLD citations on the new draft. Reject stale or missing trace evidence.
 
+### [F-0058](../features/F-0058.json) · Show full local model hold details
+
+**Proposal —** Implementation sequence
+
+1. Preserve hold details in inference and checkpoint errors.
+2. Wrap escaped text in guided generation.
+3. Verify a synthetic multiline hold and the upper bound.
+4. Exercise the existing TypeScript output reservations, context preservation, and rejection of partial drafts with synthetic responses.
+
+**Proposal — Acceptance.** Keep hold messages beyond 420 characters, preserve line breaks and signal truncation for messages above the bound. Preserve identical approved requirement and design inputs across retries. Reject a response that remains truncated and return only a complete validated proposal.
+
+### [F-0059](../features/F-0059.json) · Cited local guidance for generation holds
+
+**Proposal —** Implementation sequence
+
+1. Resolve the held unit and approved source inputs.
+2. Request a bounded structured guidance response from local Ollama.
+3. Show and retain proposals, citations and human decisions in Guided Generation.
+4. Exercise long diagnostics, cited history and the retry review gate locally.
+
+**Proposal — Acceptance.** Preserve the original hold, record cited guidance separately from artifacts, require an engineer decision before retrying with it, and never accept a proposal from an obsolete context automatically.
+
+### [F-0060](../features/F-0060.json) · Project coding policy selection and model conflict diagnostics
+
+**Proposal —** Implementation sequence
+
+1. Expose the installed policy list in Input Specification.
+2. Persist the selection with the checked project revision and honor it in local agent and web workflows.
+3. Explain coding model conflicts and the retry gate.
+4. Verify a saved Git policy, language routing, draft reset and approval protection.
+
+**Proposal — Acceptance.** List installed policies, persist an individual project selection, use it for model and language routing, guard approved code, and give actionable model conflict diagnostics.
+
+### [F-0061](../features/F-0061.json) · Save coding policy and source revision together
+
+**Proposal —** Implementation sequence
+
+1. Unify the specification and coding policy save flow.
+2. Persist a project-scoped policy index in the checked Git revision.
+3. Verify the dialog closes and the saved policy and source are both visible after reload.
+
+**Proposal — Acceptance.** Save a policy with or without a source edit, retain prior approved records, and close the dialog after the save succeeds. Historical Git snapshots remain readable.
+
+### [F-0062](../features/F-0062.json) · Use approved Ollama guidance on Resume
+
+**Proposal —** Implementation sequence
+
+1. Preserve a held unit's approved guidance during reopen.
+2. Make matched approved guidance authoritative and show its exact text.
+3. Verify that a retry ignores stale manual guidance.
+
+**Proposal — Acceptance.** Approved guidance survives reopen, takes precedence over old field text, and applies only to the selected unit. Saved drafts and stage approvals remain intact.
+
+### [F-0063](../features/F-0063.json) · Load projects independently of checkpoint writers
+
+**Proposal —** Implementation sequence
+
+1. Separate authenticated snapshot reads from mutation requests.
+2. Verify the selected immutable revision against Git and the project journal.
+3. Test project isolation and interrupted-intent handling with local synthetic repositories.
+
+**Proposal — Acceptance.** Load the published snapshot while write gates are held or a different project has an incomplete intent. Reject the project with an unresolved write and retain all existing Git integrity and approval checks.
+
 <!-- end:features -->

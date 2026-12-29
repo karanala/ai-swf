@@ -40,18 +40,30 @@ class WebCodingPolicy(unittest.TestCase):
                        sources=[dict(id='LLD-0042', text='Node.js status helper')])
         model = runtime['WRITER']
         limits = []
+        approved_context = dict(approved=request['coding'], design=request['sources'])
+        always_truncated = False
         def api(route, payload=None, port=None):
             if route in ('ps', 'tags'):
                 return dict(models=[dict(name=model, digest=runtime['PINS'][model])])
             limits.append(payload['options']['num_predict'])
-            if len(limits) == 1:
-                return dict(done_reason='length', response='UNSAVED PARTIAL OUTPUT')
+            prompt = json.JSONDecoder().raw_decode(payload['prompt'])[0]
+            for key, value in approved_context.items():
+                self.assertEqual(prompt[key], value)
             self.assertNotIn('UNSAVED PARTIAL OUTPUT', payload['prompt'])
+            if always_truncated or len(limits) == 1:
+                return dict(done_reason='length', response='UNSAVED PARTIAL OUTPUT')
             return dict(done_reason='stop', prompt_eval_count=100, response=json.dumps(
                 dict(lines=['// @req SWR-0042', 'export const status: string = "ready";'])))
         with patch.dict(runtime['infer'].__globals__, api=api):
             proposal = runtime['infer'](request, policy_for(UBER), UBER)
-        self.assertEqual(limits, [2048, 4096])
+        self.assertEqual(limits, [4096, 8192])
+        self.assertNotIn('UNSAVED PARTIAL OUTPUT', json.dumps(proposal))
+        always_truncated = True
+        limits.clear()
+        with patch.dict(runtime['infer'].__globals__, api=api):
+            with self.assertRaises(runtime['OutputTruncated']):
+                runtime['infer'](request, policy_for(UBER), UBER)
+        self.assertEqual(limits, [4096, 8192, 16384])
         self.assertEqual(proposal['language'], 'typescript')
         self.assertIn('unified_diff', proposal['patch'])
         self.assertNotIn('approved', proposal)

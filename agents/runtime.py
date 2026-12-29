@@ -26,7 +26,7 @@ FLOW = scheduler['FLOW']
 from agents.core.registry import WORKERS, format_for
 from agents.core.virtual_context import plan_payload, validate_response, InputOverflow, OutputTruncated
 from agents.coding_config import resolve, check_compiler, pending_web_stack
-from agents.core.policy_engine import policy_for, policy_system
+from agents.core.policy_engine import available_policies, policy_for, policy_system
 from agents.workers.requirements_agent import BatchIssue
 renderer = runpy.run_path(str(AGENTS/'render.py'))['validate']
 recovery = None
@@ -38,6 +38,7 @@ WRITER, REVIEWER, CODER = 'gemma4:12b', 'qwen3.5:4b', 'qwen2.5-coder:14b'
 PINS = {r['model']: r['digest'] for r in json.loads(
     (ROOT.parent/'docs/03-local-observations.json').read_text())['inventory']}
 artifact_gate = threading.Lock()
+artifact_read_gate = threading.BoundedSemaphore(4)
 lease = threading.Lock()
 web_jobs = {}
 
@@ -111,7 +112,8 @@ def ready(model,mode):
     if mode=='ask' and len(loaded)==1 and loaded[0].get('name')==WRITER:
         model=WRITER
     require(not loaded or (len(loaded)==1 and loaded[0].get('name')==model),
-            'Another model is active. Waiting for the requested local model.')
+            'Another model is active. Requested '+model+'; resident '+
+            ', '.join(str(m.get('name','unknown')) for m in loaded)+'.')
     entries=[m for m in api('tags',port=port)['models'] if m.get('name')==model]
     require(len(entries)==1 and all(m.get('digest')==PINS[model] and not
             (m.get('remote_host') or m.get('remote_model')) for m in entries+loaded),
@@ -211,7 +213,7 @@ def monitored_infer(req, policy=None, project_id=None):
     if not isinstance(name,str) or not re.fullmatch(r'[A-Z]{2,8}-[0-9]{1,7}',name):
         name=''
     job=dict(start=time.time(),kind=kind if kind in rules else 'other',
-             mode=mode if mode in ('generate','review','child','extract','ask','validateCode','missingInputs') else 'other',
+             mode=mode if mode in ('generate','review','child','extract','ask','validateCode','missingInputs','holdGuidance') else 'other',
              target=name,model='',status='Preparing',project=project_id)
     start=time.monotonic()
     with monitor_lock:
@@ -268,7 +270,10 @@ class CodingRepair(ValueError):
 
 def infer(req, policy=None, project_id=None):
     if req.get('mode')=='oem':
-        policy = policy_for(req['project'])
+        project=req['project']
+        if vault is not None and isinstance(project,str) and re.fullmatch(r'[0-9a-f-]{36}',project):
+            project=vault.service(dict(action='codingPolicyProject',id=project))['project']
+        policy = policy_for(project)
         def generate(system,prompt):
             system = policy_system(system, policy, 'decomposition')
             port,model,resident=ready(WRITER,'generate')
@@ -418,7 +423,7 @@ def infer_once(req, feedback=None, policy=None, config=None):
         raw=json.dumps(dict(source=source,deviation_proposals=req.get('deviations',[])))
         return dict(CPP['finish'](raw,path,rid,req.get('previous',''),config),model='Local Clang')
     extraction=req.get('mode')=='extract'
-    missing_inputs=req.get('mode')=='missingInputs'
+    missing_inputs=req.get('mode') in ('missingInputs','holdGuidance')
     kind,mode=req['kind'],'generate' if extraction else 'ask' if missing_inputs else req['mode']
     require(kind in rules and mode in ('generate','child','review','ask'),'Unknown operation.')
     model=WRITER if mode in ('generate','child') else REVIEWER
@@ -442,9 +447,9 @@ def infer_once(req, feedback=None, policy=None, config=None):
         else:
             system+='Generate a new artifact from approved inputs. If blocked reply HOLD and a question. '+format_rule
     if missing_inputs:
-        from agents.core.missing_inputs import INSTRUCTION, SCHEMA
+        from agents.core.missing_inputs import INSTRUCTION, SCHEMA, GUIDANCE_INSTRUCTION, GUIDANCE_SCHEMA
         model=WRITER
-        system=INSTRUCTION
+        system, schema=(GUIDANCE_INSTRUCTION, GUIDANCE_SCHEMA) if req.get('mode')=='holdGuidance' else (INSTRUCTION, SCHEMA)
     prompt=json.dumps({k:req.get(k) for k in ('target','sources','instruction','previous')},ensure_ascii=False)
     if extraction:
         require(kind=='requirements','Only requirements support document extraction.')
@@ -590,7 +595,7 @@ def infer_once(req, feedback=None, policy=None, config=None):
     payload=dict(model=model,system=system,prompt=prompt,stream=False,think=False,keep_alive=0,
         options=dict(num_ctx=context,num_predict=limit,temperature=0.15,seed=req.get('variant',0)))
     if missing_inputs:
-        payload['format']=SCHEMA
+        payload['format']=schema
     if coding:
         if web_typescript:
             payload['format']={'type':'object','required':['lines'],'additionalProperties':False,
@@ -754,7 +759,9 @@ def infer_once(req, feedback=None, policy=None, config=None):
         return {'rows':rows,'model':model,'digest':PINS[model]}
     if missing_inputs:
         return {'text':text,'model':model}
-    if model==WRITER and text.upper().startswith('HOLD'): raise ValueError(text[:400])
+    if model==WRITER and text.upper().startswith('HOLD'):
+        from agents.core.base_agent import diagnostic
+        raise ValueError(diagnostic(text))
     if model==WRITER:
         if kind=='design':
             if as_text:
@@ -768,11 +775,16 @@ def infer_once(req, feedback=None, policy=None, config=None):
 def worker_request(payload, *, project_id=None):
     with lease:
         try:
-            policy = policy_for(project_id)
-            if (payload.get('kind') == 'code' and payload.get('mode') == 'generate'
-                    and project_id):
+            coding=bool(project_id and payload.get('kind')=='code' and payload.get('mode')=='generate')
+            snapshot=vault.service(dict(action='load', id=project_id)) if coding else None
+            project=project_id
+            if snapshot:
+                project=snapshot['saved']['project']
+            elif project_id:
+                project=vault.service(dict(action='codingPolicyProject', id=project_id))['project']
+            policy=policy_for(project)
+            if coding:
                 from agents.core.coding_memory import approved_context
-                snapshot = vault.service(dict(action='load', id=project_id))
                 payload, evidence = approved_context(snapshot, project_id, payload)
                 if policy:
                     evidence['policy'] = policy.get_metadata()
@@ -783,6 +795,12 @@ def worker_request(payload, *, project_id=None):
             raise FLOW['DiagramError'](str(exc)) from exc
         except BatchIssue as exc:
             raise FLOW['Repair'](str(exc)) from exc
+        except ValueError as exc:
+            if not str(exc).startswith('Another model is active.') or payload.get('kind')!='code':
+                raise
+            label=policy.path.stem if policy else 'C++ default (no selected policy)'
+            raise ValueError(str(exc)+' Coding policy: '+label+'. Review it in Input specification. '
+                             'If the checkpoint reached four attempts, acknowledge the hold before resuming.') from None
         except (OSError,http.client.HTTPException) as exc:
             raise ValueError('Local Ollama unavailable. Retry from the saved stage.') from exc
 
@@ -835,8 +853,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(403,{})
         if self.path=='/artifacts' and self.headers.get('X-TN-Session')!=SESSION:
             return self.reply(403,{})
-        gate=artifact_gate if self.path=='/artifacts' else lease
-        if not gate.acquire(timeout=30 if gate is artifact_gate else 0): return self.reply(409,{'error':'Local service busy. Wait for the current request.'})
+        gate=None
         try:
             length=int(self.headers.get('Content-Length',0))
             require(length > 0, 'Invalid input size.')
@@ -844,9 +861,19 @@ class Handler(BaseHTTPRequestHandler):
                 require(length <= 40000, 'Inference request exceeds input size limit.')
             self.connection.settimeout(10)
             request=json.loads(self.rfile.read(length))
+            selected_gate=lease
+            if self.path=='/artifacts':
+                selected_gate=artifact_read_gate if request.get('action')=='load' else artifact_gate
+            if not selected_gate.acquire(timeout=30 if selected_gate is artifact_gate else 0):
+                return self.reply(409,{'error':'Local service busy. Wait for the current request.'})
+            gate=selected_gate
             if self.path=='/artifacts':
                 action=request.get('action')
                 uid=request.get('id')
+                if action=='codingPolicies':
+                    project=vault.service(dict(action='codingPolicyProject',id=uid))['project']
+                    policy=policy_for(project)
+                    return self.reply(200,dict(policies=available_policies(), current=policy.path.stem if policy else ''))
                 if action=='webStatus':
                     return self.reply(200,dict(state=web_jobs.get(uid,'Idle')))
                 if action in ('trash','restore','runWeb','approveWeb','workflow'):
@@ -884,7 +911,7 @@ class Handler(BaseHTTPRequestHandler):
                     require(not recovery.active(request['id']),'Wait for generation to finish.')
                 if action in ('pauseRecovery','checkRecovery'):
                     return self.reply(200,recovery.control(action,request['id']))
-                result=vault.service(request)
+                result=vault.load_checkpoint(request) if action=='load' else vault.service(request)
                 if action=='trash':recovery.forget_output(uid)
                 if action=='load':
                     result['recovery']=recovery.project_status(uid)
@@ -906,7 +933,8 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError as exc: self.reply(422,{'error':str(exc)[:12000]})
         except (TimeoutError,ConnectionError): self.reply(503,{'error':'Local Ollama unavailable or timed out. Retry from the saved stage.'})
         except Exception: self.reply(503,{'error':'Local request failed. Check Ollama and the launcher. No changes applied.'})
-        finally: gate.release()
+        finally:
+            if gate is not None:gate.release()
 
 def main():
     global vault,recovery

@@ -318,4 +318,28 @@ flowchart LR
 
 **Proposal —** A future deployment must provide a tenant-scoped verified artifact reader. The SQLite index is disposable and the proposal retains the exact evidence for auditing. No user project data enters the reproducible package.
 
+### [F-0058](../features/F-0058.json) · Show full local model hold details
+
+**Proposal —** No infrastructure or approval changes. The checkpoint uses the existing error field.
+
+### [F-0059](../features/F-0059.json) · Cited local guidance for generation holds
+
+**Proposal —** Use the same tenant-scoped Git workspace and inference contracts. Guidance does not enter the replay package and no cloud services are added.
+
+### [F-0060](../features/F-0060.json) · Project coding policy selection and model conflict diagnostics
+
+**Proposal —** Retain tenant-scoped policy selection in Git and deploy the same policy inventory with the inference adapter. No cloud services or project data are added to the package.
+
+### [F-0061](../features/F-0061.json) · Save coding policy and source revision together
+
+**Proposal —** Both files travel together within the project artifact store. The platform-level fallback mapping is unchanged.
+
+### [F-0062](../features/F-0062.json) · Use approved Ollama guidance on Resume
+
+**Proposal —** Reuse the same versioned workspace and approval contract with the configured inference adapter.
+
+### [F-0063](../features/F-0063.json) · Load projects independently of checkpoint writers
+
+**Proposal —** Keep revision-pinned reads and bounded concurrency through the artifact adapter. No hosting changes or project data in the package.
+
 <!-- end:features -->

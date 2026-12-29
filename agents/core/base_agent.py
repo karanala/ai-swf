@@ -15,6 +15,12 @@ def check(ok, message='Invalid or stale checkpoint. Reopen the project.'):
     if not ok:
         raise ValueError(message)
 
+def diagnostic(value):
+    message = str(value)
+    limit = 10000 if message.upper().startswith('HOLD') else 420
+    return message if len(message) <= limit else message[:limit - 20] + '\n[Message shortened]'
+
+
 def validate(fields, value, label):
     check(isinstance(value, dict), label+' must be an object.')
     for key, kind in fields.items():

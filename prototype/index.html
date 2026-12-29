@@ -249,6 +249,7 @@ const btn=(a,l,k='',c='btn',attrs='')=>`<button type="button" data-a="${a}" clas
 const tag=(l,t='',k='')=>`<span class="tag ${t}">${k?ico(k,13):''}${l}</span>`;
 const go=(id,l)=>btn('go:'+id,l+' '+ico('arrow',14),'','link');
 const section=(title,body,action='')=>`<section class="surface"><div class="cap"><h2>${title}</h2>${action}</div>${body}</section>`;
+const workflowNotice=t=>note('<div style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(t)+'</div>','warn');
 const note=(t,c='')=>`<div class="notice ${c}">${t}</div>`;
 const artifacts=[['NEED-01', 'Stakeholder requirement'], ['SYS-01', 'System requirement'], ['SWR-01', 'Software requirement'], ['HLD-01', 'Software architecture'], ['ICD-01', 'Interface'], ['LLD-01', 'Detailed design'], ['C-01', 'C source'], ['UT-01', 'Unit test'], ['IT-01', 'Software integration test'], ['ST-01', 'System test'], ['', ''], ['SAR-01', 'System architecture'], ['CT-01', 'Component verification'], ['SV-01', 'Software verification'], ['SI-01', 'System integration'], ['VAL-01', 'Validation']];
 const levels=['SYS.1','SYS.2','SWE.1','SWE.2','SWE.2','SWE.3','SWE.3','SWE.4','SWE.5','SYS.5','SWE.4','SYS.3','SWE.5','SWE.6','SYS.4','VAL.1'];
@@ -420,7 +421,7 @@ async function command(cmd,fields={}){
 }
 async function flowAction(cmd){
  if(cmd==='export')return downloadText('pilot-decisions.json',JSON.stringify(pipeline().history,null,2),'application/json');
- const args={why:$('flowReason')?.value.trim()||'',guidance:$('flowHint')?.value||''};
+ const args={why:(['approveHoldGuidance','rejectHoldGuidance'].includes(cmd)?$('holdReason'):$('flowReason'))?.value.trim()||'',guidance:$('flowHint')?.value||''};
  if(cmd==='start')Object.assign(args,{item:pipeline().structuredSource?pipeline().item:$('flowItem').value,allNeeds:!!$('allNeeds')?.checked,validation:$('flowVal').checked});
  return command(cmd,args)
 }
@@ -696,28 +697,45 @@ function specificationImpact(f){
   '</details>'
 }
 let specificationEdit=null;
-function openSpecification(){
+async function openSpecification(){
  if(!s.project)return;
  const f=pipeline(),source=f.fullSource||f.item||'';
  const editable=gitEnabled&&!f.impact&&!gitSaving;
  specificationEdit={owner:s,root:f.root,source};
  modal('Input specification · '+esc(s.project.name),
   '<p>'+esc(s.project.origin||'Reviewed text')+' · '+esc(f.root||'Draft source')+'</p>'+
+  (gitEnabled?'<div id="specificationPolicy" role="status">Loading installed coding policies…</div>':'')+
   '<label class="form">Source text<textarea id="specificationText" class="specificationEditor" spellcheck="false" rows="18" '+(editable?'':'readonly')+'>'+esc(source)+'</textarea></label>'+
   (editable?'<label class="form">Change rationale<textarea id="specificationReason" rows="2" maxlength="800"></textarea></label>'+
-   '<small>Saving starts a new source revision. Previous approvals stay in Git history. Requirements, design, code and tests return through their review gates.</small>'+
+   '<small>Change the source to start revalidation, or choose a coding policy to save that choice alone. Previous decisions remain in local Git.</small>'+
    '<p id="specificationStatus" role="status"></p>'+btn('saveSpecification',s.background?'Pause and save revision':'Save revision and start revalidation','','primary','id="saveSpecification"'):
    '<small>Finish the open review or open the local workspace before editing.</small>')+specificationImpact(f));
  $('pop').classList.add('wide');
+ if(!gitEnabled)return;
+ const edit=specificationEdit, slot=$('specificationPolicy');
+ if(!slot)return;
+ try{
+  const result=await gitCall('codingPolicies',{id:edit.owner.project.id});
+  if(!slot.isConnected||specificationEdit!==edit)return;
+  edit.currentPolicy=result.current;
+  const blocked=f.impact||gitSaving;
+  slot.innerHTML='<label class="form">Coding policy<select id="codingPolicyChoice" '+(blocked?'disabled':'')+'>'+
+   '<option value="">'+(result.current?'Select a policy':'Project default · C++')+'</option>'+
+   result.policies.map(p=>'<option value="'+esc(p.name)+'" '+(p.name===result.current?'selected':'')+'>'+esc(p.name+' · '+p.language+' · '+p.version)+'</option>').join('')+
+   '</select></label>';
+ }catch(e){if(slot.isConnected)slot.textContent=e.message}
 }
 async function saveSpecification(){
- const {owner,root,source}=specificationEdit;
+ const {owner,root,source,currentPolicy}=specificationEdit;
  const item=$('specificationText').value,why=$('specificationReason').value.trim();
  const button=$('saveSpecification'),status=$('specificationStatus');
  if(button.disabled)return;
- if(!item.trim()||!why)return notify('Enter a source specification and change rationale.');
- if(item.trim()===source.trim())return notify('The specification is unchanged.');
- if(!confirm('Save a new source revision and send previous artifacts through review again?'))return;
+ const textChanged=item.trim()!==source.trim(),selected=$('codingPolicyChoice')?.value;
+ const policy=selected&&selected!==currentPolicy?selected:'';
+ if(!textChanged&&!policy)return notify('Change the specification or select a different coding policy.');
+ if(textChanged&&(!item.trim()||!why))return notify('Enter a source specification and change rationale.');
+ if(textChanged&&!confirm('Save a new source revision and send previous artifacts through review again?'))return;
+ if(!textChanged&&owner.pipeline?.batch?.i===6&&!confirm('Save this policy and start the next coding run with a new batch? Earlier drafts remain in Git history.'))return;
  button.disabled=true;
  try{
   const id=owner.project.id;
@@ -740,8 +758,10 @@ async function saveSpecification(){
   const f=loaded.saved.pipeline;
   if(f.root!==root||(f.fullSource||f.item||'')!==source||f.impact)throw Error('The source or review state changed. Copy your edit and reopen the latest specification.');
   if(!acceptCheckpoint(owner,owner.gitHead,owner.project.version,loaded))throw Error('Reopen the latest checkpoint before saving.');
-  await submitWorkflow({cmd:'reviseSource',item,why});
-  $('pop').close();s.branch=0;s.selected=0;navigate('flow')
+  await submitWorkflow(textChanged?{cmd:'reviseSource',item,why,...(policy?{policy}:{})}:{cmd:'setCodingPolicy',policy});
+  $('pop').close();
+  if(textChanged){s.branch=0;s.selected=0;navigate('flow')}
+  else notify('Coding policy saved.');
  }catch(e){status.textContent=e.message}finally{button.disabled=false}
 }
 
@@ -861,7 +881,7 @@ function batchReview(f){
 function documentGate(f,reason,action){
  const d=f.doc,complete=d.done===d.batches.length;
  if(!complete)return '<h3>Local extraction · '+(f.busy?'Processing':'Paused')+'</h3><progress id="docProgress" style="width:100%" value="'+d.done+'" max="'+d.batches.length+'"></progress><p role="status" id="docCount">'+d.done+' / '+d.batches.length+' chunks · '+d.rows.length+' / '+d.ends.length+' segments processed</p>'+
- (f.error?note(esc(f.error==='Invalid requirement. Review this batch.'?'Earlier draft failed format checks. The original cause was not saved. Retry with comments to recheck this chunk.':f.error),'warn'):'')+(f.busy?btn('docPause','Pause after chunk'):batchReview(f))+'<small>Completed chunks are saved. Keep this tab open while processing. All chunks must finish before review.</small>';
+ (f.error?workflowNotice(f.error==='Invalid requirement. Review this batch.'?'Earlier draft failed format checks. The original cause was not saved. Retry with comments to recheck this chunk.':f.error):'')+(f.busy?btn('docPause','Pause after chunk'):batchReview(f))+'<small>Completed chunks are saved. Keep this tab open while processing. All chunks must finish before review.</small>';
  return (d.repairs?.length?'<details><summary>Ollama repair history · '+d.repairs.length+'</summary>'+data(['Segments','Attempt','Feedback','Comment'],d.repairs.map(r=>[esc(r.first+' – '+r.last),r.attempt,esc(r.feedback),esc(r.comment)]))+'</details>':'')+docTable(f)+reason+'<div class="row">'+action('approve','Approve SYS.1 set & generate SYS.2','primary')+action('reject','Reject set and hold')+'</div>'
 }
 // Each reviewed stakeholder gets one independently addressable artifact per applicable stage.
@@ -1189,13 +1209,29 @@ function alignRail(){
  const r=active.getBoundingClientRect(),box=list.getBoundingClientRect();
  if(r.top<box.top+30||r.bottom>box.bottom)list.scrollTop+=r.top-box.top-box.height/3
 }
+function currentHoldGuidance(f,i){
+ const stake=f.approved[0]?.register?.[f.batch?.rows.length||0]?.id;
+ const unit=f.doc&&i>0&&stake?itemKey(i,stake):null;
+ return (f.guidanceHistory||[]).findLast(r=>r.stage===i&&r.hold===f.error&&(!unit||r.unit===unit));
+}
+function retryGuidanceField(f,i,label,value=''){
+ const row=currentHoldGuidance(f,i), approved=row?.status==='approved';
+ return '<label class="form">'+(approved?'Approved Ollama guidance sent on Resume':esc(label))+
+  '<textarea id="flowHint" '+(approved?'readonly':'maxlength="800"')+'>'+
+  esc(approved?row.guidance:value)+'</textarea></label>';
+}
 function stageSetGate(f,i,reason,action){
  const b=f.batch,entries=f.approved[0].register,total=entries.length,count=b?.rows.length||0;
  let html='<div class="between"><h3>'+stageName(i)+'</h3>'+tag(count+' / '+total+' drafted')+'</div>'+
  '<progress id="batchBar" style="width:100%" value="'+count+'" max="'+total+'"></progress>';
  if(i===6)html+=note('C++ patch agent · Each unit follows its approved software requirement and detailed design. Human review required.');
  if(f.busy)return html+'<span id="batchCount" role="status">Generating locally</span>'+btn('pauseSet','Pause after this requirement');
- if(f.error)html+=note(esc(f.error),'warn');
+ if(f.error)html+=workflowNotice(f.error);
+ if(i===6&&f.error?.startsWith('Another model is active.')){
+  html+='<small>Check the selected coding policy and its model in Input specification.'+
+   ((b?.tries||0)>=4?' This batch reached four attempts and requires an explicit reopen.':'')+'</small>'+
+   btn('specification','Open Input specification');
+ }
  if(i===6&&b&&f.error?.startsWith('HOLD: Coding agent returned empty source.')){
   if(b.missingInputError)html+=note(esc(b.missingInputError),'warn');
   if((b.missingInputTries||0)<4)html+=action('proposeMissingInputs','Ask Ollama to propose missing inputs');
@@ -1209,10 +1245,25 @@ function stageSetGate(f,i,reason,action){
  let ready=false;
  try{ready=!!f.pending&&validBatch(f,i,b,true)&&f.pending.text===setText(b.rows)}catch{}
  if(ready)return html+'<small>Check all branches together for interface compatibility, conflicts and gaps before accepting this stage.</small>'+reason+'<div class="row">'+action('approve',i===stages().at(-1)?'Approve final stage':'Approve stage & continue','primary')+action('reject','Reject stage')+'</div>';
- return html+'<small>Approval needs a complete set for the same upstream revisions.</small><label class="form">Guidance for remaining drafts<textarea id="flowHint" maxlength="400">'+esc(b?.guidance||'')+'</textarea></label><div class="row">'+
+ return html+'<small>Approval needs a complete set for the same upstream revisions.</small>'+retryGuidanceField(f,i,'Guidance for remaining drafts',b?.guidance||'')+'<div class="row">'+
   (b?.tries>=4?btn('reopenSet','Acknowledge four attempts & reopen'):action('generate','Resume stage','primary'))+(b?btn('discardSet','Discard partial set'):'')+'</div>'
 }
 
+function holdGuidancePanel(f,i,action){
+ const rows=f.guidanceHistory||[],current=currentHoldGuidance(f,i);
+ const renderRecord=r=>'<p>'+esc(r.unit+' · '+(r.model||'Local Ollama')+' · '+r.status)+'</p>'+
+  (r.references.length?'<p>Approved inputs · '+esc(r.references.join(' · '))+'</p>':'')+
+  (r.error?workflowNotice(r.error):'<pre class="projectText">'+esc(r.proposal)+'</pre>'+
+   '<p>Suggested retry guidance</p><pre class="projectText">'+esc(r.guidance)+'</pre>'+
+   (r.questions.length?'<ul>'+r.questions.map(q=>'<li>'+esc(q)+'</li>').join('')+'</ul>':''));
+ const archive=rows.length?'<details><summary>Saved Ollama guidance</summary>'+rows.slice().reverse().map(renderRecord).join('')+'</details>':'';
+ if(!f.error||f.busy||f.pending||i===null||i<0)return archive;
+ return '<section class="surface pad"><h3>Ollama guidance for remaining drafts</h3>'+
+  (current?renderRecord(current):'')+
+  (!current||current.status==='failed'?action('proposeHoldGuidance','Ask Ollama for guidance'):'')+
+  (current?.status==='proposed'?'<label class="form">Decision rationale<textarea id="holdReason" maxlength="400"></textarea></label>'+action('approveHoldGuidance','Approve guidance','primary')+action('rejectHoldGuidance','Reject guidance'):'')+
+  '</section>'+archive;
+}
 function sourceHint(text){
  return text.length+' characters · '+(isDocument(text)?'All segments will be processed locally. Review the complete stakeholder set before continuing.':'Single input · Review before generation.')
 }
@@ -1241,7 +1292,7 @@ function flowPanel(){
    body+=codeReview(p)+(diagramStatus(p)?note(esc(diagramStatus(p)))+diagramDetails(p):'')+'<div class="aiPair">'+[currentText(i),p.text].map((t,k)=>'<div class="diff"><div class="cap"><b>'+(k?'Proposed · '+esc(p.model):'Current · comparison only')+'</b></div><pre style="white-space:pre-wrap">'+t.split('\n').map(l=>'<span class="'+((k?currentText(i):p.text).split('\n').includes(l)?'':k?'plusLine':'minusLine')+'">'+esc(l)+'</span>').join('\n')+'</pre></div>').join('')+'</div>'+
    '<small>Check behavior, interfaces and timing against the approved inputs. Approval replaces the '+ 'project copy' +'.</small>'+reason+'<div class="row">'+action('approve',n+1===order.length?'Approve final draft':'Approve & generate next','primary')+action('reject','Reject and hold')+'</div>'
   }else if(ctx){
-   body+=(f.error?note(esc(f.error),'warn'):'')+skipOptions(f,i)+'<label class="form">Guidance for this draft<textarea id="flowHint" rows="2" maxlength="400"></textarea></label><div>'+(f.attempts>=4?action('resolve','Acknowledge four attempts & reopen'):action('generate','Generate from approved inputs','primary'))+'</div>'
+   body+=(f.error?workflowNotice(f.error):'')+skipOptions(f,i)+retryGuidanceField(f,i,'Guidance for this draft')+'<div>'+(f.attempts>=4?action('resolve','Acknowledge four attempts & reopen'):action('generate','Generate from approved inputs','primary'))+'</div>'
   }
  }
  return flowHeader(body,order,n,i,f)
@@ -1259,6 +1310,7 @@ function flowHeader(body,order,n,i,f){
   else if(f.fullSource)body='<details><summary>Scoped run · View full original source</summary><pre class="projectText">'+esc(f.fullSource)+'</pre></details>'+body;
  }
  const action=(key,label,style='btn')=>btn('flow:'+key,label,'',style);
+ body+=holdGuidancePanel(f,i,action);
  return heading('Guided generation',n+' of '+order.length+' approved · ASPICE 4.1 Preview · '+esc(s.project?.name||'Workspace'),btn('go:trace','Traceability','trace'))+
  '<div class="stack">'+section(i===-1?'Start from an item':'Human approval gate','<div class="pad stack">'+(s.project?'<small>'+(gitEnabled?'Local Git':'Browser storage')+' · Single engineer · Approval for generation only</small>':'<small>Local session only · One engineer · No independent sign-off. Reload clears all decisions. Use illustrative data only.</small>')+body+(f.root&&!f.busy?'<div>'+action('restart','Revise item and invalidate approvals','link')+' '+action('export','Export decision history')+'</div>':'')+'</div>')+
  approvedTable(order,n,i,f)+'</div>'
@@ -1292,6 +1344,13 @@ async function gitCall(action,args={}){
   await renewGitSession(session);
   if(dataset.session!==session)res=await send(dataset.session);
   if(res.status===403)throw Error('Workspace session expired. Preserve unsaved edits and reload kbuildbot.')
+ }
+ // Only reads can be safely retried when the workspace is busy.
+ if(action==='load'){
+  for(let attempt=0;attempt<3&&[409,503].includes(res.status);attempt++){
+   await new Promise(resolve=>setTimeout(resolve,400*(attempt+1)));
+   res=await send(dataset.session);
+  }
  }
  const response=await res.json();
  if(!res.ok)throw Error(response.error||'Local artifact request failed (HTTP '+res.status+').');

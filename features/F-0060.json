@@ -1,0 +1,11 @@
+{
+  "id": "F-0060",
+  "title": "Project coding policy selection and model conflict diagnostics",
+  "architecture": "Input Specification lists installed local coding policies through the Git artifact service. A reviewed Python workspace command stores the selected policy in project.json. Project-scoped agents resolve the saved selection before legacy mappings. Coding conflicts report the selected policy and requested and resident model. Policy changes preserve prior drafts in Git and restart incompatible in-progress coding only after explicit selection.",
+  "story": "As an engineer I can select the correct coding stack for a project and understand why its local coding model is waiting.",
+  "acceptance": "List installed policies, persist an individual project selection, use it for model and language routing, guard approved code, and give actionable model conflict diagnostics.",
+  "steps": ["Expose the installed policy list in Input Specification.", "Persist the selection with the checked project revision and honor it in local agent and web workflows.", "Explain coding model conflicts and the retry gate.", "Verify a saved Git policy, language routing, draft reset and approval protection."],
+  "cloud": "Retain tenant-scoped policy selection in Git and deploy the same policy inventory with the inference adapter. No cloud services or project data are added to the package.",
+  "files": ["agents/coding_config.py", "agents/core/architecture.py", "agents/core/browser_review.py", "agents/core/policy_engine.py", "agents/core/supervisor.py", "agents/runtime.py", "prototype/index.html", "prototype/ui/specification.js", "prototype/vault.py", "tools/web_decompose.py"],
+  "tests": ["tests/project_coding_policy.py"]
+}

@@ -338,4 +338,28 @@ flowchart TB
 
 **Fact —** The local coding worker verifies the project Git snapshot for every project coding request. An in-memory SQLite index resolves approved artifact links from the unit's detailed design to its ICD and requirements. The specification passages come from the linked stakeholder source offsets. The worker sends the resolved text to Ollama and persists the exact citations with the draft in the existing code review UI.
 
+### [F-0058](../features/F-0058.json) · Show full local model hold details
+
+**Fact —** Preserve bounded multiline Ollama hold diagnostics from local inference through the Git checkpoint. The workspace escapes and wraps the message for review. The local Uber TypeScript truncation regression verifies the existing 4,096 to 8,192 retry and the final bounded 16,384 attempt without reusing partial output.
+
+### [F-0059](../features/F-0059.json) · Cited local guidance for generation holds
+
+**Fact —** Python queues a review-only local Ollama request using the complete hold and current approved source revisions. The workspace displays the resulting proposal, retry guidance and source references. Git retains a project-scoped guidance history keyed to the generation stage, unit, hold and approved revision context.
+
+### [F-0060](../features/F-0060.json) · Project coding policy selection and model conflict diagnostics
+
+**Fact —** Input Specification lists installed local coding policies through the Git artifact service. A reviewed Python workspace command stores the selected policy in project.json. Project-scoped agents resolve the saved selection before legacy mappings. Coding conflicts report the selected policy and requested and resident model. Policy changes preserve prior drafts in Git and restart incompatible in-progress coding only after explicit selection.
+
+### [F-0061](../features/F-0061.json) · Save coding policy and source revision together
+
+**Fact —** Input Specification submits one revision-aware command for the edited source and selected policy, or a policy-only command when the source is unchanged. The policy is recorded in project.json and projected into project_policies.json in the same local Git revision. The dialog closes after the saved revision is confirmed.
+
+### [F-0062](../features/F-0062.json) · Use approved Ollama guidance on Resume
+
+**Fact —** The supervisor resolves the approved guidance tied to the held unit and current revision before generation. Reopening the hold preserves that binding. Guided Generation previews the exact approved text in a read-only field, and successful batch generation clears unit-scoped approved guidance before moving to the next draft.
+
+### [F-0063](../features/F-0063.json) · Load projects independently of checkpoint writers
+
+**Fact —** Authenticated browser project reads use a bounded read gate and verify immutable Git revisions against the project-local journal state. Other projects' write locks and pending intents do not block a stable project read. The browser retries only read requests when the service is temporarily busy.
+
 <!-- end:features -->

@@ -460,4 +460,40 @@
 
 **Proposal — Acceptance.** Retrieve only project-scoped approved evidence, preserve the existing coding gate and saved drafts, and show the Git revision plus specification, requirement, ICD and LLD citations on the new draft. Reject stale or missing trace evidence.
 
+### [F-0058](../features/F-0058.json) · Show full local model hold details
+
+**Proposal —** As an engineer I can read the missing inputs listed on a generation hold.
+
+**Proposal — Acceptance.** Keep hold messages beyond 420 characters, preserve line breaks and signal truncation for messages above the bound. Preserve identical approved requirement and design inputs across retries. Reject a response that remains truncated and return only a complete validated proposal.
+
+### [F-0059](../features/F-0059.json) · Cited local guidance for generation holds
+
+**Proposal —** As an engineer I can review cited local Ollama guidance when generation stops and refer back to the guidance on later revisions.
+
+**Proposal — Acceptance.** Preserve the original hold, record cited guidance separately from artifacts, require an engineer decision before retrying with it, and never accept a proposal from an obsolete context automatically.
+
+### [F-0060](../features/F-0060.json) · Project coding policy selection and model conflict diagnostics
+
+**Proposal —** As an engineer I can select the correct coding stack for a project and understand why its local coding model is waiting.
+
+**Proposal — Acceptance.** List installed policies, persist an individual project selection, use it for model and language routing, guard approved code, and give actionable model conflict diagnostics.
+
+### [F-0061](../features/F-0061.json) · Save coding policy and source revision together
+
+**Proposal —** As an engineer I can save changes to the specification and coding policy from one dialog and verify both were recorded.
+
+**Proposal — Acceptance.** Save a policy with or without a source edit, retain prior approved records, and close the dialog after the save succeeds. Historical Git snapshots remain readable.
+
+### [F-0062](../features/F-0062.json) · Use approved Ollama guidance on Resume
+
+**Proposal —** As an engineer I can see which approved instructions Resume will send and trust that stale text cannot replace them.
+
+**Proposal — Acceptance.** Approved guidance survives reopen, takes precedence over old field text, and applies only to the selected unit. Saved drafts and stage approvals remain intact.
+
+### [F-0063](../features/F-0063.json) · Load projects independently of checkpoint writers
+
+**Proposal —** As an engineer I can open a saved project for review while another project continues local generation.
+
+**Proposal — Acceptance.** Load the published snapshot while write gates are held or a different project has an incomplete intent. Reject the project with an unresolved write and retain all existing Git integrity and approval checks.
+
 <!-- end:features -->

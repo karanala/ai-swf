@@ -1,0 +1,11 @@
+{
+  "id": "F-0059",
+  "title": "Cited local guidance for generation holds",
+  "architecture": "Python queues a review-only local Ollama request using the complete hold and current approved source revisions. The workspace displays the resulting proposal, retry guidance and source references. Git retains a project-scoped guidance history keyed to the generation stage, unit, hold and approved revision context.",
+  "story": "As an engineer I can review cited local Ollama guidance when generation stops and refer back to the guidance on later revisions.",
+  "acceptance": "Preserve the original hold, record cited guidance separately from artifacts, require an engineer decision before retrying with it, and never accept a proposal from an obsolete context automatically.",
+  "steps": ["Resolve the held unit and approved source inputs.", "Request a bounded structured guidance response from local Ollama.", "Show and retain proposals, citations and human decisions in Guided Generation.", "Exercise long diagnostics, cited history and the retry review gate locally."],
+  "cloud": "Use the same tenant-scoped Git workspace and inference contracts. Guidance does not enter the replay package and no cloud services are added.",
+  "files": ["agents/core/missing_inputs.py", "agents/core/scheduler.py", "agents/core/supervisor.py", "agents/runtime.py", "prototype/index.html", "prototype/ui/commands.js"],
+  "tests": ["tests/hold_diagnostic.py"]
+}

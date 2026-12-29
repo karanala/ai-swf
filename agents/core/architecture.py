@@ -23,7 +23,7 @@ def grouped(folder,source,parents,basis,api,read,save):
     groups=allocations(plan,basis,parents)
     system=read(ROOT/'skills/web_architecture.json')['instruction']
     from .policy_engine import policy_for, policy_system
-    policy=policy_for(source.get('project_id',source['project']))
+    policy=policy_for(dict(id=source.get('project_id',source['project']),codingPolicy=source.get('coding_policy')))
     if source['profile'].get('engineering_policy'):
         check(policy and policy.get_metadata()==source['profile']['engineering_policy'],'Architecture policy changed or project key is not an ID.')
     system=policy_system(system,policy,'architecture')

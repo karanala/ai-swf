@@ -1,0 +1,11 @@
+{
+  "id": "F-0063",
+  "title": "Load projects independently of checkpoint writers",
+  "architecture": "Authenticated browser project reads use a bounded read gate and verify immutable Git revisions against the project-local journal state. Other projects' write locks and pending intents do not block a stable project read. The browser retries only read requests when the service is temporarily busy.",
+  "story": "As an engineer I can open a saved project for review while another project continues local generation.",
+  "acceptance": "Load the published snapshot while write gates are held or a different project has an incomplete intent. Reject the project with an unresolved write and retain all existing Git integrity and approval checks.",
+  "steps": ["Separate authenticated snapshot reads from mutation requests.", "Verify the selected immutable revision against Git and the project journal.", "Test project isolation and interrupted-intent handling with local synthetic repositories."],
+  "cloud": "Keep revision-pinned reads and bounded concurrency through the artifact adapter. No hosting changes or project data in the package.",
+  "files": ["agents/runtime.py", "prototype/index.html", "prototype/vault.py"],
+  "tests": ["tests/project_checkpoint_load.py"]
+}

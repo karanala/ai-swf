@@ -1,7 +1,8 @@
 """V-cycle state, approval gates and checkpoint ownership."""
 import copy
+import hashlib
 import re
-from .base_agent import check, DiagramError, Repair
+from .base_agent import check, DiagramError, Repair, diagnostic
 from .records import js,now,segment,itemkey,joined,norm,register,plan,segments,metadata
 from . import missing_inputs
 from .registry import WORKERS, STAGES, dispatch
@@ -217,6 +218,12 @@ class Workflow:
         self.history.append(entry)
         self.log('Approved source · '+root)
 
+    def select_coding_policy(self, policy):
+        from .policy_engine import available_policies
+
+        check(policy in {row['name'] for row in available_policies()},'Select an installed coding policy.')
+        self.s['project'].update(codingPolicy=policy, codingPolicyIndex=True)
+
     def revise_source(self, args, why):
         f = self.f
         item = args['item'].strip()
@@ -244,17 +251,54 @@ class Workflow:
         change['root'] = f['root']
         f['sourceChange'] = change
         self.history[-1]['sourceChange'] = change
+        if args.get('policy'):
+            self.select_coding_policy(args['policy'])
+            self.log('Coding policy selected with source revision · '+args['policy'])
         self.log('Source revised · Revalidate previously approved stages')
         return True
 
     def prepare(self,args):
         cmd=args['cmd']
+        if cmd=='setCodingPolicy':
+            from .policy_engine import available_policies, policy_for
+            policy=args.get('policy')
+            check(policy in {row['name'] for row in available_policies()},'Select an installed coding policy.')
+            f=self.f
+            check(not f.get('impact') and '6' not in self.ap,'Revalidate approved code before changing its coding policy.')
+            old=policy_for(self.s['project'])
+            if not old or old.path.stem!=policy:
+                b=f.get('batch') or {}
+                p=f.get('pending') or {}
+                if b.get('i')==6 or p.get('i')==6 or ('2' in self.ap and self.next()==6):
+                    f.pop('batch',None)
+                    f['pending']=None
+                    f['error']=''
+                    f['attempts']=0
+                self.log('Coding policy selected · '+policy+' · Earlier drafts remain in Git history.')
+            self.select_coding_policy(policy)
+            f['resume']=False
+            return False
         if self.s['project'].get('factoryProfile'):
             from .project_profile import profile
             check(self.s['project']['factoryProfile']==profile(),'Agent configuration changed. Review before continuing.')
             check(cmd=='reviseSource' or '0' not in self.ap,'Use the web review workflow.')
         f=self.f
         why=args.get('why','').strip()
+        if cmd in ('proposeHoldGuidance','approveHoldGuidance','rejectHoldGuidance'):
+            context=self.hold_guidance_context()
+            records=f.setdefault('guidanceHistory',[])
+            matching=[r for r in records if r['key']==context['key']]
+            latest=matching[-1] if matching else None
+            if cmd=='proposeHoldGuidance':
+                check(not latest or latest['status']=='failed','Review the existing guidance first.')
+                check(len(matching)<4,'Four guidance attempts reached. Review manually.')
+                f['draftHoldGuidance']=True
+                return True
+            check(latest and latest['status']=='proposed' and why,'Review the current guidance and provide rationale.')
+            latest.update(status='approved' if cmd=='approveHoldGuidance' else 'rejected', rationale=why)
+            self.log('Ollama guidance '+latest['status']+' · '+latest['unit'])
+            return False
+        f.pop('draftHoldGuidance',None)
         if cmd=='proposeMissingInputs':
             b=f.get('batch') or {}
             check(not f.get('impact') and not f.get('pending') and b.get('i')==6
@@ -271,6 +315,14 @@ class Workflow:
         if cmd=='reviseSource':
             return self.revise_source(args,why)
         self.guidance=args.get('guidance','').strip()
+        if cmd in ('generate','docResume') and f.get('error') and not f.get('impact'):
+            latest=self.current_hold_guidance()
+            check(not latest or latest['status']!='proposed','Approve or reject the current Ollama guidance first.')
+            if latest and latest['status']=='approved':
+                self.guidance=latest['guidance']
+                f['approvedGuidanceUnit']=latest['unit']
+            else:
+                f.pop('approvedGuidanceUnit',None)
         self.skip=args.get('skip','')
         check(self.skip in ('','one','rest','diagrams') and len(self.guidance)<=800)
         if f.get('impact') and cmd not in ('amend','propose','applyChanges','dropChanges','keepChange','acceptChange','resume'):
@@ -310,18 +362,23 @@ class Workflow:
         if cmd in ('approve','reject'):
             return self.decide(i,cmd,why)
         if cmd=='resolve':
-            f.update(attempts=0,error='')
+            latest=self.current_hold_guidance() if f.get('error') else None
+            f['attempts']=0
+            if not latest or latest['status']!='approved':
+                f['error']=''
             self.log('Reopened generation after hold')
             return False
         if cmd in ('reopenSet','discardSet'):
             b=f['batch']
+            latest=self.current_hold_guidance() if cmd=='reopenSet' and f.get('error') else None
             if cmd=='reopenSet':
                 b['tries']=0
             else:
                 check(b['tries']<4,'Review hold before discard.')
                 del f['batch']
                 f['pending']=None
-            f['error']=''
+            if not latest or latest['status']!='approved':
+                f['error']=''
             self.log(cmd)
             return False
         check(i in self.order() and not f.get('pending') and f['attempts']<4,'Human review required.')
@@ -342,7 +399,7 @@ class Workflow:
                 d['tries']=0
                 self.log('Reopened document extraction after hold')
             if cmd=='docResume':
-                d['comment']=args.get('comment','').strip()
+                d['comment']=args.get('comment','').strip() or self.guidance
                 check(len(d['comment'])<=800)
                 if f.get('error')=='Invalid requirement. Review this batch.':
                     d['feedback']='Check every draft for a standalone shall, plain text and length from 1 to 2600 characters.'
@@ -365,6 +422,11 @@ class Workflow:
 
     def run(self):
         f=self.f
+        if f.pop('draftHoldGuidance',False):
+            if not self.paused():
+                self.propose_hold_guidance()
+            self.checkpoint(False)
+            return
         if f.pop('draftMissingInputs',False):
             try:
                 if not self.paused():
@@ -389,7 +451,16 @@ class Workflow:
                 else:
                     self.batch(i)
         except ValueError as e:
-            f['error']=str(e)[:420]
+            f['error']=diagnostic(e)
+            if (getattr(self.request,'supports_project_policy',False)
+                    and not f['error'].startswith(('Local Ollama unavailable','Another model is active.',
+                                           'Private model is still unloading.')) and not f.get('impact')
+                    and f.get('root') and not self.paused() and self.next() in self.order()
+                    and (self.next()!=0 or f['error'].upper().startswith('HOLD'))):
+                context=self.hold_guidance_context()
+                if not any(r['key']==context['key'] for r in f.get('guidanceHistory',[])):
+                    self.checkpoint(False)
+                    self.propose_hold_guidance()
         finally:
             transient=f.get('error','').startswith(('Local Ollama unavailable','Another model is active.','Private model is still unloading.'))
             self.checkpoint(transient and not self.paused())
@@ -403,7 +474,9 @@ class Workflow:
             p=self.request(payload, project_id=self.uid)
         else:
             p=self.request(payload)
-        check(p.get('model') and p.get('text','').strip() and not p['text'].upper().startswith('HOLD'),
+        if p.get('text','').upper().startswith('HOLD'):
+            raise ValueError(diagnostic(p['text']))
+        check(p.get('model') and p.get('text','').strip(),
               'Local response held. Review this artifact.')
         if 'coding' in payload:
             check(p.get('language') in ('cpp17','cpp20','cpp23','c11','typescript') and p.get('requirement_id')==payload['coding']['requirement_id']
@@ -476,6 +549,10 @@ class Workflow:
             p=self.draft(i,payload,b,self.skip=='one' or b.get('textOnly'))
             b['rows'].append({'id':target['id'],'from':stake,'text':p['text'],'model':p['model'],
                               'guidance':b.get('guidance',''),'notes':notes,'links':self.links(i,k),**metadata(p)})
+            if f.get('approvedGuidanceUnit')==target['id']:
+                f.pop('approvedGuidanceUnit',None)
+                b.pop('guidance',None)
+                f['resumeHint']=self.guidance=''
             b['tries']=0
             b.pop('missingInputTries',None)
             b.pop('missingInputError',None)
@@ -572,6 +649,50 @@ class Workflow:
             check(note and (t.get('proposal') if accept else t['i']!=c['i']),'Provide a decision and rationale.')
             t.update(choice='accept' if accept else 'keep',note=note)
         return False
+
+    def hold_guidance_context(self):
+        f=self.f
+        i=self.next()
+        check(i in self.order() and f.get('error') and not f.get('impact') and not f.get('pending'),
+              'A current generation hold is required.')
+        b=f.get('batch') or {}
+        k=len(b.get('rows',[]))
+        if f.get('doc') and i>0 and '0' in self.ap:
+            stake=self.ap['0']['register'][k]['id']
+            unit=itemkey(i,stake)
+            sources=self.sources(i,k)
+        elif f.get('doc') and i==0 and f['doc']['done']<len(f['doc']['batches']):
+            d=f['doc']
+            start,end=d['batches'][d['done']]
+            unit='Chunk '+str(d['done']+1)
+            parts=segments(f['item'],d)
+            sources=[dict(id=f['root']+'/'+segment(j),text=parts[j]) for j in range(start,end)]
+        else:
+            unit=STAGES[i]['id']
+            sources=self.sources(i)
+        key=hashlib.sha256(js([self.basis(i),unit,f['error']]).encode()).hexdigest()
+        return dict(key=key,unit=unit,stage=i,hold=f['error'],sources=sources)
+
+    def current_hold_guidance(self):
+        if not self.f.get('guidanceHistory'):
+            return None
+        context=self.hold_guidance_context()
+        return next((row for row in reversed(self.f['guidanceHistory']) if row['key']==context['key']),None)
+
+    def propose_hold_guidance(self):
+        context=self.hold_guidance_context()
+        f=self.f
+        sources=context.pop('sources')
+        record=dict(context, references=[x['id'] for x in sources], status='failed')
+        try:
+            reply=self.ask(dict(kind='requirements', mode='holdGuidance', workspace=True,
+                                sources=sources,target=dict(id=context['unit'], text=context['hold']),
+                                instruction=missing_inputs.GUIDANCE_INSTRUCTION))
+            record.update(missing_inputs.decode_guidance(reply['text']),
+                          status='proposed',model=reply['model'])
+        except ValueError as exc:
+            record['error']=diagnostic(exc)
+        f.setdefault('guidanceHistory',[]).append(record)
 
     def propose_missing_inputs(self):
         f=self.f

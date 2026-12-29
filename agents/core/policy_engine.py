@@ -79,11 +79,30 @@ class PolicyEngine:
             + json.dumps(context, indent=2)
         )
 
-def policy_for(project_id):
+def available_policies():
+    entries = []
+    for path in sorted(POLICY_DIR.glob('*.json')):
+        if path.stem == 'project_policies':
+            continue
+        engine = PolicyEngine(path.stem)
+        language = engine.policy.get('language') or engine.policy.get('profile', {}).get('language')
+        if engine.policy.get('policy_id') and language:
+            entries.append(dict(name=path.stem, language=language, **engine.get_metadata()))
+    return entries
+
+
+def policy_for(project):
+    if isinstance(project, dict):
+        selected = project.get('codingPolicy')
+        if selected:
+            if selected not in {entry['name'] for entry in available_policies()}:
+                raise ValueError('Saved coding policy is unavailable. Select an installed policy.')
+            return PolicyEngine(selected)
+        project = project['id']
     mapping = json.loads((POLICY_DIR / 'project_policies.json').read_text())
     if not isinstance(mapping, dict):
         raise ValueError('Invalid project policy mapping.')
-    name = mapping.get(project_id)
+    name = mapping.get(project)
     return PolicyEngine(name) if name else None
 
 
