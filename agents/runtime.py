@@ -213,7 +213,7 @@ def monitored_infer(req, policy=None, project_id=None):
     if not isinstance(name,str) or not re.fullmatch(r'[A-Z]{2,8}-[0-9]{1,7}',name):
         name=''
     job=dict(start=time.time(),kind=kind if kind in rules else 'other',
-             mode=mode if mode in ('generate','review','child','extract','ask','validateCode','missingInputs','holdGuidance') else 'other',
+             mode=mode if mode in ('generate','review','child','extract','ask','validateCode','missingInputs','holdGuidance','researchHold') else 'other',
              target=name,model='',status='Preparing',project=project_id)
     start=time.monotonic()
     with monitor_lock:
@@ -423,7 +423,7 @@ def infer_once(req, feedback=None, policy=None, config=None):
         raw=json.dumps(dict(source=source,deviation_proposals=req.get('deviations',[])))
         return dict(CPP['finish'](raw,path,rid,req.get('previous',''),config),model='Local Clang')
     extraction=req.get('mode')=='extract'
-    missing_inputs=req.get('mode') in ('missingInputs','holdGuidance')
+    missing_inputs=req.get('mode') in ('missingInputs','holdGuidance','researchHold')
     kind,mode=req['kind'],'generate' if extraction else 'ask' if missing_inputs else req['mode']
     require(kind in rules and mode in ('generate','child','review','ask'),'Unknown operation.')
     model=WRITER if mode in ('generate','child') else REVIEWER
@@ -450,6 +450,9 @@ def infer_once(req, feedback=None, policy=None, config=None):
         from agents.core.missing_inputs import INSTRUCTION, SCHEMA, GUIDANCE_INSTRUCTION, GUIDANCE_SCHEMA
         model=WRITER
         system, schema=(GUIDANCE_INSTRUCTION, GUIDANCE_SCHEMA) if req.get('mode')=='holdGuidance' else (INSTRUCTION, SCHEMA)
+        if req.get('mode')=='researchHold':
+            from agents.core import hold_research
+            system,schema=hold_research.INSTRUCTION,hold_research.SCHEMA
     prompt=json.dumps({k:req.get(k) for k in ('target','sources','instruction','previous')},ensure_ascii=False)
     if extraction:
         require(kind=='requirements','Only requirements support document extraction.')
@@ -751,7 +754,8 @@ def infer_once(req, feedback=None, policy=None, config=None):
         return dict(result,model=model,digest=PINS[model], **({'engineering_policy':policy.get_metadata()} if policy else {}), **({'misra_status':'NOT_VERIFIED'} if policy and not web_typescript else {}))
     if extraction:
         try:
-            rows=checked_rows(text,schema['required'])
+            rows=(WORKERS['requirements'].render_semantics(text,req['sources']) if req.get('structuredSemantics')
+                  else checked_rows(text,schema['required']))
         except json.JSONDecodeError:
             raise BatchIssue('Malformed extraction JSON. Return the complete source ID mapping.')
         except ValueError as exc:
@@ -919,7 +923,19 @@ class Handler(BaseHTTPRequestHandler):
                         from agents.core.browser_review import candidate
                         try:
                             _,data=candidate(result['saved'])
-                            result['webReview']=dict(count=len(data['graph']['nodes']),approved=data['approved'],architecture=data['hasArchitecture'])
+                            nodes=data['graph']['nodes']
+                            result['webReview']=dict(
+                                count=len(nodes),approved=data['approved'],architecture=data['hasArchitecture'],
+                                requirements=[
+                                    {k:row[k] for k in ('id','statement','acceptance_criteria','parent_ids')}
+                                    for row in nodes],
+                                issues=data['graph']['issues'])
+                            if data['hasArchitecture']:
+                                from agents.core.architecture import trace_plantuml
+                                _, design=candidate(result['saved'],level='SYS.3')
+                                result['webReview']['systemArchitecture']=dict(
+                                    approved=design['approved'], nodes=design['graph']['nodes'],
+                                    links=design['graph']['links'], puml=trace_plantuml(design['graph']))
                         except (OSError,ValueError,KeyError,TypeError):
                             result['webReview']=None
                 self.reply(200,result)

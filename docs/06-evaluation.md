@@ -436,4 +436,100 @@
 
 **Proposal — Acceptance.** Load the published snapshot while write gates are held or a different project has an incomplete intent. Reject the project with an unresolved write and retain all existing Git integrity and approval checks.
 
+### [F-0064](../features/F-0064.json) · Source-bound stakeholder requirement rendering
+
+**Fact —** Executable checks · [tests/requirement_semantics.py](../tests/requirement_semantics.py)
+
+**Proposal — Acceptance.** Preserve valid normative wording, alternatives, units and prohibitions, normalize explicit must wording, keep recommendations descriptive, reject ambiguous or incomplete evidence, and preserve source IDs on resume.
+
+### [F-0065](../features/F-0065.json) · Keep advisory passages and incomplete lists out of mandatory drafts
+
+**Fact —** Executable checks · [tests/requirement_semantics.py](../tests/requirement_semantics.py)
+
+**Proposal — Acceptance.** Do not promote should or may into a shall obligation. Preserve the original source and checkpoint positions and hold incomplete list references for review.
+
+### [F-0066](../features/F-0066.json) · Join source-spanning applicability exclusions
+
+**Fact —** Executable checks · [tests/requirement_semantics.py](../tests/requirement_semantics.py)
+
+**Proposal — Acceptance.** Persist one complete exclusion and its two original citations, preserve offsets and saved rows, and keep the stakeholder approval gate.
+
+### [F-0067](../features/F-0067.json) · Research a held requirement with cited public evidence
+
+**Fact —** Executable checks · [tests/hold_research.py](../tests/hold_research.py)
+
+**Proposal — Acceptance.** Only explicitly entered public search terms leave the workspace. A local proposal cites both source families, separates assumptions, and keeps generation held until review.
+
+### [F-0068](../features/F-0068.json) · Preserve clearly conditioned stakeholder requirements
+
+**Fact —** Executable checks · [tests/requirement_semantics.py](../tests/requirement_semantics.py)
+
+**Proposal — Acceptance.** Preserve applicable source wording without changing normative strength, keep distinct semantic fields, and retain list, exclusion and informative-option behavior.
+
+### [F-0069](../features/F-0069.json) · Show web system requirements in the Requirements workspace
+
+**Fact —** Executable checks · [tests/browser_review.py](../tests/browser_review.py)
+
+**Proposal — Acceptance.** Display actual SYS.2 text and acceptance criteria with source links and review status, without changing approved artifacts or decisions.
+
+### [F-0070](../features/F-0070.json) · Show web SYS.3 architecture and PlantUML trace in Design
+
+**Fact —** Executable checks · [tests/web_architecture_trace.py](../tests/web_architecture_trace.py)
+
+**Proposal — Acceptance.** Render a local PlantUML diagram linked to every allocated SYS.2 requirement, show the contract text, and preserve architecture approval state.
+
+### [F-0071](../features/F-0071.json) · Review a SYS.3 revision without replacing its baseline approval
+
+**Fact —** Executable checks · [tests/web_architecture_trace.py](../tests/web_architecture_trace.py)
+
+**Proposal — Acceptance.** Show the proposed architecture and local trace diagram with unchanged SYS.2 links, require a new review receipt, and preserve the previous proposal and approval.
+
+### [F-0072](../features/F-0072.json) · Explore the current and future software factory architecture
+
+**Fact —** Executable checks · [tests/architecture_guide.cjs](../tests/architecture_guide.cjs)
+
+**Proposal — Acceptance.** Open the local guide, select runtime components, filter all twelve roles, traverse trace links in both directions and simulate successful approval and a hold after four rejected attempts. Current architecture and proposed infrastructure are clearly distinguished.
+
+### [F-0073](../features/F-0073.json) · Render offline architecture flowcharts and navigate branching traces
+
+**Fact —** Executable checks · [tests/architecture_guide.cjs](../tests/architecture_guide.cjs)
+
+**Proposal — Acceptance.** Render the runtime, context and future flowcharts offline. Verify worker filtering and direct and transitive trace navigation with synthetic links. Navigation and chart scrolling remain available at narrow widths.
+
+### [F-0074](../features/F-0074.json) · Fit flowchart captions and tighten diagram spacing
+
+**Fact —** Executable checks · [tests/architecture_guide.cjs](../tests/architecture_guide.cjs)
+
+**Proposal — Acceptance.** All rendered diagram node captions fit the guide's label length budget, and the context and future diagrams use compact canvases.
+
+### [F-0075](../features/F-0075.json) · Lead with a visual digital thread walkthrough
+
+**Fact —** Executable checks · [tests/architecture_guide.cjs](../tests/architecture_guide.cjs)
+
+**Proposal — Acceptance.** Select all four artifact cards and see the corresponding context, agent and trace relationships. Simulate an input change and failed test and inspect their distinct effects. Keep the detailed reference and sources accessible.
+
+### [F-0076](../features/F-0076.json) · Explore the full V-cycle in one interactive diagram
+
+**Fact —** Executable checks · [tests/architecture_guide.cjs](../tests/architecture_guide.cjs)
+
+**Proposal — Acceptance.** Show the stages from stakeholder needs to validation, distinguish trace, memory, context and approval arrows, expose node details by pointer or keyboard, and highlight downstream requirement change and upstream unit failure paths.
+
+### [F-0077](../features/F-0077.json) · Preserve PDF module diagrams as cited extraction context
+
+**Fact —** Executable checks · [tests/requirement_semantics.py](../tests/requirement_semantics.py)
+
+**Proposal — Acceptance.** Resume a synthetic checkpoint inside a repeated diagram and preserve IDs, offsets and empty requirement slots for diagram spans while retaining a following explicit obligation and retry guidance.
+
+### [F-0078](../features/F-0078.json) · Record PDF control-only spans without generating obligations
+
+**Fact —** Executable checks · [tests/requirement_semantics.py](../tests/requirement_semantics.py)
+
+**Proposal — Acceptance.** A synthetic control-only batch checkpoints without inference, retains citations and offsets, and leaves a following mixed-content requirement eligible for extraction.
+
+### [F-0079](../features/F-0079.json) · Preserve citations across wrapped diagram signatures
+
+**Fact —** Executable checks · [tests/requirement_semantics.py](../tests/requirement_semantics.py)
+
+**Proposal — Acceptance.** A wrapped call with typed parameters retains its citations across a checkpoint boundary, generates no obligation and leaves following prose available for inference.
+
 <!-- end:features -->

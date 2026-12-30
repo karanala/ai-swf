@@ -1,0 +1,11 @@
+{
+  "id": "F-0079",
+  "title": "Preserve citations across wrapped diagram signatures",
+  "architecture": "The requirements extraction path detects narrow wrapped call signatures across existing source spans. It records grouped citations and leaves empty requirement slots without rewriting or renumbering the document. Other text continues through model review.",
+  "story": "As an engineer I can continue extraction past split diagram call signatures and retain every source citation.",
+  "acceptance": "A wrapped call with typed parameters retains its citations across a checkpoint boundary, generates no obligation and leaves following prose available for inference.",
+  "steps": ["Inspect the saved signature and its neighboring spans.", "Recognize split signatures and preserve their local citations.", "Exercise boundary handling and preservation of a following normative sentence."],
+  "cloud": "Deterministic local preprocessing with no added external dependency or data transfer.",
+  "files": ["agents/core/document_intelligence.py", "agents/workers/requirements_agent.py"],
+  "tests": ["tests/requirement_semantics.py"]
+}

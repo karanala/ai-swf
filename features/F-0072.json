@@ -1,0 +1,11 @@
+{
+  "id": "F-0072",
+  "title": "Explore the current and future software factory architecture",
+  "architecture": "A standalone HTML5 guide presents the local runtime, registered workers, approval loop, synthetic trace graph and revision-scoped memory. Its interactions run entirely in the browser without project data, network dependencies or commands to the live service. Proposed durable cloud orchestration, execution isolation and evidence gates are labelled separately.",
+  "story": "As an engineer I can inspect the software factory architecture and understand how the local design can evolve into governed autonomous delivery.",
+  "acceptance": "Open the local guide, select runtime components, filter all twelve roles, traverse trace links in both directions and simulate successful approval and a hold after four rejected attempts. Current architecture and proposed infrastructure are clearly distinguished.",
+  "steps": ["Inspect the implementation and document its actual storage, execution and context boundaries.", "Build a dependency-free HTML5 guide with accessible interactive explorers and synthetic inputs.", "Exercise navigation, worker filtering, graph traversal and approval and hold behavior."],
+  "cloud": "The guide is portable static documentation. Proposed cloud services and controls are architectural recommendations and add no runtime dependencies or data transfer.",
+  "files": ["README.md", "docs/teamingneers-architecture.html"],
+  "tests": ["tests/architecture_guide.cjs"]
+}

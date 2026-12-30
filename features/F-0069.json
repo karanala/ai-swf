@@ -1,0 +1,11 @@
+{
+  "id": "F-0069",
+  "title": "Show web system requirements in the Requirements workspace",
+  "architecture": "The verified web review projection now includes its SYS.2 statements, acceptance criteria, and upstream IDs. The Requirements screen displays those rows and the existing approval status without copying them into the legacy register.",
+  "story": "As a Web Application project engineer I can read generated SYS.2 requirements directly from the Requirements screen.",
+  "acceptance": "Display actual SYS.2 text and acceptance criteria with source links and review status, without changing approved artifacts or decisions.",
+  "steps": ["Expose read-only verified SYS.2 rows from the existing web review adapter.", "Render them in the Requirements workspace.", "Verify that an approved candidate loads with unchanged statements and links."],
+  "cloud": "The existing review receipt remains authoritative. No hosted store or user data is added to replay.",
+  "files": ["agents/runtime.py", "prototype/index.html", "prototype/ui/web_review.js"],
+  "tests": ["tests/browser_review.py"]
+}

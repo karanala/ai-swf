@@ -362,4 +362,68 @@ flowchart TB
 
 **Fact —** Authenticated browser project reads use a bounded read gate and verify immutable Git revisions against the project-local journal state. Other projects' write locks and pending intents do not block a stable project read. The browser retries only read requests when the service is temporarily busy.
 
+### [F-0064](../features/F-0064.json) · Source-bound stakeholder requirement rendering
+
+**Fact —** The local extraction worker requests classifications and evidence-bound obligation fields. A Python renderer checks full-sentence evidence and exact actor, modality and action before producing draft shall wording under the requirements policy. Layout-only source spans retain their IDs, and new document plans keep explicit bullet lists together. Legacy saved offsets and the human review gate remain valid.
+
+### [F-0065](../features/F-0065.json) · Keep advisory passages and incomplete lists out of mandatory drafts
+
+**Fact —** The extraction worker classifies unambiguous recommendations and permissions before inference, preserving their original passages as editorial context. The deterministic renderer holds obligations that cite a bare forward reference to a list.
+
+### [F-0066](../features/F-0066.json) · Join source-spanning applicability exclusions
+
+**Fact —** Stakeholder extraction joins explicit negative-applicability notes across adjacent source spans, including an unprocessed batch boundary. The checkpoint retains exact source IDs and records the exclusion separately from normative drafts. Guided Generation shows cited scope exclusions and includes them with export and stakeholder review.
+
+### [F-0067](../features/F-0067.json) · Research a held requirement with cited public evidence
+
+**Fact —** Guided Generation offers an explicit public search with user-entered public terms and a local public evidence intake. The Python supervisor combines engineer-selected citations and excerpts with approved local source passages in a structured local Ollama request. It verifies citation IDs and persists recommendations, assumptions and open questions for separate approval.
+
+### [F-0068](../features/F-0068.json) · Preserve clearly conditioned stakeholder requirements
+
+**Fact —** The extraction worker recognizes a narrow class of complete source obligations with an opening applicability clause. It preserves the original evidence and source citation, stores applicability, actor, modality and action separately, and sends remaining spans to local Ollama. The same checkpoint records the annotated draft without changing prior source offsets.
+
+### [F-0069](../features/F-0069.json) · Show web system requirements in the Requirements workspace
+
+**Fact —** The verified web review projection now includes its SYS.2 statements, acceptance criteria, and upstream IDs. The Requirements screen displays those rows and the existing approval status without copying them into the legacy register.
+
+### [F-0070](../features/F-0070.json) · Show web SYS.3 architecture and PlantUML trace in Design
+
+**Fact —** The local web review projection includes the revision-validated SYS.3 architecture and a deterministic PlantUML trace diagram. Design displays architecture contracts and their approved SYS.2 input statements. The local PlantUML renderer previews the graph without changing approval receipts.
+
+### [F-0071](../features/F-0071.json) · Review a SYS.3 revision without replacing its baseline approval
+
+**Fact —** The web review and stage runner share revision selection for SYS.3. A local revision proposal binds to the previous approved SYS.3 graph and keeps the same approved SYS.2 allocation. The proposed graph has its own review receipt and consumes no downstream stage before approval.
+
+### [F-0072](../features/F-0072.json) · Explore the current and future software factory architecture
+
+**Fact —** A standalone HTML5 guide presents the local runtime, registered workers, approval loop, synthetic trace graph and revision-scoped memory. Its interactions run entirely in the browser without project data, network dependencies or commands to the live service. Proposed durable cloud orchestration, execution isolation and evidence gates are labelled separately.
+
+### [F-0073](../features/F-0073.json) · Render offline architecture flowcharts and navigate branching traces
+
+**Fact —** The standalone guide renders three in-page SVG flowcharts while retaining their Mermaid sources. Trace navigation exposes the selected artifact's actual direct edges and focuses the selected neighbor. Narrow viewports wrap navigation and contain wide diagrams in scroll regions.
+
+### [F-0074](../features/F-0074.json) · Fit flowchart captions and tighten diagram spacing
+
+**Fact —** The local SVG diagrams use shorter source and checkpoint labels and clip unused vertical canvas space. The text reference retains the full terms.
+
+### [F-0075](../features/F-0075.json) · Lead with a visual digital thread walkthrough
+
+**Fact —** The static guide promotes a synthetic four-stage artifact explorer linking Git memory, cited request context, local agents and human approval. It adds requirement-change and failing-test walkthroughs. The deeper architecture and research references sit in expandable sections. All interactions are local.
+
+### [F-0076](../features/F-0076.json) · Explore the full V-cycle in one interactive diagram
+
+**Fact —** A local SVG combines the engineering stages with memory retrieval, cited context, agents and revision approval. Scenario controls traverse typed edges in either direction and highlight only the affected trace path. The diagram uses synthetic labels and the detailed reference remains available.
+
+### [F-0077](../features/F-0077.json) · Preserve PDF module diagrams as cited extraction context
+
+**Fact —** The requirements agent recognizes consecutive PDF UML module label and identifier pairs, including boundary neighbors from the existing segment plan. It records handled spans by citation as diagram context and excludes them from model obligation classification without renumbering or rewriting source spans.
+
+### [F-0078](../features/F-0078.json) · Record PDF control-only spans without generating obligations
+
+**Fact —** Before inference, the requirements agent classifies ASCII control-only extraction fragments as cited PDF context. The batch records empty requirement slots at their original positions while mixed-content spans still reach inference.
+
+### [F-0079](../features/F-0079.json) · Preserve citations across wrapped diagram signatures
+
+**Fact —** The requirements extraction path detects narrow wrapped call signatures across existing source spans. It records grouped citations and leaves empty requirement slots without rewriting or renumbering the document. Other text continues through model review.
+
 <!-- end:features -->

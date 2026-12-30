@@ -4,7 +4,7 @@ import hashlib
 import re
 from .base_agent import check, DiagramError, Repair, diagnostic
 from .records import js,now,segment,itemkey,joined,norm,register,plan,segments,metadata
-from . import missing_inputs
+from . import hold_research, missing_inputs
 from .registry import WORKERS, STAGES, dispatch
 from .document_intelligence import semantic_plan
 from .structured_source import structured_plan, digest as structured_digest
@@ -152,6 +152,10 @@ class Workflow:
             rows=register(d)
             check(rows or cmd=='reject','No stakeholder requirements.')
             extra.update(register=rows,digest=d.get('digest',''),ends=d['ends'])
+            if d.get('scopeExclusions'):
+                extra['scopeExclusions']=copy.deepcopy(d['scopeExclusions'])
+            if d.get('requirementSemantics'):
+                extra['requirementSemantics']=copy.deepcopy(d['requirementSemantics'])
             p=dict(text=joined(rows,0),model=d.get('model','deterministic heading classification'),sources=self.sources(i))
         else:
             p=f.get('pending')
@@ -284,11 +288,17 @@ class Workflow:
             check(cmd=='reviseSource' or '0' not in self.ap,'Use the web review workflow.')
         f=self.f
         why=args.get('why','').strip()
-        if cmd in ('proposeHoldGuidance','approveHoldGuidance','rejectHoldGuidance'):
+        if cmd in ('proposeHoldGuidance','researchHold','approveHoldGuidance','rejectHoldGuidance'):
             context=self.hold_guidance_context()
             records=f.setdefault('guidanceHistory',[])
             matching=[r for r in records if r['key']==context['key']]
             latest=matching[-1] if matching else None
+            if cmd=='researchHold':
+                check(not latest or latest.get('research') is not True or latest['status']=='failed',
+                      'Review the current research proposal first.')
+                check(sum(r.get('research') is True for r in matching)<4,'Four research attempts reached. Review manually.')
+                f['draftHoldGuidance']=hold_research.evidence(args.get('evidence'))
+                return True
             if cmd=='proposeHoldGuidance':
                 check(not latest or latest['status']=='failed','Review the existing guidance first.')
                 check(len(matching)<4,'Four guidance attempts reached. Review manually.')
@@ -422,9 +432,10 @@ class Workflow:
 
     def run(self):
         f=self.f
-        if f.pop('draftHoldGuidance',False):
+        guidance_request=f.pop('draftHoldGuidance',False)
+        if guidance_request:
             if not self.paused():
-                self.propose_hold_guidance()
+                self.propose_hold_guidance(guidance_request if isinstance(guidance_request,list) else None)
             self.checkpoint(False)
             return
         if f.pop('draftMissingInputs',False):
@@ -679,17 +690,22 @@ class Workflow:
         context=self.hold_guidance_context()
         return next((row for row in reversed(self.f['guidanceHistory']) if row['key']==context['key']),None)
 
-    def propose_hold_guidance(self):
+    def propose_hold_guidance(self, evidence=None):
         context=self.hold_guidance_context()
         f=self.f
         sources=context.pop('sources')
         record=dict(context, references=[x['id'] for x in sources], status='failed')
+        if evidence:
+            record.update(research=True,publicEvidence=evidence)
         try:
-            reply=self.ask(dict(kind='requirements', mode='holdGuidance', workspace=True,
-                                sources=sources,target=dict(id=context['unit'], text=context['hold']),
-                                instruction=missing_inputs.GUIDANCE_INSTRUCTION))
-            record.update(missing_inputs.decode_guidance(reply['text']),
-                          status='proposed',model=reply['model'])
+            mode='researchHold' if evidence else 'holdGuidance'
+            instruction=hold_research.INSTRUCTION if evidence else missing_inputs.GUIDANCE_INSTRUCTION
+            reply=self.ask(dict(kind='requirements',mode=mode,workspace=True,
+                                sources=sources+(evidence or []),target=dict(id=context['unit'],text=context['hold']),
+                                instruction=instruction))
+            result=(hold_research.decode(reply['text'],{x['id'] for x in sources},{x['id'] for x in evidence})
+                    if evidence else missing_inputs.decode_guidance(reply['text']))
+            record.update(result,status='proposed',model=reply['model'])
         except ValueError as exc:
             record['error']=diagnostic(exc)
         f.setdefault('guidanceHistory',[]).append(record)

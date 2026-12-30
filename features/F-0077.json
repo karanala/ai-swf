@@ -1,0 +1,11 @@
+{
+  "id": "F-0077",
+  "title": "Preserve PDF module diagrams as cited extraction context",
+  "architecture": "The requirements agent recognizes consecutive PDF UML module label and identifier pairs, including boundary neighbors from the existing segment plan. It records handled spans by citation as diagram context and excludes them from model obligation classification without renumbering or rewriting source spans.",
+  "story": "As an engineer I can resume extraction past repeated diagram labels without asking the model to infer an obligation from a diagram stereotype.",
+  "acceptance": "Resume a synthetic checkpoint inside a repeated diagram and preserve IDs, offsets and empty requirement slots for diagram spans while retaining a following explicit obligation and retry guidance.",
+  "steps": ["Inspect the stored retry guidance and original source spans.", "Recognize narrow diagram structure before inference and record context citations.", "Verify the behavior on a synthetic resumed checkpoint."],
+  "cloud": "The deterministic source processing remains portable and adds no external service or data transfer.",
+  "files": ["agents/core/document_intelligence.py", "agents/workers/requirements_agent.py"],
+  "tests": ["tests/requirement_semantics.py"]
+}

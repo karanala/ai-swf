@@ -1,0 +1,20 @@
+{
+  "id": "F-0065",
+  "title": "Keep advisory passages and incomplete lists out of mandatory drafts",
+  "architecture": "The extraction worker classifies unambiguous recommendations and permissions before inference, preserving their original passages as editorial context. The deterministic renderer holds obligations that cite a bare forward reference to a list.",
+  "story": "As an engineer I can distinguish advisory language from mandatory obligations and receive a specific hold when a source list is missing from the cited span.",
+  "acceptance": "Do not promote should or may into a shall obligation. Preserve the original source and checkpoint positions and hold incomplete list references for review.",
+  "steps": [
+    "Keep advisory passages in the request context without generating mandatory rows for them.",
+    "Reject incomplete list references and exercise the old-checkpoint path with synthetic source segments."
+  ],
+  "cloud": "The rules are local, deterministic and independent of the model provider.",
+  "files": [
+    "agents/core/document_intelligence.py",
+    "agents/core/requirement_semantics.py",
+    "agents/workers/requirements_agent.py"
+  ],
+  "tests": [
+    "tests/requirement_semantics.py"
+  ]
+}

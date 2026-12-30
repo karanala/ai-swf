@@ -148,6 +148,8 @@ With the environment present, the workspace can start the optional FastAPI readi
 
 ## System architecture
 
+Open the [interactive architecture guide](docs/teamingneers-architecture.html) in a browser to explore the current local factory and the proposed autonomy roadmap.
+
 ```mermaid
 flowchart LR
     Engineer["Engineer"] --> UI["kbuildbot browser workspace"]

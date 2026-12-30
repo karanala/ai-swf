@@ -626,4 +626,167 @@
 
 **Proposal — Acceptance.** Load the published snapshot while write gates are held or a different project has an incomplete intent. Reject the project with an unresolved write and retain all existing Git integrity and approval checks.
 
+### [F-0064](../features/F-0064.json) · Source-bound stakeholder requirement rendering
+
+**Proposal —** Implementation sequence
+
+1. Classify source structure before local model extraction.
+2. Use a structured evidence contract for local stakeholder drafts.
+3. Render and validate exact source-bound obligations deterministically.
+4. Verify the local model protocol, source provenance and legacy bullet checkpoint handling.
+
+**Proposal — Acceptance.** Preserve valid normative wording, alternatives, units and prohibitions, normalize explicit must wording, keep recommendations descriptive, reject ambiguous or incomplete evidence, and preserve source IDs on resume.
+
+### [F-0065](../features/F-0065.json) · Keep advisory passages and incomplete lists out of mandatory drafts
+
+**Proposal —** Implementation sequence
+
+1. Keep advisory passages in the request context without generating mandatory rows for them.
+2. Reject incomplete list references and exercise the old-checkpoint path with synthetic source segments.
+
+**Proposal — Acceptance.** Do not promote should or may into a shall obligation. Preserve the original source and checkpoint positions and hold incomplete list references for review.
+
+### [F-0066](../features/F-0066.json) · Join source-spanning applicability exclusions
+
+**Proposal —** Implementation sequence
+
+1. Recognize complete and split negative-applicability notes.
+2. Keep exclusions in checkpoint context instead of the requirements register.
+3. Show their original source links in Guided Generation.
+4. Test joining at a saved batch boundary with synthetic source text.
+
+**Proposal — Acceptance.** Persist one complete exclusion and its two original citations, preserve offsets and saved rows, and keep the stakeholder approval gate.
+
+### [F-0067](../features/F-0067.json) · Research a held requirement with cited public evidence
+
+**Proposal —** Implementation sequence
+
+1. Expose public search and local evidence intake at a generation hold.
+2. Assemble local source passages and supplied public evidence only in local inference.
+3. Validate citations and save the pending proposal.
+4. Verify isolation and the retry gate with synthetic inputs.
+
+**Proposal — Acceptance.** Only explicitly entered public search terms leave the workspace. A local proposal cites both source families, separates assumptions, and keeps generation held until review.
+
+### [F-0068](../features/F-0068.json) · Preserve clearly conditioned stakeholder requirements
+
+**Proposal —** Implementation sequence
+
+1. Recognize and preserve clearly separated applicability clauses.
+2. Store source evidence and fields at the checkpoint and show them in Guided Generation.
+3. Verify the exact source and related list, exclusion and advisory scenarios.
+
+**Proposal — Acceptance.** Preserve applicable source wording without changing normative strength, keep distinct semantic fields, and retain list, exclusion and informative-option behavior.
+
+### [F-0069](../features/F-0069.json) · Show web system requirements in the Requirements workspace
+
+**Proposal —** Implementation sequence
+
+1. Expose read-only verified SYS.2 rows from the existing web review adapter.
+2. Render them in the Requirements workspace.
+3. Verify that an approved candidate loads with unchanged statements and links.
+
+**Proposal — Acceptance.** Display actual SYS.2 text and acceptance criteria with source links and review status, without changing approved artifacts or decisions.
+
+### [F-0070](../features/F-0070.json) · Show web SYS.3 architecture and PlantUML trace in Design
+
+**Proposal —** Implementation sequence
+
+1. Project saved SYS.3 contracts through the verified review adapter.
+2. Generate a local PlantUML view from validated IDs and their existing links.
+3. Show the contracts and diagram in the Design workspace.
+4. Test the six-input trace and diagram input restrictions.
+
+**Proposal — Acceptance.** Render a local PlantUML diagram linked to every allocated SYS.2 requirement, show the contract text, and preserve architecture approval state.
+
+### [F-0071](../features/F-0071.json) · Review a SYS.3 revision without replacing its baseline approval
+
+**Proposal —** Implementation sequence
+
+1. Select and validate a proposed SYS.3 revision against the previous approved graph.
+2. Route the browser and CLI through the same revised approval gate.
+3. Verify the audit and linkage behavior using a synthetic contract.
+
+**Proposal — Acceptance.** Show the proposed architecture and local trace diagram with unchanged SYS.2 links, require a new review receipt, and preserve the previous proposal and approval.
+
+### [F-0072](../features/F-0072.json) · Explore the current and future software factory architecture
+
+**Proposal —** Implementation sequence
+
+1. Inspect the implementation and document its actual storage, execution and context boundaries.
+2. Build a dependency-free HTML5 guide with accessible interactive explorers and synthetic inputs.
+3. Exercise navigation, worker filtering, graph traversal and approval and hold behavior.
+
+**Proposal — Acceptance.** Open the local guide, select runtime components, filter all twelve roles, traverse trace links in both directions and simulate successful approval and a hold after four rejected attempts. Current architecture and proposed infrastructure are clearly distinguished.
+
+### [F-0073](../features/F-0073.json) · Render offline architecture flowcharts and navigate branching traces
+
+**Proposal —** Implementation sequence
+
+1. Reproduce the source-only diagrams and misleading linear trace in the verified guide.
+2. Render offline diagrams and make individual direct trace links navigable.
+3. Check browser layout and extend the interaction regression.
+
+**Proposal — Acceptance.** Render the runtime, context and future flowcharts offline. Verify worker filtering and direct and transitive trace navigation with synthetic links. Navigation and chart scrolling remain available at narrow widths.
+
+### [F-0074](../features/F-0074.json) · Fit flowchart captions and tighten diagram spacing
+
+**Proposal —** Implementation sequence
+
+1. Inspect a local browser rendering of all three diagrams.
+2. Shorten tight labels and reduce unused canvas area.
+3. Check node caption lengths in the interaction regression.
+
+**Proposal — Acceptance.** All rendered diagram node captions fit the guide's label length budget, and the context and future diagrams use compact canvases.
+
+### [F-0075](../features/F-0075.json) · Lead with a visual digital thread walkthrough
+
+**Proposal —** Implementation sequence
+
+1. Research published digital-thread, traceability and agent workflow patterns.
+2. Build a compact synthetic walkthrough with revision context and approval gates.
+3. Verify navigation, selection and both change scenarios.
+
+**Proposal — Acceptance.** Select all four artifact cards and see the corresponding context, agent and trace relationships. Simulate an input change and failed test and inspect their distinct effects. Keep the detailed reference and sources accessible.
+
+### [F-0076](../features/F-0076.json) · Explore the full V-cycle in one interactive diagram
+
+**Proposal —** Implementation sequence
+
+1. Lay out the engineering and support nodes in one offline chart.
+2. Derive the impact and investigation highlights from trace edges.
+3. Verify scenario reversal, reset and node keyboard interactions.
+
+**Proposal — Acceptance.** Show the stages from stakeholder needs to validation, distinguish trace, memory, context and approval arrows, expose node details by pointer or keyboard, and highlight downstream requirement change and upstream unit failure paths.
+
+### [F-0077](../features/F-0077.json) · Preserve PDF module diagrams as cited extraction context
+
+**Proposal —** Implementation sequence
+
+1. Inspect the stored retry guidance and original source spans.
+2. Recognize narrow diagram structure before inference and record context citations.
+3. Verify the behavior on a synthetic resumed checkpoint.
+
+**Proposal — Acceptance.** Resume a synthetic checkpoint inside a repeated diagram and preserve IDs, offsets and empty requirement slots for diagram spans while retaining a following explicit obligation and retry guidance.
+
+### [F-0078](../features/F-0078.json) · Record PDF control-only spans without generating obligations
+
+**Proposal —** Implementation sequence
+
+1. Identify the exact saved source spans.
+2. Classify control-only spans before inference without rewriting source text.
+3. Verify checkpoint progression and mixed-content protection.
+
+**Proposal — Acceptance.** A synthetic control-only batch checkpoints without inference, retains citations and offsets, and leaves a following mixed-content requirement eligible for extraction.
+
+### [F-0079](../features/F-0079.json) · Preserve citations across wrapped diagram signatures
+
+**Proposal —** Implementation sequence
+
+1. Inspect the saved signature and its neighboring spans.
+2. Recognize split signatures and preserve their local citations.
+3. Exercise boundary handling and preservation of a following normative sentence.
+
+**Proposal — Acceptance.** A wrapped call with typed parameters retains its citations across a checkpoint boundary, generates no obligation and leaves following prose available for inference.
+
 <!-- end:features -->

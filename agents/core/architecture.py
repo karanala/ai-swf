@@ -1,5 +1,6 @@
 """One local proposal per group of explicitly allocated system requirements."""
 import json
+import re
 from .base_agent import ROOT,check
 from .oem import digest,fields
 from .records import now
@@ -90,3 +91,41 @@ def diagrams(folder,graph):
                 pair[extension]=base64.b64encode(raw).decode() if extension=='svg' else raw.decode()
             views.append(pair)
     return views
+
+
+def trace_plantuml(graph):
+    """Generate a self-contained architecture trace view from validated graph IDs."""
+    nodes=graph['nodes']
+    parents=sorted({parent for node in nodes for parent in node['parent_ids']})
+    parent_keys={identifier:f'R{index}' for index,identifier in enumerate(parents,1)}
+    lines=['@startuml','left to right direction','skinparam shadowing false','package "Approved SYS.2 requirements" {']
+    for identifier,key in parent_keys.items():
+        check(re.fullmatch(r'[A-Za-z0-9_.-]+',identifier),'Invalid requirement ID.')
+        lines.append(f'  rectangle "{identifier}" as {key}')
+    lines.extend(['}','package "SYS.3 architecture" {'])
+    for index,node in enumerate(nodes,1):
+        check(re.fullmatch(r'[A-Za-z0-9_.-]+',node['id']),'Invalid architecture ID.')
+        name=re.sub(r'[^A-Za-z0-9 ._()-]', ' ',node['component'])[:72].strip()
+        lines.append(f'  component "{node["id"]}\\n{name}" as A{index}')
+    lines.append('}')
+    for index,node in enumerate(nodes,1):
+        for parent in node['parent_ids']:
+            lines.append(f'A{index} ..> {parent_keys[parent]} : derives from')
+    return '\n'.join(lines+['@enduml'])+'\n'
+
+
+def review_architecture(folder,parents,profile,basis,read):
+    """Select a revision proposal while retaining the original SYS.3 receipt."""
+    from .web import check_receipt,review_basis,web_graph
+    graph=web_graph(parents,read('SYS.3.json'),'SYS.3',profile['levels'])
+    name='SYS.3.review.json'
+    if (folder/'SYS.3.revision.json').exists():
+        revision=read('SYS.3.revision.json')
+        check_receipt(read(name),basis,graph)
+        check(revision['previous']==review_basis(basis,graph),'SYS.3 revision has a stale approved basis.')
+        updated=web_graph(parents,revision['nodes'],'SYS.3',profile['levels'])
+        check(updated['links']==graph['links'],'SYS.3 revision changed approved SYS.2 allocations.')
+        graph=updated
+        basis=digest([basis,revision['previous']])
+        name='SYS.3.revision.review.json'
+    return graph,basis,folder/name

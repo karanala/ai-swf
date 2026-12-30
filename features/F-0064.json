@@ -1,0 +1,11 @@
+{
+  "id": "F-0064",
+  "title": "Source-bound stakeholder requirement rendering",
+  "architecture": "The local extraction worker requests classifications and evidence-bound obligation fields. A Python renderer checks full-sentence evidence and exact actor, modality and action before producing draft shall wording under the requirements policy. Layout-only source spans retain their IDs, and new document plans keep explicit bullet lists together. Legacy saved offsets and the human review gate remain valid.",
+  "story": "As an engineer I can extract reviewable obligations from structured source fragments without rewriting source intent or inventing requirements from bullet markers.",
+  "acceptance": "Preserve valid normative wording, alternatives, units and prohibitions, normalize explicit must wording, keep recommendations descriptive, reject ambiguous or incomplete evidence, and preserve source IDs on resume.",
+  "steps": ["Classify source structure before local model extraction.", "Use a structured evidence contract for local stakeholder drafts.", "Render and validate exact source-bound obligations deterministically.", "Verify the local model protocol, source provenance and legacy bullet checkpoint handling."],
+  "cloud": "The same schema and deterministic validator run with any future approved inference adapter. Real project specifications remain outside the replay package.",
+  "files": ["agents/config/requirements.json", "agents/core/document_intelligence.py", "agents/core/requirement_semantics.py", "agents/runtime.py", "agents/workers/requirements_agent.py"],
+  "tests": ["tests/requirement_semantics.py"]
+}

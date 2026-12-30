@@ -54,10 +54,9 @@ def candidate(saved,base=ROOT.parent/'.tn-git/web',level='SYS.2'):
         parents=graph['nodes']
         before={}
         check(read('SYS.3.source.json')['basis']==basis,'Architecture needs the original SYS.2 approval.')
-        graph=DecompositionAgent().web_layer(parents,read('SYS.3.json'),level,source['profile'])
-        from .architecture import diagrams
+        from .architecture import diagrams,review_architecture
+        graph,basis,receipt=review_architecture(folder,parents,source['profile'],basis,read)
         views=diagrams(folder,graph)
-        receipt=folder/'SYS.3.review.json'
         if receipt.exists():
             check_receipt(read(receipt.name),basis,graph)
     return receipt,dict(views=views,hasArchitecture=level=='SYS.2' and receipt.exists() and (folder/'SYS.3.json').is_file(),name=saved['project']['name'],id=saved['project']['id'],parents=parents,graph=graph,before=before,

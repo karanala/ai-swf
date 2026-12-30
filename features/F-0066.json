@@ -1,0 +1,11 @@
+{
+  "id": "F-0066",
+  "title": "Join source-spanning applicability exclusions",
+  "architecture": "Stakeholder extraction joins explicit negative-applicability notes across adjacent source spans, including an unprocessed batch boundary. The checkpoint retains exact source IDs and records the exclusion separately from normative drafts. Guided Generation shows cited scope exclusions and includes them with export and stakeholder review.",
+  "story": "As an engineer I can review a split scope exclusion as one cited note without changing the source IDs or adding a false shall requirement.",
+  "acceptance": "Persist one complete exclusion and its two original citations, preserve offsets and saved rows, and keep the stakeholder approval gate.",
+  "steps": ["Recognize complete and split negative-applicability notes.", "Keep exclusions in checkpoint context instead of the requirements register.", "Show their original source links in Guided Generation.", "Test joining at a saved batch boundary with synthetic source text."],
+  "cloud": "Reuse the checkpoint and citation design in the local or hosted artifact adapter. No network or project data is added to replay.",
+  "files": ["agents/core/document_intelligence.py", "agents/core/supervisor.py", "agents/workers/requirements_agent.py", "prototype/index.html"],
+  "tests": ["tests/requirement_semantics.py"]
+}

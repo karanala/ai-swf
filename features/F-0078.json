@@ -1,0 +1,11 @@
+{
+  "id": "F-0078",
+  "title": "Record PDF control-only spans without generating obligations",
+  "architecture": "Before inference, the requirements agent classifies ASCII control-only extraction fragments as cited PDF context. The batch records empty requirement slots at their original positions while mixed-content spans still reach inference.",
+  "story": "As an engineer I can resume PDF extraction past control-only placeholders without losing source IDs or hiding text that might contain an obligation.",
+  "acceptance": "A synthetic control-only batch checkpoints without inference, retains citations and offsets, and leaves a following mixed-content requirement eligible for extraction.",
+  "steps": ["Identify the exact saved source spans.", "Classify control-only spans before inference without rewriting source text.", "Verify checkpoint progression and mixed-content protection."],
+  "cloud": "The offline deterministic rule introduces no external service or project-data transfer.",
+  "files": ["agents/core/document_intelligence.py", "agents/workers/requirements_agent.py"],
+  "tests": ["tests/requirement_semantics.py"]
+}

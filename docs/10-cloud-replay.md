@@ -342,4 +342,68 @@ flowchart LR
 
 **Proposal —** Keep revision-pinned reads and bounded concurrency through the artifact adapter. No hosting changes or project data in the package.
 
+### [F-0064](../features/F-0064.json) · Source-bound stakeholder requirement rendering
+
+**Proposal —** The same schema and deterministic validator run with any future approved inference adapter. Real project specifications remain outside the replay package.
+
+### [F-0065](../features/F-0065.json) · Keep advisory passages and incomplete lists out of mandatory drafts
+
+**Proposal —** The rules are local, deterministic and independent of the model provider.
+
+### [F-0066](../features/F-0066.json) · Join source-spanning applicability exclusions
+
+**Proposal —** Reuse the checkpoint and citation design in the local or hosted artifact adapter. No network or project data is added to replay.
+
+### [F-0067](../features/F-0067.json) · Research a held requirement with cited public evidence
+
+**Proposal —** Keep search and project inference separate. No project payload is sent to the public search provider and no hosted model is introduced.
+
+### [F-0068](../features/F-0068.json) · Preserve clearly conditioned stakeholder requirements
+
+**Proposal —** The deterministic parser and checkpoint contract are reusable with a future tenant-scoped artifact and inference adapter.
+
+### [F-0069](../features/F-0069.json) · Show web system requirements in the Requirements workspace
+
+**Proposal —** The existing review receipt remains authoritative. No hosted store or user data is added to replay.
+
+### [F-0070](../features/F-0070.json) · Show web SYS.3 architecture and PlantUML trace in Design
+
+**Proposal —** The review and trace projection can move with the workspace without external rendering services.
+
+### [F-0071](../features/F-0071.json) · Review a SYS.3 revision without replacing its baseline approval
+
+**Proposal —** The proposal and both receipts stay in the local artifact adapter and can move together in a future tenant-scoped deployment.
+
+### [F-0072](../features/F-0072.json) · Explore the current and future software factory architecture
+
+**Proposal —** The guide is portable static documentation. Proposed cloud services and controls are architectural recommendations and add no runtime dependencies or data transfer.
+
+### [F-0073](../features/F-0073.json) · Render offline architecture flowcharts and navigate branching traces
+
+**Proposal —** The updated guide remains portable static documentation and introduces no runtime service or dependency.
+
+### [F-0074](../features/F-0074.json) · Fit flowchart captions and tighten diagram spacing
+
+**Proposal —** Static presentation only. No change to service interfaces or data.
+
+### [F-0075](../features/F-0075.json) · Lead with a visual digital thread walkthrough
+
+**Proposal —** The guide remains offline static HTML. Sources are optional links and no live project data is used.
+
+### [F-0076](../features/F-0076.json) · Explore the full V-cycle in one interactive diagram
+
+**Proposal —** Static browser documentation only. No hosted service, data transfer or additional runtime dependency.
+
+### [F-0077](../features/F-0077.json) · Preserve PDF module diagrams as cited extraction context
+
+**Proposal —** The deterministic source processing remains portable and adds no external service or data transfer.
+
+### [F-0078](../features/F-0078.json) · Record PDF control-only spans without generating obligations
+
+**Proposal —** The offline deterministic rule introduces no external service or project-data transfer.
+
+### [F-0079](../features/F-0079.json) · Preserve citations across wrapped diagram signatures
+
+**Proposal —** Deterministic local preprocessing with no added external dependency or data transfer.
+
 <!-- end:features -->

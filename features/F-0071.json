@@ -1,0 +1,11 @@
+{
+  "id": "F-0071",
+  "title": "Review a SYS.3 revision without replacing its baseline approval",
+  "architecture": "The web review and stage runner share revision selection for SYS.3. A local revision proposal binds to the previous approved SYS.3 graph and keeps the same approved SYS.2 allocation. The proposed graph has its own review receipt and consumes no downstream stage before approval.",
+  "story": "As an engineer I can correct an architecture assumption and review the new proposal while keeping the previous decision auditable.",
+  "acceptance": "Show the proposed architecture and local trace diagram with unchanged SYS.2 links, require a new review receipt, and preserve the previous proposal and approval.",
+  "steps": ["Select and validate a proposed SYS.3 revision against the previous approved graph.", "Route the browser and CLI through the same revised approval gate.", "Verify the audit and linkage behavior using a synthetic contract."],
+  "cloud": "The proposal and both receipts stay in the local artifact adapter and can move together in a future tenant-scoped deployment.",
+  "files": ["agents/core/architecture.py", "agents/core/browser_review.py", "tools/web_decompose.py"],
+  "tests": ["tests/web_architecture_trace.py"]
+}

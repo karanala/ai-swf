@@ -38,6 +38,21 @@ class BrowserReview(unittest.TestCase):
                 handler(request)
             request.reply.assert_called_once_with(200,dict(approved=True))
             self.assertTrue(candidate(saved,base)[1]['approved'])
+            request.reset_mock()
+            body=json.dumps(dict(id='demo',action='load')).encode()
+            request.headers['Content-Length']=str(len(body))
+            request.rfile=io.BytesIO(body)
+            vault.load_checkpoint.return_value=dict(saved=saved,head='fixture')
+            recovery=Mock()
+            recovery.project_status.return_value=dict(state='Idle')
+            with patch.dict(handler.__globals__,vault=vault,recovery=recovery),patch(
+                    'agents.core.browser_review.candidate',side_effect=lambda s:candidate(s,base)):
+                handler(request)
+            status,result=request.reply.call_args.args
+            self.assertEqual(status,200)
+            self.assertTrue(result['webReview']['approved'])
+            self.assertEqual(result['webReview']['requirements'],[
+                {k:rows[0][k] for k in ('id','statement','acceptance_criteria','parent_ids')}])
             with self.assertRaises(ValueError):decide(saved,req,base)
             self.assertFalse((folder/'SYS.3.json').exists())
             rows[0]['statement']='The system shall export text.'

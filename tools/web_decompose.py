@@ -197,10 +197,12 @@ def work(folder,action):
             save(draft,rows)
         if level=='SYS.3':
             check(read(folder/'SYS.3.source.json')['basis']==basis,'Architecture source changed.')
-        graph=agent.web_layer(parents,safe(read(draft)),level,profile)
         if level=='SYS.3':
-            from agents.core.architecture import diagrams
+            from agents.core.architecture import diagrams,review_architecture
+            graph,basis,receipt=review_architecture(folder,parents,profile,basis,lambda file:safe(read(folder/file)))
             diagrams(folder,graph)
+        else:
+            graph=agent.web_layer(parents,safe(read(draft)),level,profile)
         if receipt.exists():
             decision=read(receipt)
             check_receipt(decision,basis,graph)
@@ -219,7 +221,8 @@ def work(folder,action):
                           basis=review_basis(basis,graph),decision='approved')
             check(input('Type APPROVE '+level+' to accept: ')=='APPROVE '+level,'No approval recorded.')
             check_receipt(decision,basis,graph)
-            check(read(draft)==graph['nodes'],'Draft changed.')
+            current=read(folder/'SYS.3.revision.json')['nodes'] if receipt.name=='SYS.3.revision.review.json' else read(draft)
+            check(current==graph['nodes'],'Draft changed.')
             validate_source(folder)
             with receipt.open('x') as out:json.dump(decision,out,indent=2)
         return

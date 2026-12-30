@@ -10,5 +10,11 @@
     "infer"
   ],
   "segment_limit": 8,
-  "statement_limit": 2600
+  "statement_limit": 2600,
+  "modal_rendering": {
+    "shall": "shall",
+    "shall not": "shall not",
+    "must": "shall",
+    "must not": "shall not"
+  }
 }

@@ -1,0 +1,11 @@
+{
+  "id": "F-0075",
+  "title": "Lead with a visual digital thread walkthrough",
+  "architecture": "The static guide promotes a synthetic four-stage artifact explorer linking Git memory, cited request context, local agents and human approval. It adds requirement-change and failing-test walkthroughs. The deeper architecture and research references sit in expandable sections. All interactions are local.",
+  "story": "As an engineer I can see how requirements, design, code and tests work together without reading the entire architecture reference.",
+  "acceptance": "Select all four artifact cards and see the corresponding context, agent and trace relationships. Simulate an input change and failed test and inspect their distinct effects. Keep the detailed reference and sources accessible.",
+  "steps": ["Research published digital-thread, traceability and agent workflow patterns.", "Build a compact synthetic walkthrough with revision context and approval gates.", "Verify navigation, selection and both change scenarios."],
+  "cloud": "The guide remains offline static HTML. Sources are optional links and no live project data is used.",
+  "files": ["docs/teamingneers-architecture.html"],
+  "tests": ["tests/architecture_guide.cjs"]
+}

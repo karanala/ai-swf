@@ -422,6 +422,9 @@ async function command(cmd,fields={}){
 async function flowAction(cmd){
  if(cmd==='export')return downloadText('pilot-decisions.json',JSON.stringify(pipeline().history,null,2),'application/json');
  const args={why:(['approveHoldGuidance','rejectHoldGuidance'].includes(cmd)?$('holdReason'):$('flowReason'))?.value.trim()||'',guidance:$('flowHint')?.value||''};
+ if(cmd==='researchHold'){
+  args.evidence=[{url:$('holdPublicUrl').value.trim(),text:$('holdPublicExcerpt').value.trim()}];
+ }
  if(cmd==='start')Object.assign(args,{item:pipeline().structuredSource?pipeline().item:$('flowItem').value,allNeeds:!!$('allNeeds')?.checked,validation:$('flowVal').checked});
  return command(cmd,args)
 }
@@ -772,6 +775,44 @@ function webReviewLink(){
  if(!review||!s.project?.id||!s.pipeline?.approved?.[0])return '';
  return '<a class="btn primary" target="_blank" rel="noopener" href="/web-review/'+encodeURIComponent(s.project.id)+'">'+(review.approved?'Approved':'Review')+' web SYS.2 · '+Number(review.count)+' ↗</a>'
 }
+
+function webRequirementsPanel(){
+ const review=webReviews.get(s.project?.id);
+ if(s.view!=='requirements'||!review?.requirements?.length)return '';
+ const issues=new Map();
+ for(const issue of review.issues||[]){
+  if(!issues.has(issue.id))issues.set(issue.id,[]);
+  issues.get(issue.id).push(issue.reason);
+ }
+ const entries=review.requirements.map(row=>
+  '<article class="pad"><h3>'+esc(row.id)+'</h3><p class="projectText">'+esc(row.statement)+'</p>'+
+  '<p><b>Acceptance criteria</b></p><p class="projectText">'+esc(row.acceptance_criteria)+'</p>'+
+  '<small>Stakeholder inputs · '+esc(row.parent_ids.join(' · '))+'</small>'+
+  (issues.has(row.id)?'<ul>'+issues.get(row.id).map(text=>'<li>'+esc(text)+'</li>').join('')+'</ul>':'')+
+  '</article>').join('');
+ return section('SYS.2 · System requirements','<div class="stack">'+entries+'</div>',
+  tag((review.approved?'Approved':'Awaiting review')+' · '+review.requirements.length,review.approved?'good':'warn')+webReviewLink());
+}
+
+function webArchitecturePanel(){
+ const review=webReviews.get(s.project?.id), architecture=review?.systemArchitecture;
+ if(s.view!=='design'||!architecture)return '';
+ const reviewLink='<a class="btn" target="_blank" rel="noopener" href="/web-review/'+encodeURIComponent(s.project.id)+'/SYS.3">'+
+  (architecture.approved?'View SYS.3 approval':'Review SYS.3')+' ↗</a>';
+ const inputs=new Map((review.requirements||[]).map(row=>[row.id,row]));
+ const contracts=architecture.nodes.map(node=>'<article class="pad"><h3>'+esc(node.id+' · '+node.component)+'</h3>'+
+  '<p>'+esc(node.statement)+'</p>'+
+  ['responsibility','interface','request','response','authorization','error_behavior','acceptance_criteria'].map(key=>
+   '<p><b>'+esc(key.replaceAll('_',' '))+'</b> · '+esc(node[key]||'')+'</p>').join('')+
+  '<details><summary>Approved SYS.2 inputs · '+node.parent_ids.length+'</summary>'+
+  '<ul>'+node.parent_ids.map(id=>'<li><b>'+esc(id)+'</b> · '+esc(inputs.get(id)?.statement||'')+'</li>').join('')+
+  '</ul></details></article>').join('');
+ return section('SYS.3 · System architecture','<div id="webArchitecture">'+
+  '<div class="pad"><h3>PlantUML trace diagram · Review preview</h3>'+
+  '<div class="diagram" data-uml>Rendering locally…</div><pre class="projectText">'+esc(architecture.puml)+'</pre>'+
+  '<details><summary>PlantUML source</summary><pre class="projectText">'+esc(architecture.puml)+'</pre></details></div>'+
+  contracts+'</div>',tag(architecture.approved?'Architecture approved':'Awaiting architecture approval',architecture.approved?'good':'warn')+reviewLink);
+}
 // END generated prototype/ui
 function currentText(i){return s.drafts[i]??s.changes[i]??artifact(i)[3]}
 const sequence=[0,1,11,2,3,4,5,6,7,12,8,13,14,9,15];
@@ -835,7 +876,7 @@ function docExport(f){
  const d=f.doc,{items,reverse}=documentRows(f);
  return {project:s.project?.id,sourceRevision:f.root,source:f.item,origin:d.origin,model:d.model,digest:d.digest,
    structuredSource:f.structuredSource||undefined,completedChunks:d.done,totalChunks:d.batches.length,repairs:d.repairs||[],approved:f.approved[0]?.id||null,
-   requirements:items.map(r=>({...r,refs:r.refs.map(segmentId)})),
+   requirements:items.map(r=>({...r,refs:r.refs.map(segmentId)})),scopeExclusions:d.scopeExclusions||[],requirementSemantics:d.requirementSemantics||{},
    offsets:'UTF-16, zero-based, end exclusive',segments:d.ends.map((_,i)=>({...sourcePart(f,i),links:reverse[i]??null,
     proposed:d.rows[i]??null,reviewed:d.edits[i]??null}))}
 }
@@ -878,11 +919,22 @@ function batchReview(f){
  '<small>Applies to this chunk only. Validated drafts continue automatically to the next chunk. Approval stays manual.</small>'+
  btn('docResume',d.tries>=4?'Acknowledge hold & retry with comments':'Retry with Ollama & continue','','primary')+'</div>'
 }
+function scopeExclusionReview(d){
+ const rows=d.scopeExclusions||[];
+ return rows.length?'<details><summary>Scope exclusions · '+rows.length+'</summary>'+
+  rows.map(r=>'<p>'+esc(r.text)+'</p><div class="row">'+r.refs.map(j=>btn('sourcePart:'+j,segmentId(j),'','link mono')).join('')+'</div>').join('')+'</details>':'';
+}
+function sourceSemanticsReview(d){
+ const rows=Object.values(d.requirementSemantics||{});
+ return rows.length?'<details><summary>Source-preserved requirements · '+rows.length+'</summary>'+
+  rows.map(r=>'<p><b>'+esc(r.citation)+'</b></p><pre class="projectText">'+esc(r.evidence)+'</pre>'+
+   data(['Applicability','Actor','Modality','Action'],[[r.applicability,r.actor,r.modality,r.action].map(esc)])).join('')+'</details>':'';
+}
 function documentGate(f,reason,action){
  const d=f.doc,complete=d.done===d.batches.length;
  if(!complete)return '<h3>Local extraction · '+(f.busy?'Processing':'Paused')+'</h3><progress id="docProgress" style="width:100%" value="'+d.done+'" max="'+d.batches.length+'"></progress><p role="status" id="docCount">'+d.done+' / '+d.batches.length+' chunks · '+d.rows.length+' / '+d.ends.length+' segments processed</p>'+
- (f.error?workflowNotice(f.error==='Invalid requirement. Review this batch.'?'Earlier draft failed format checks. The original cause was not saved. Retry with comments to recheck this chunk.':f.error):'')+(f.busy?btn('docPause','Pause after chunk'):batchReview(f))+'<small>Completed chunks are saved. Keep this tab open while processing. All chunks must finish before review.</small>';
- return (d.repairs?.length?'<details><summary>Ollama repair history · '+d.repairs.length+'</summary>'+data(['Segments','Attempt','Feedback','Comment'],d.repairs.map(r=>[esc(r.first+' – '+r.last),r.attempt,esc(r.feedback),esc(r.comment)]))+'</details>':'')+docTable(f)+reason+'<div class="row">'+action('approve','Approve SYS.1 set & generate SYS.2','primary')+action('reject','Reject set and hold')+'</div>'
+ (f.error?workflowNotice(f.error==='Invalid requirement. Review this batch.'?'Earlier draft failed format checks. The original cause was not saved. Retry with comments to recheck this chunk.':f.error):'')+(f.busy?btn('docPause','Pause after chunk'):batchReview(f))+scopeExclusionReview(d)+sourceSemanticsReview(d)+'<small>Completed chunks are saved. Keep this tab open while processing. All chunks must finish before review.</small>';
+ return (d.repairs?.length?'<details><summary>Ollama repair history · '+d.repairs.length+'</summary>'+data(['Segments','Attempt','Feedback','Comment'],d.repairs.map(r=>[esc(r.first+' – '+r.last),r.attempt,esc(r.feedback),esc(r.comment)]))+'</details>':'')+scopeExclusionReview(d)+sourceSemanticsReview(d)+docTable(f)+reason+'<div class="row">'+action('approve','Approve SYS.1 set & generate SYS.2','primary')+action('reject','Reject set and hold')+'</div>'
 }
 // Each reviewed stakeholder gets one independently addressable artifact per applicable stage.
 const itemKey=(i,stake)=>i===0?stake:artifact(i)[0].split('-')[0]+stake.slice(3);
@@ -1064,8 +1116,8 @@ function contentBoard(f,k){
 }
 const previews=new Map();
 async function paintBoard(){
- const board=$('contentBoard');if(!board)return;
- for(const slot of board.querySelectorAll('[data-uml]')){
+ const panels=[$('contentBoard'),$('webArchitecture')].filter(Boolean);
+ for(const slot of panels.flatMap(panel=>[...panel.querySelectorAll('[data-uml]')])){
   if(!slot.isConnected)return;
   const src=slot.nextElementSibling.textContent.trim();
   try{
@@ -1252,6 +1304,9 @@ function stageSetGate(f,i,reason,action){
 function holdGuidancePanel(f,i,action){
  const rows=f.guidanceHistory||[],current=currentHoldGuidance(f,i);
  const renderRecord=r=>'<p>'+esc(r.unit+' · '+(r.model||'Local Ollama')+' · '+r.status)+'</p>'+
+  (r.publicEvidence?.length?'<ul>'+r.publicEvidence.map(x=>'<li>'+esc(x.id)+' · <a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">'+esc(x.url)+'</a></li>').join('')+'</ul>':'')+
+  (r.citations?.length?'<p>Citations · '+esc(r.citations.join(' · '))+'</p>':'')+
+  (r.assumptions?.length?'<p>Assumptions for review</p><ul>'+r.assumptions.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+
   (r.references.length?'<p>Approved inputs · '+esc(r.references.join(' · '))+'</p>':'')+
   (r.error?workflowNotice(r.error):'<pre class="projectText">'+esc(r.proposal)+'</pre>'+
    '<p>Suggested retry guidance</p><pre class="projectText">'+esc(r.guidance)+'</pre>'+
@@ -1262,6 +1317,13 @@ function holdGuidancePanel(f,i,action){
   (current?renderRecord(current):'')+
   (!current||current.status==='failed'?action('proposeHoldGuidance','Ask Ollama for guidance'):'')+
   (current?.status==='proposed'?'<label class="form">Decision rationale<textarea id="holdReason" maxlength="400"></textarea></label>'+action('approveHoldGuidance','Approve guidance','primary')+action('rejectHoldGuidance','Reject guidance'):'')+
+  (!current?.research||current.status==='failed'?'<details><summary>Research this hold</summary>'+
+   '<label class="form">Public search terms<input id="holdPublicQuery" maxlength="160" autocomplete="off"></label>'+
+   '<small>Enter public terms only. The public search receives the terms you type. The excerpt and project context go to local Ollama.</small>'+
+   btn('publicHoldSearch','Open public search')+
+   '<label class="form">Public source URL<input id="holdPublicUrl" type="url" maxlength="800"></label>'+
+   '<label class="form">Relevant public excerpt or summary<textarea id="holdPublicExcerpt" maxlength="2500"></textarea></label>'+
+   action('researchHold','Propose with local Ollama')+'</details>':'')+
   '</section>'+archive;
 }
 function sourceHint(text){
@@ -1713,7 +1775,7 @@ function artifactBrowser(){
  const unit=section(esc(unitId)+' · '+stageName(i),details,tag(a?'Approved':row||p?'Proposal':'Waiting',a?'good':''));
  return '<div class="kbLayout">'+rail(f)+'<div class="kbDetail">'+
  '<div class="between"><strong>'+esc(s.project.name)+' / '+screens[s.view]+'</strong><div class="row">'+controls+'</div></div>'+
- impactPanel(f)+contentBoard(f,k)+mapView(f,k)+'<div id="liveUnit" data-content="'+esc(row?.id||'')+'">'+unit+preview+
+ webRequirementsPanel()+webArchitecturePanel()+impactPanel(f)+contentBoard(f,k)+mapView(f,k)+'<div id="liveUnit" data-content="'+esc(row?.id||'')+'">'+unit+preview+
  (i===6?section('C++ coding agent','<div class="pad">Generated after detailed design approval · Local Clang checks · Patch and deviation review</div>'):'')+
  (i===0&&f.doc?'<details><summary>Stakeholder register and source passages</summary>'+docTable(f)+'</details>':'')+'</div>'+
  '<details><summary>All links in this branch · Export trace</summary>'+btn('exportGraph','Download Mermaid graph','download')+(branch?traceSet(f,false):'')+'</details>'+
@@ -1772,6 +1834,13 @@ async function handle(a){
  }
 let [cmd,id]=a.split(':'),i=Number(id);
 if(cmd==='agent')return agentCommand(id);
+if(cmd==='publicHoldSearch'){
+ const query=$('holdPublicQuery')?.value.trim();
+ if(!query)return notify('Enter public search terms.');
+ if(!confirm('Send only the displayed public search terms to DuckDuckGo?'))return;
+ window.open('https://duckduckgo.com/?q='+encodeURIComponent(query),'_blank','noopener,noreferrer');
+ return;
+}
 if(cmd==='specification')return openSpecification();
 if(cmd==='saveSpecification')return saveSpecification();
 if(gitSaving&&cmd!=='docPause'&&cmd!=='pauseSet')return notify('Saving to local Git…');

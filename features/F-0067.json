@@ -1,0 +1,11 @@
+{
+  "id": "F-0067",
+  "title": "Research a held requirement with cited public evidence",
+  "architecture": "Guided Generation offers an explicit public search with user-entered public terms and a local public evidence intake. The Python supervisor combines engineer-selected citations and excerpts with approved local source passages in a structured local Ollama request. It verifies citation IDs and persists recommendations, assumptions and open questions for separate approval.",
+  "story": "As an engineer I can use public research to investigate a held requirement while keeping my project context local and retaining the decision gate.",
+  "acceptance": "Only explicitly entered public search terms leave the workspace. A local proposal cites both source families, separates assumptions, and keeps generation held until review.",
+  "steps": ["Expose public search and local evidence intake at a generation hold.", "Assemble local source passages and supplied public evidence only in local inference.", "Validate citations and save the pending proposal.", "Verify isolation and the retry gate with synthetic inputs."],
+  "cloud": "Keep search and project inference separate. No project payload is sent to the public search provider and no hosted model is introduced.",
+  "files": ["agents/core/hold_research.py", "agents/core/supervisor.py", "agents/runtime.py", "prototype/index.html", "prototype/ui/commands.js"],
+  "tests": ["tests/hold_research.py"]
+}

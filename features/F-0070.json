@@ -1,0 +1,11 @@
+{
+  "id": "F-0070",
+  "title": "Show web SYS.3 architecture and PlantUML trace in Design",
+  "architecture": "The local web review projection includes the revision-validated SYS.3 architecture and a deterministic PlantUML trace diagram. Design displays architecture contracts and their approved SYS.2 input statements. The local PlantUML renderer previews the graph without changing approval receipts.",
+  "story": "As an engineer I can read and visually trace my web architecture directly in Design before continuing.",
+  "acceptance": "Render a local PlantUML diagram linked to every allocated SYS.2 requirement, show the contract text, and preserve architecture approval state.",
+  "steps": ["Project saved SYS.3 contracts through the verified review adapter.", "Generate a local PlantUML view from validated IDs and their existing links.", "Show the contracts and diagram in the Design workspace.", "Test the six-input trace and diagram input restrictions."],
+  "cloud": "The review and trace projection can move with the workspace without external rendering services.",
+  "files": ["agents/core/architecture.py", "agents/runtime.py", "prototype/index.html", "prototype/ui/web_review.js"],
+  "tests": ["tests/web_architecture_trace.py"]
+}

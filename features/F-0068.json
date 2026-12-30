@@ -1,0 +1,11 @@
+{
+  "id": "F-0068",
+  "title": "Preserve clearly conditioned stakeholder requirements",
+  "architecture": "The extraction worker recognizes a narrow class of complete source obligations with an opening applicability clause. It preserves the original evidence and source citation, stores applicability, actor, modality and action separately, and sends remaining spans to local Ollama. The same checkpoint records the annotated draft without changing prior source offsets.",
+  "story": "As an engineer I can review a faithful sourced requirement even when the model would omit or move its opening condition.",
+  "acceptance": "Preserve applicable source wording without changing normative strength, keep distinct semantic fields, and retain list, exclusion and informative-option behavior.",
+  "steps": ["Recognize and preserve clearly separated applicability clauses.", "Store source evidence and fields at the checkpoint and show them in Guided Generation.", "Verify the exact source and related list, exclusion and advisory scenarios."],
+  "cloud": "The deterministic parser and checkpoint contract are reusable with a future tenant-scoped artifact and inference adapter.",
+  "files": ["agents/core/requirement_semantics.py", "agents/core/supervisor.py", "agents/workers/requirements_agent.py", "prototype/index.html"],
+  "tests": ["tests/requirement_semantics.py"]
+}

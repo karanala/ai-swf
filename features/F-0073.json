@@ -1,0 +1,11 @@
+{
+  "id": "F-0073",
+  "title": "Render offline architecture flowcharts and navigate branching traces",
+  "architecture": "The standalone guide renders three in-page SVG flowcharts while retaining their Mermaid sources. Trace navigation exposes the selected artifact's actual direct edges and focuses the selected neighbor. Narrow viewports wrap navigation and contain wide diagrams in scroll regions.",
+  "story": "As an engineer I can read architecture flowcharts and navigate real trace links in my local browser, including at narrow widths.",
+  "acceptance": "Render the runtime, context and future flowcharts offline. Verify worker filtering and direct and transitive trace navigation with synthetic links. Navigation and chart scrolling remain available at narrow widths.",
+  "steps": ["Reproduce the source-only diagrams and misleading linear trace in the verified guide.", "Render offline diagrams and make individual direct trace links navigable.", "Check browser layout and extend the interaction regression."],
+  "cloud": "The updated guide remains portable static documentation and introduces no runtime service or dependency.",
+  "files": ["docs/teamingneers-architecture.html"],
+  "tests": ["tests/architecture_guide.cjs"]
+}

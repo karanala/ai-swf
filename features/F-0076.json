@@ -1,0 +1,11 @@
+{
+  "id": "F-0076",
+  "title": "Explore the full V-cycle in one interactive diagram",
+  "architecture": "A local SVG combines the engineering stages with memory retrieval, cited context, agents and revision approval. Scenario controls traverse typed edges in either direction and highlight only the affected trace path. The diagram uses synthetic labels and the detailed reference remains available.",
+  "story": "As an engineer I can see the complete V-cycle and follow the engineering impact of a change or an observed failure.",
+  "acceptance": "Show the stages from stakeholder needs to validation, distinguish trace, memory, context and approval arrows, expose node details by pointer or keyboard, and highlight downstream requirement change and upstream unit failure paths.",
+  "steps": ["Lay out the engineering and support nodes in one offline chart.", "Derive the impact and investigation highlights from trace edges.", "Verify scenario reversal, reset and node keyboard interactions."],
+  "cloud": "Static browser documentation only. No hosted service, data transfer or additional runtime dependency.",
+  "files": ["docs/teamingneers-architecture.html"],
+  "tests": ["tests/architecture_guide.cjs"]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "F-0074",
+  "title": "Fit flowchart captions and tighten diagram spacing",
+  "architecture": "The local SVG diagrams use shorter source and checkpoint labels and clip unused vertical canvas space. The text reference retains the full terms.",
+  "story": "As a reader I can distinguish chart labels from connection arrows at a glance.",
+  "acceptance": "All rendered diagram node captions fit the guide's label length budget, and the context and future diagrams use compact canvases.",
+  "steps": ["Inspect a local browser rendering of all three diagrams.", "Shorten tight labels and reduce unused canvas area.", "Check node caption lengths in the interaction regression."],
+  "cloud": "Static presentation only. No change to service interfaces or data.",
+  "files": ["docs/teamingneers-architecture.html"],
+  "tests": ["tests/architecture_guide.cjs"]
+}
